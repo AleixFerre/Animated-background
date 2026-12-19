@@ -6,9 +6,6 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/PrimitivesBackground.unity
-    guid: 499fb2b5326f5fd4895e20e92badaff4
-  - enabled: 1
     path: Assets/Scenes/AuroraLake.unity
     guid: 896d27d23c9499c4387a6ace1765c1e9
   - enabled: 1

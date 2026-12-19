@@ -1,0 +1,2 @@
+#define IDR_IDLE 101
+IDR_IDLE RCDATA "art\\idle.png"
