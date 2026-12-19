@@ -1,0 +1,143 @@
+// The person over the scene, lit by it (PersonCompositor). No AI: a chroma key on NVIDIA
+// Broadcast's green background, and lighting from a normal guessed from the blurred cut-out.
+//  Pass 0  key: camera -> matte (alpha), like OBS's chroma key filter.
+//  Pass 1  blur: 3x3 gaussian at _BlurTexel (used to downsample the scene and the matte).
+//  Pass 2  composite: _MainTex = scene, writes scene with the relit person over it.
+// In Resources/ so that it is included in builds and found with Resources.Load.
+Shader "Hidden/AnimatedBackground/PersonComposite"
+{
+    Properties
+    {
+        _MainTex ("Source", 2D) = "black" {}
+    }
+
+    CGINCLUDE
+    #include "UnityCG.cginc"
+
+    sampler2D _MainTex;
+    sampler2D _CamTex;
+    sampler2D _SceneBlur;
+    sampler2D _MatteSoft;
+    sampler2D _MatteWide;
+    float4 _BlurTexel;
+    float4 _KeyDir;
+    float4 _KeyColor;
+    float4 _ParamsA;       // whiteBalance, exposure, exposureReference, keyShading
+    float4 _ParamsB;       // environmentTint, rim, lightWrap, -
+    float4 _ExposureRange; // min, max
+    float _CamGamma;       // 1: the camera image is sRGB-encoded and the project is linear
+
+    // OBS chroma key: distance from green in CbCr (similarity 0.42, smoothness 0.06).
+    float Key(float3 rgb)
+    {
+        float2 cbcr = float2(dot(rgb, float3(-0.168736, -0.331264, 0.5)),
+                             dot(rgb, float3(0.5, -0.418688, -0.081312)));
+        float d = distance(cbcr, float2(-0.331264, -0.418688)) - 0.42;
+        return pow(saturate(d / 0.06), 1.5);
+    }
+
+    float Luma(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
+
+    float3 ToLinear(float3 c)
+    {
+        return _CamGamma > 0.5 ? GammaToLinearSpace(c) : c;
+    }
+
+    float4 FragKey(v2f_img i) : SV_Target
+    {
+        return Key(tex2D(_MainTex, i.uv).rgb).xxxx;
+    }
+
+    float4 FragBlur(v2f_img i) : SV_Target
+    {
+        float2 t = _BlurTexel.xy * 1.5;
+        float4 c = tex2D(_MainTex, i.uv) * 4;
+        c += (tex2D(_MainTex, i.uv + float2(t.x, 0)) + tex2D(_MainTex, i.uv - float2(t.x, 0)) +
+              tex2D(_MainTex, i.uv + float2(0, t.y)) + tex2D(_MainTex, i.uv - float2(0, t.y))) * 2;
+        c += tex2D(_MainTex, i.uv + t) + tex2D(_MainTex, i.uv - t) +
+             tex2D(_MainTex, i.uv + float2(t.x, -t.y)) + tex2D(_MainTex, i.uv + float2(-t.x, t.y));
+        return c / 16;
+    }
+
+    float4 FragComposite(v2f_img i) : SV_Target
+    {
+        float2 uv = i.uv;
+        float4 scene = tex2D(_MainTex, uv);
+        float3 camRaw = tex2D(_CamTex, uv).rgb;
+        float a = Key(camRaw);
+        if (a < 0.002) return scene;
+
+        // Edge pixels are a mix of the person and the green: take the green out of the colour
+        // (camera = a * person + (1 - a) * green), so the contour keeps the person's colour
+        // instead of turning into a light grey halo; then any spill left, and a slight choke.
+        camRaw = saturate((camRaw - (1 - a) * float3(0, 1, 0)) / max(a, 0.15));
+        camRaw.g = min(camRaw.g, max(camRaw.r, camRaw.b) * 1.05);
+        a = saturate((a - 0.1) / 0.9);
+        float3 cam = ToLinear(camRaw);
+
+        // Scene average (9 taps of the very blurred scene): white balance and exposure.
+        float3 avg = 0;
+        [unroll] for (int y = 0; y < 3; y++)
+            [unroll] for (int x = 0; x < 3; x++)
+                avg += tex2Dlod(_SceneBlur, float4(0.2 + 0.3 * x, 0.2 + 0.3 * y, 0, 0)).rgb;
+        avg /= 9;
+        float lum = max(Luma(avg), 0.02);
+        float3 tint = clamp(avg / lum, 0.55, 1.8);
+        float3 balance = lerp(1, tint, _ParamsA.x);
+        float expo = lerp(1, clamp(lum / _ParamsA.z, _ExposureRange.x, _ExposureRange.y), _ParamsA.y);
+
+        // Normal guessed from the cut-out: the wide blur as a height field, so the body bulges
+        // towards the camera and tilts outwards at the silhouette.
+        float2 tw = float2(1.0 / 80, 1.0 / 45);
+        float2 grad = float2(tex2D(_MatteWide, uv + float2(tw.x, 0)).r - tex2D(_MatteWide, uv - float2(tw.x, 0)).r,
+                             tex2D(_MatteWide, uv + float2(0, tw.y)).r - tex2D(_MatteWide, uv - float2(0, tw.y)).r);
+        float3 n = normalize(float3(-grad * 2.5, 1));
+        float3 l = normalize(_KeyDir.xyz);
+        float edge = saturate(length(n.xy) * 2.5);
+
+        // Side towards the key light brighter, the far side darker; the middle (facing the
+        // camera) stays as the camera saw it whatever the light's direction.
+        float shade = max(0.35, 1 + _ParamsA.w * (dot(n, l) - l.z) * 1.6);
+        // Each side picks up the colour of the scene in the direction it faces.
+        float3 env = tex2D(_SceneBlur, saturate(uv + n.xy * 0.35)).rgb;
+        float3 envTint = clamp((env / max(Luma(env), 0.02)) / tint, 0.6, 1.6);
+        float3 color = cam * balance * expo * shade * lerp(1, envTint, _ParamsB.x * edge);
+
+        // Rim light in the key colour, along the contour on the side it comes from.
+        // Thin band just inside the silhouette (the soft matte drops below 1 there).
+        float soft = tex2D(_MatteSoft, uv).r;
+        float contour = saturate(1 - soft);
+        contour *= contour;
+        float2 side = length(n.xy) > 1e-3 ? normalize(n.xy) : 0;
+        float facing = saturate(dot(side, normalize(l.xy + 1e-4))) * saturate(length(l.xy) * 1.5);
+        color += _KeyColor.rgb * (_ParamsB.y * contour * facing * saturate(lum * 2.5 + 0.1));
+
+        // Light wrap: light from a brighter background spills over the contour. It only adds
+        // light (a plain blend turned dark edges into a pale halo over dark backgrounds).
+        float3 behind = tex2D(_SceneBlur, uv).rgb;
+        color += max(0, behind - color) * (contour * _ParamsB.z);
+
+        return float4(lerp(scene.rgb, color, a), 1);
+    }
+    ENDCG
+
+    SubShader
+    {
+        ZTest Always
+        ZWrite Off
+        Cull Off
+
+        Pass { CGPROGRAM
+            #pragma vertex vert_img
+            #pragma fragment FragKey
+            ENDCG }
+        Pass { CGPROGRAM
+            #pragma vertex vert_img
+            #pragma fragment FragBlur
+            ENDCG }
+        Pass { CGPROGRAM
+            #pragma vertex vert_img
+            #pragma fragment FragComposite
+            ENDCG }
+    }
+}

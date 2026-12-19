@@ -51,6 +51,8 @@ public class Supersampler : MonoBehaviour
         var command = CommandBufferPool.Get("Supersample Downscale");
         command.Blit(_highRes, output);
         SceneTransition.Process(command, output); // fundido entre escenas, en la imagen que sale por Spout
+        PersonCompositor.Process(command, output, _camera); // la persona encima, iluminada por la escena
+        VirtualCamera.Send(command, output); // y la imagen final, a la cámara virtual
         context.ExecuteCommandBuffer(command);
         CommandBufferPool.Release(command);
         context.Submit();
