@@ -14,6 +14,9 @@ using UnityEngine.SceneManagement;
 /// última escena elegida y vuelve a ella al arrancar; en el Editor no, para que Play abra
 /// siempre la escena que tienes abierta.
 ///
+/// El cambio es un fundido rápido (0,35 s) hecho en la imagen que sale por
+/// Spout: ver <see cref="SceneTransition"/>.
+///
 /// El aviso con el nombre de la escena se pinta con OnGUI en la ventana de Unity, no en la
 /// RenderTexture, así que no sale por Spout ni en la videollamada.
 /// </summary>
@@ -34,6 +37,7 @@ public sealed class SceneSwitcher : MonoBehaviour
         var go = new GameObject(nameof(SceneSwitcher));
         DontDestroyOnLoad(go);
         go.AddComponent<SceneSwitcher>();
+        SceneManager.sceneLoaded += (_, _) => SceneTransition.BeginBlend();
     }
 
     static int SceneCount => SceneManager.sceneCountInBuildSettings;
@@ -108,6 +112,9 @@ public sealed class SceneSwitcher : MonoBehaviour
             PlayerPrefs.SetString(LastSceneKey, name);
             PlayerPrefs.Save();
         }
+        // Mientras carga, la escena actual sigue en pantalla y se guarda su última imagen para
+        // fundirla sobre la nueva (SceneTransition).
+        SceneTransition.BeginCapture();
         loading = SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Single);
     }
 

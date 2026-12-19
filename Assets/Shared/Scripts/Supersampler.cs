@@ -50,6 +50,7 @@ public class Supersampler : MonoBehaviour
         if (camera != _camera || _highRes == null) return;
         var command = CommandBufferPool.Get("Supersample Downscale");
         command.Blit(_highRes, output);
+        SceneTransition.Process(command, output); // fundido entre escenas, en la imagen que sale por Spout
         context.ExecuteCommandBuffer(command);
         CommandBufferPool.Release(command);
         context.Submit();
