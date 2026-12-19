@@ -13,7 +13,7 @@ public class ForestFireflies : MonoBehaviour
     [SerializeField] Vector2 depthRange = new(9f, 34f);
     [SerializeField] Vector2 viewportYRange = new(0.12f, 0.62f);
     [SerializeField] float minHeight = 0.9f;  // keeps the glow card clear of the floor
-    [SerializeField] Vector2 sizeRange = new(0.45f, 0.8f);
+    [SerializeField] Vector2 sizeRange = new(0.3f, 0.55f);
 
     [Header("Keep clear of the person")]
     [SerializeField] Vector2 avoidMin = new(0.3f, 0f);   // viewport, (0,0) = bottom left

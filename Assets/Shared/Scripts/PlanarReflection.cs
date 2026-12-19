@@ -12,7 +12,10 @@ using UnityEngine.Rendering.Universal;
 public class PlanarReflection : MonoBehaviour
 {
     [SerializeField] Camera sourceCamera;
+    [Tooltip("Relative to the source camera, which Supersampler renders at 2x the output size.")]
     [SerializeField, Range(0.25f, 1f)] float resolutionScale = 0.5f;
+    [Tooltip("MSAA samples for the reflection; smooths edges and cut-out foliage.")]
+    [SerializeField, Range(1, 8)] int antiAliasing = 4;
     [SerializeField] LayerMask reflectionLayers = ~(1 << 4); // everything but Water
     [SerializeField] float clipPlaneOffset = 0.05f;
 
@@ -58,6 +61,8 @@ public class PlanarReflection : MonoBehaviour
             {
                 name = "Planar Reflection",
                 wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                antiAliasing = Mathf.ClosestPowerOfTwo(antiAliasing),
             };
             Shader.SetGlobalTexture(ReflectionTextureId, _texture);
         }

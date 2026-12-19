@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_BuildingsNear
+  m_Shader: {fileID: 4800000, guid: 8491f53257c01b840a73cd41028ed924, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _CoolFraction: 0.16
+    - _DynamicFraction: 0.04
+    - _FogBottom: -60
+    - _FogMax: 0.5
+    - _FogTop: -16
+    - _LitFraction: 0.27
+    - _Margin: 0.8
+    - _SideShade: 0.75
+    - _TogglePeriod: 25
+    - _Variation: 1
+    m_Colors:
+    - _CellSize: {r: 3.4, g: 4.2, b: 0, a: 0}
+    - _CoolColor: {r: 0.1720815, g: 0.7262571, b: 0.9, a: 1}
+    - _FogColor: {r: 0.2901961, g: 0.101960786, b: 0.36862746, a: 1}
+    - _WallColor: {r: 0.09019608, g: 0.043137256, b: 0.16470589, a: 1}
+    - _WarmColor: {r: 0.95, g: 0.5927624, b: 0.18488692, a: 1}
+    - _WindowOffColor: {r: 0.14509805, g: 0.08235294, b: 0.2627451, a: 1}
+    - _WindowSize: {r: 0.55, g: 0.5, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

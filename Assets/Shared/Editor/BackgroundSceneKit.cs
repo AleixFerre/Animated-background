@@ -96,6 +96,9 @@ public static class BackgroundSceneKit
     // ---------- rendering rig ----------
 
     // Camera that renders into the Spout texture and sends it as "UnityBackground".
+    // The output itself needs no MSAA: Supersampler renders at 2x with MSAA and averages it down.
+    const int SpoutMsaa = 1;
+
     public static Camera SpoutCamera(Transform parent, Vector3 position, Vector3 euler, float fieldOfView,
         Color background, bool postProcessing = true, float farClip = 1500f)
     {
@@ -105,6 +108,13 @@ public static class BackgroundSceneKit
         go.transform.localEulerAngles = euler;
 
         var texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(SpoutTexturePath);
+        if (texture.antiAliasing != SpoutMsaa)
+        {
+            texture.Release();
+            texture.antiAliasing = SpoutMsaa;
+            EditorUtility.SetDirty(texture);
+            AssetDatabase.SaveAssetIfDirty(texture);
+        }
         var camera = go.AddComponent<Camera>();
         camera.fieldOfView = fieldOfView;
         camera.nearClipPlane = 0.3f;
@@ -123,6 +133,11 @@ public static class BackgroundSceneKit
         sender.spoutName = SpoutName;
         sender.captureMethod = CaptureMethod.Texture;
         sender.sourceTexture = texture;
+
+        // 2x supersampling with 4x MSAA, averaged down into the Spout texture: smooth edges and
+        // no shimmering on sub-pixel detail (foliage, thin branches) at 1280x720.
+        var supersampler = go.AddComponent<Supersampler>();
+        Set(supersampler, "output", texture);
         return camera;
     }
 
@@ -205,7 +220,8 @@ public static class BackgroundSceneKit
         return light;
     }
 
-    public static Light PointLight(Transform parent, string name, Vector3 position, Color color, float intensity, float range)
+    public static Light PointLight(Transform parent, string name, Vector3 position, Color color, float intensity, float range,
+        bool shadows = false)
     {
         var go = new GameObject(name);
         go.transform.SetParent(parent, false);
@@ -215,7 +231,7 @@ public static class BackgroundSceneKit
         light.color = color;
         light.intensity = intensity;
         light.range = range;
-        light.shadows = LightShadows.None;
+        light.shadows = shadows ? LightShadows.Soft : LightShadows.None;
         return light;
     }
 

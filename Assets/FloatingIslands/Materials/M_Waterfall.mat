@@ -27,14 +27,27 @@ Material:
         m_Texture: {fileID: 2800000, guid: d36963a1b89faf144b8492515b5bb05f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _CellMap:
+        m_Texture: {fileID: 2800000, guid: 8bde8924a97b76949a7d9e6d59ea5b05, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Bands: 2.5
+    - _Contrast: 0.22
+    - _ErodeStart: 0.4
     - _FadeBottom: 0.45
-    - _FadeTop: 0.02
-    - _Repeat: 2
+    - _FadeTop: 0.001
+    - _Opacity: 0.92
+    - _Repeat: 2.4
     - _ScrollSpeed: 0.35
-    - _TopWidth: 0.6
+    - _Style: 3
+    - _TopWidth: 1
     m_Colors:
     - _BaseColor: {r: 0.93333334, g: 0.9764706, b: 1, a: 1}
+    - _BodyColor: {r: 0.5176471, g: 0.79607844, b: 0.8784314, a: 1}
+    - _CoreColor: {r: 0.8392157, g: 0.94509804, b: 0.96862745, a: 1}
+    - _FoamColor: {r: 0.93333334, g: 0.9764706, b: 1, a: 1}
+    - _SideColor: {r: 0.36862746, g: 0.6862745, b: 0.7921569, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -1,52 +1,75 @@
 using UnityEngine;
 
-// Gentle jellyfish motion: a slow bob and wander around where it was placed, a slight
-// tilt, and a small lift on every pulse of the bell. `bell` is optional: the placeholder
-// squashes it to fake the pulse; the real model's own animation should do that instead
-// (leave it empty and match pulsePeriod to the clip).
+// Jellyfish swimming: a pulse cycle (quick contraction of the bell, slow relaxation, short
+// rest) where each contraction pushes the body along its own up axis and it sinks slowly
+// between pulses, held near where it was placed by a weak spring; plus a slow wander and
+// tilt. Contraction (0..1) is read by JellyfishBell (bell shape) and JellyfishTentacles
+// (rim anchors), which run after this in the same frame.
+[DefaultExecutionOrder(-10)]
 public class JellyfishDrift : MonoBehaviour
 {
-    [SerializeField] Transform bell;
-    [SerializeField] float pulsePeriod = 3.2f;
-    [SerializeField] float pulseLift = 0.12f;
-    [SerializeField] float pulseSquash = 0.12f;
-    [SerializeField] float bobAmplitude = 0.35f;
-    [SerializeField] float bobPeriod = 11f;
+    [Header("Pulse")]
+    [SerializeField] float pulsePeriod = 3.4f;
+    [SerializeField, Range(0.05f, 0.5f)] float contractFraction = 0.2f;   // of the cycle
+    [SerializeField, Range(0.1f, 0.9f)] float relaxFraction = 0.5f;
+    [SerializeField] float thrust = 0.75f;          // m/s gained over one full contraction
+    [SerializeField] float sinkAcceleration = 0.2f; // m/s² pulling down between pulses
+    [SerializeField] float drag = 1.6f;             // 1/s
+    [SerializeField] float homeSpring = 0.25f;      // 1/s², keeps it around its start point
+
+    [Header("Wander")]
     [SerializeField] float wanderAmplitude = 0.5f;
     [SerializeField] float wanderPeriod = 37f;
-    [SerializeField] float tiltDegrees = 6f;
+    [SerializeField] float tiltDegrees = 7f;
+    [SerializeField] float tiltPeriod = 14f;
+
+    public float Contraction { get; private set; }
 
     Vector3 _home;
     Quaternion _homeRotation;
-    Vector3 _bellScale;
+    Vector3 _offset;     // swim displacement from home (world-aligned, metres)
+    Vector3 _velocity;
+    float _phase;
 
     void Start()
     {
         _home = transform.localPosition;
         _homeRotation = transform.localRotation;
-        if (bell != null) _bellScale = bell.localScale;
+        _phase = Random.value * 0.5f;
     }
 
     void Update()
     {
+        var dt = Mathf.Min(Time.deltaTime, 0.1f);
         var t = Time.time;
-        // Pulse: quick contraction in the first part of the cycle, slow relax after it.
-        var cycle = Mathf.Repeat(t / pulsePeriod, 1f);
-        var contraction = cycle < 0.25f ? Mathf.Sin(cycle / 0.25f * Mathf.PI) : 0f;
-        // Lift accumulates during the contraction and sinks back slowly over the cycle.
-        var lift = (cycle < 0.25f ? Mathf.SmoothStep(0f, 1f, cycle / 0.25f) : 1f - Mathf.SmoothStep(0f, 1f, (cycle - 0.25f) / 0.75f)) * pulseLift;
 
-        var bob = Mathf.Sin(t * Mathf.PI * 2f / bobPeriod) * bobAmplitude;
+        _phase = Mathf.Repeat(_phase + dt / pulsePeriod, 1f);
+        var previous = Contraction;
+        Contraction = PulseShape(_phase);
+
+        var tilt = Mathf.Sin(t * Mathf.PI * 2f / tiltPeriod + 1.9f) * tiltDegrees;
+        var tiltZ = Mathf.Sin(t * Mathf.PI * 2f / (tiltPeriod * 1.37f)) * tiltDegrees * 0.6f;
+        var rotation = _homeRotation * Quaternion.Euler(tiltZ, 0f, tilt);
+        var up = rotation * Vector3.up;
+
+        // Thrust only while the bell closes; sink, drag and the home spring the rest of the time.
+        var closing = Mathf.Max(0f, Contraction - previous);
+        _velocity += up * (thrust * closing);
+        _velocity += (Vector3.down * sinkAcceleration - _offset * homeSpring) * dt;
+        _velocity *= Mathf.Exp(-drag * dt);
+        _offset += _velocity * dt;
+
         var wander = Mathf.Sin(t * Mathf.PI * 2f / wanderPeriod + 0.7f) * wanderAmplitude;
-        transform.localPosition = _home + new Vector3(wander, bob + lift, wander * 0.4f);
+        var wanderZ = Mathf.Sin(t * Mathf.PI * 2f / (wanderPeriod * 1.61f) + 2.2f) * wanderAmplitude * 0.4f;
+        transform.localPosition = _home + _offset + new Vector3(wander, 0f, wanderZ);
+        transform.localRotation = rotation;
+    }
 
-        var tilt = Mathf.Sin(t * Mathf.PI * 2f / (bobPeriod * 1.3f) + 1.9f) * tiltDegrees;
-        transform.localRotation = _homeRotation * Quaternion.Euler(tilt * 0.5f, 0f, tilt);
-
-        if (bell != null)
-        {
-            var s = contraction * pulseSquash;
-            bell.localScale = Vector3.Scale(_bellScale, new Vector3(1f - s, 1f + s * 0.8f, 1f - s));
-        }
+    // 0 = relaxed, 1 = fully contracted: fast ease-in close, slower ease-out open, then rest.
+    float PulseShape(float p)
+    {
+        if (p < contractFraction) return Mathf.SmoothStep(0f, 1f, p / contractFraction);
+        var r = (p - contractFraction) / relaxFraction;
+        return r < 1f ? 1f - Mathf.SmoothStep(0f, 1f, r) : 0f;
     }
 }

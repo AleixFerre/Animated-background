@@ -8,6 +8,8 @@ using UnityEngine;
 public class CozyFairyLights : MonoBehaviour
 {
     [SerializeField] Renderer[] bulbs;
+    [SerializeField] Renderer[] halos;      // optional additive glow sprite per bulb (same index)
+    [SerializeField] float haloStrength = 0.35f;
     [SerializeField] Color[] palette =
     {
         new(1f, 0.824f, 0.478f), new(1f, 0.62f, 0.478f), new(1f, 0.914f, 0.69f),
@@ -65,6 +67,13 @@ public class CozyFairyLights : MonoBehaviour
             _block.SetColor(BaseColorId, _color[i]);
             _block.SetColor(EmissionId, _color[i] * (emission * k));
             bulbs[i].SetPropertyBlock(_block);
+            if (halos == null || i >= halos.Length || halos[i] == null) continue;
+            _block.Clear();
+            var glow = _color[i] * (haloStrength * k);
+            glow.a = 1f;
+            _block.SetColor(BaseColorId, glow);
+            halos[i].SetPropertyBlock(_block);
+            _block.Clear();
         }
 
         for (var i = 0; i < lights.Length; i++)

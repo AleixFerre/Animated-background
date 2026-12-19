@@ -3,8 +3,9 @@ using UnityEngine;
 // Every so often, swims a school of fish across the frame along the slot's local X axis
 // (positive or negative), then hides it and waits. Each fish keeps the offset it was
 // placed at under fishRoot and adds its own slow drift and a tail-beat wiggle, so the
-// school breathes instead of moving as one rigid block. Works with any child objects:
-// placeholder fish now, the real (animated) fish models later. Fish face their local +Z.
+// school breathes instead of moving as one rigid block. Works with any child objects; the
+// fish face their local +Z. Fish with a legacy Animation (the swim clip) get a random phase
+// and speed every time the school appears, so their tails don't beat in sync.
 public class FishSchool : MonoBehaviour
 {
     [SerializeField] Transform fishRoot;
@@ -55,6 +56,16 @@ public class FishSchool : MonoBehaviour
         if (fishRoot != null) fishRoot.gameObject.SetActive(false);
     }
 
+    void DesyncSwimClips()
+    {
+        foreach (var anim in fishRoot.GetComponentsInChildren<Animation>())
+        foreach (AnimationState state in anim)
+        {
+            state.time = Random.value * state.length;
+            state.speed = Random.Range(0.8f, 1.25f);
+        }
+    }
+
     void Update()
     {
         if (fishRoot == null) return;
@@ -67,6 +78,7 @@ public class FishSchool : MonoBehaviour
             _speed = Random.Range(speedRange.x, speedRange.y);
             _height = Random.Range(heightJitter.x, heightJitter.y);
             fishRoot.gameObject.SetActive(true);
+            DesyncSwimClips();
         }
 
         var travelled = (t - _start) * _speed;

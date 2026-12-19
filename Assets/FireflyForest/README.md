@@ -3,29 +3,42 @@
 Escena: `Assets/Scenes/FireflyForest.unity`. Se regenera desde **Tools › Animated Background › Build Firefly Forest Scene**
 (`Editor/FireflyForestSceneBuilder.cs`). Al regenerarla se pierde cualquier cambio hecho a mano en la escena.
 
-Un claro de bosque de noche bajo la luna: cielo en degradado, tres capas de árboles que se desplazan entre sí con el
-balanceo de la cámara, bancos de niebla que derivan de lado y unas 35 luciérnagas que flotan y parpadean.
+Un claro de bosque de noche bajo la luna: cielo en degradado, tres capas de pinos con la cámara quieta, bancos de niebla que derivan de lado, sotobosque en los lados del claro y unas 35 luciérnagas
+que flotan y parpadean.
 
 ## Cómo está organizada
 
-Cada elemento visible es un **slot**: un GameObject que recibirá el asset real, con un hijo `Placeholder` hecho de
-primitivas. Los scripts que deben sobrevivir al cambio van en el slot, nunca dentro de `Placeholder`.
-Los materiales y texturas provisionales llevan el prefijo `PH_` y están en `Placeholders/` (texturas generadas por
-código: degradado, luna, silueta de abeto, niebla, brillo de luciérnaga).
+Cada elemento visible es un **slot**: un GameObject con un hijo `Model` que contiene el asset real (instancias de los
+FBX de `Art/Models`). Los scripts van en el slot, nunca dentro de `Model`.
 
-Para cambiar un placeholder por el asset real: arrastra el asset dentro del slot, ajusta posición/escala y borra
-(o desactiva) su `Placeholder`.
+- `Art/`: assets descargados (modelos FBX y texturas). Licencias y fuentes en `Art/CREDITS.md` (todo CC0 / dominio
+  público).
+- `Materials/`: materiales URP Lit (`FF_*`) que crea el builder para los modelos. Los FBX importan con sus materiales
+  remapeados a estos, así que también se ven bien si se arrastran a mano a una escena.
+- `Generated/`: lo que el builder genera por código (efectos procedurales y la malla del suelo).
 
-| Slot (jerarquía) | Placeholder actual | Asset real previsto | Notas al reemplazar |
-|---|---|---|---|
-| `Sky/SkyDome` | Esfera de 2000 m con `PH_SkyGradient` (#0a1824 arriba → #14403f en el horizonte) | Skybox o cúpula pintada de cielo nocturno | Si pasa a Skybox de Lighting, borrar el slot entero. |
-| `Sky/Moon` | Quad aditivo con `PH_Moon` (disco #eef3dc + halo suave), orientado a la cámara | Textura de luna con halo (PNG con alfa) | Mantener el material aditivo (`AnimatedBackground/AdditiveUnlit`) y la posición arriba a la derecha. |
-| `Forest/Ground` | Plano #081c1e + dos lomas (esferas aplastadas) que curvan la línea del suelo | Malla de terreno con la curva suave (FBX) | Material Lit para que la use `Rendering/Moonlight`. La zona centro-abajo queda tapada por la persona. |
-| `Forest/Trees_Far` | ~50 quads con `PH_ConiferSilhouette` recortada (#1a4a4b) a z≈120–135 + franja base | Billboards o tarjetas de abetos lejanos (atlas con alfa) | Cutout/alpha clip, sin sombras. Más bajos en el centro para que el claro se lea abierto. |
-| `Forest/Trees_Mid` | 8 quads con la misma silueta (#0f3134), más altos, a los lados | Abetos low-poly o billboards más detallados | Dejar el centro despejado. Si son mallas, material Lit. |
-| `Forest/Trees_Near` | Cilindros Lit (troncos #061316) a los bordes, ramas cilíndricas, ramas de abeto (quads de la silueta tumbados) y dos abetos jóvenes | Troncos de corteza con ramas y tarjetas de agujas (FBX) | Usan `Rendering/Moonlight`, que viene de la luna y les da un borde de luz. No deben entrar al centro. |
-| `Fog/FogBand_Far`, `FogBand_Mid`, `FogBand_Near` | Quads transparentes con `PH_FogBand` (#cfeee4, alfa 0,06–0,16) | Textura de niebla tileable en horizontal | `ForestFogDrift` va en el slot y busca los renderers solo: el material nuevo necesita `_BaseMap` y `_BaseColor` (URP Unlit). El borde inferior de la textura debe ser transparente. |
-| `Fireflies` | Partículas con `PH_Firefly` (núcleo #f6ffc2, brillo #e6ff7a, HDR para el Bloom) | Sprite de luciérnaga con halo | Solo cambia el material del `ParticleSystemRenderer`; `ForestFireflies` se queda. |
+Las tres capas de árboles usan los mismos cinco pinos; el builder cambia sus materiales por capa:
+`FF_TreesFar_*` (planos, emisión verde azulada = niebla delante), `FF_TreesMid_*` (más oscuros) y `FF_Pine*`
+(iluminados por la luna, para los cercanos). La profundidad se lee por valor: lo cercano (pinos y árbol seco de
+los bordes, sotobosque) usa los albedos más oscuros y casi sin emisión, así que queda casi en silueta con un borde de
+luz de luna; solo las capas media y lejana se aclaran hacia el color de la niebla. Las agujas son de doble cara y la
+luna está detrás, así que un tinte claro en `FF_PineLeaves` vuelve pálida toda la copa: mantenerlo oscuro.
+
+| Slot (jerarquía) | Qué contiene ahora | Origen |
+|---|---|---|
+| `Sky/SkyDome` | Esfera de 2000 m con `Generated/SkyGradient.png` (#0a1824 arriba → #14403f en el horizonte) | Procedural (sigue siendo así: un HDRI nocturno a ≤2K queda borroso en 66° de campo) |
+| `Sky/Moon` | Quad aditivo con `Generated/Moon.png`: la cara visible real de la Luna (mapa de color LRO de la NASA proyectado en ortográfica) dentro del halo suave | `Art/Textures/lroc_color_poles_1k.jpg` + halo procedural |
+| `Forest/Ground` | Malla de suelo generada (`Generated/ForestGround.asset`: llano en el claro, dos lomas suaves a los lados, ruido leve) con `FF_ForestFloor` | Textura *Forest Leaves 04* (Poly Haven), difusa + normal 1K |
+| `Forest/Trees_Far` | ~90 pinos en dos filas a z≈114–144, más bajos en el centro | Pinos Quaternius (`Pine_1..5`), material `FF_TreesFar_*` |
+| `Forest/Trees_Mid` | 8 pinos altos a los lados (z≈46–60), el centro despejado | Pinos Quaternius, material `FF_TreesMid_*` |
+| `Forest/Trees_Near` | Pino grande en el borde izquierdo y otro detrás, árbol seco cuyas ramas entran por la derecha, pino y abeto joven a la derecha | Pinos y *Dead Tree* de Quaternius, materiales `FF_PineBark`/`FF_PineLeaves`/`FF_DeadTreeBark` |
+| `Forest/Undergrowth` | Helechos, arbustos, matas de hierba, setas (con un brillo leve), rocas, un tocón y un tronco caído con musgo, solo en los lados del claro | Quaternius (*Fern*, *Bush*, *Grass*, *Grass Wispy*, *Mushroom*, *Rocks*, *Tree Stump with Moss*, *Wood Log with Moss*) |
+| `Fog/FogBand_Far`, `FogBand_Mid`, `FogBand_Near` | Quads transparentes con `Generated/FogBand.png` (#cfeee4, alfa 0,06–0,16) | Procedural (definitivo). `ForestFogDrift` va en el slot y busca los renderers solo |
+| `Fireflies` | Partículas con `Generated/Firefly.mat` (núcleo pequeño #e9f59a, halo tenue #b8d95a, HDR 1.15: sutiles, solo rozan el Bloom en el pico del parpadeo) | Procedural (definitivo) |
+
+Para cambiar un asset: sustituye el FBX en `Art/Models` (mismo nombre y nombres de material) o cambia el builder.
+Los modelos se colocan por altura/tamaño en metros, así que la escala del FBX no importa; el pivote debe estar en la
+base.
 
 ## Lo que ya es definitivo
 
@@ -34,14 +47,15 @@ Para cambiar un placeholder por el asset real: arrastra el asset dentro del slot
   centro-abajo, donde está la persona.
 - `Scripts/ForestFogDrift.cs`: desplaza la textura de la niebla de lado (cada banda a su velocidad y sentido) y la
   hace respirar un poco con ruido Perlin. Usa `MaterialPropertyBlock`: el material compartido no se toca.
-- `Scripts/ForestCameraSway.cs` (en `Rendering/Camera Rig`): balanceo lento de la posición de la cámara (±0,55 m);
-  es lo que hace que los troncos cercanos se deslicen sobre los árboles lejanos (paralaje).
-- `Shared/Scripts/CameraDrift.cs` en la cámara, con amplitud reducida (0,8° / 0,3°).
+- La cámara está quieta a propósito: el recorte de la webcam va encima y cualquier movimiento de cámara rompe la ilusión.
 - `Rendering`: cámara → `SpoutBackground` (1280×720) → Spout `UnityBackground`, Bloom + viñeta
-  (`Settings/FireflyForestVolume.asset`), 30 fps. Luz ambiente plana verde azulada oscura para los materiales Lit.
+  (`Settings/FireflyForestVolume.asset`), 30 fps. Luz ambiente plana verde azulada oscura y `Moonlight` (direccional
+  desde la luna, detrás de los árboles) para los materiales Lit.
 
 ## Encuadre
 
-La persona tapa el centro inferior del plano. Ahí solo hay suelo oscuro y niebla quieta; la línea de árboles queda a
-la altura de la cabeza, sin nada que parpadee detrás. La luna va arriba a la derecha, los troncos y ramas cercanos
-enmarcan los bordes y las luciérnagas se reparten sobre todo por los lados y el cielo bajo.
+La persona tapa el centro inferior del plano. Ahí solo hay suelo oscuro; la línea de árboles queda a la altura de la
+cabeza, sin nada que parpadee detrás. Las bandas de niebla media y cercana empiezan por encima de la línea de visión
+hacia el suelo (1,3 m y 1 m), así que el suelo detrás de la persona conserva su textura en lugar de quedar gris. La
+luna va arriba a la derecha, los pinos y el árbol seco cercanos enmarcan los bordes y las luciérnagas se reparten
+sobre todo por los lados y el cielo bajo.
