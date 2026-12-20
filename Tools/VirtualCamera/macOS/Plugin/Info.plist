@@ -5,13 +5,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>VivistageCamera</string>
+	<string>MatteStudioCamera</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.aleixferre.vivistage.plugin</string>
+	<string>com.aleixferre.mattestudio.plugin</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>VivistageCamera</string>
+	<string>MatteStudioCamera</string>
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleShortVersionString</key>

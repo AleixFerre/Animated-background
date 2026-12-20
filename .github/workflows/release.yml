@@ -221,7 +221,7 @@ jobs:
           if-no-files-found: error
       - name: Tar the macOS app (keeps its executable bits and links)
         if: matrix.targetPlatform == 'StandaloneOSX'
-        run: tar -C build/StandaloneOSX -cf player-mac.tar Vivistage.app
+        run: tar -C build/StandaloneOSX -cf player-mac.tar --exclude='*_DoNotShip' --exclude='*_ButDontShipItWithYourGame' .
       - if: matrix.targetPlatform == 'StandaloneOSX'
         uses: actions/upload-artifact@v7
         with:
@@ -267,9 +267,9 @@ jobs:
             dist/SHA256SUMS.txt
           if-no-files-found: error
 
-  # macOS: builds the "Vivistage Camera" Camera Extension, its installer app and the Unity plugin
+  # macOS: builds the "Matte Studio Camera" Camera Extension, its installer app and the Unity plugin
   # (Tools/VirtualCamera/macOS/build.sh, Xcode command line tools), puts the plugin in
-  # Vivistage.app, signs ad hoc and zips both apps. No secrets: without an Apple Developer ID
+  # MatteStudio.app, signs ad hoc and zips both apps. No secrets: without an Apple Developer ID
   # nothing is signed for real or notarized (see Tools/VirtualCamera/macOS/README.md).
   package-mac:
     needs: [plan, player]
@@ -357,8 +357,8 @@ jobs:
             echo
             echo "- **Vivistage-$VERSION-setup.exe**: Windows installer (recommended). Registers the \"Vivistage Camera\" camera and adds an uninstaller."
             echo "- **Vivistage-$VERSION-portable.zip**: Windows, no install. See README.txt inside."
-            echo "- **Vivistage-$VERSION-linux.tar.gz**: Linux 64-bit. Run \`VirtualCamera/install.sh\` once to create the camera (v4l2loopback). See README.txt inside."
-            echo "- **Vivistage-$VERSION-mac.zip**: macOS 12.3+ (Apple silicon and Intel). Not notarized yet: see README.txt inside."
+            echo "- **MatteStudio-$VERSION-linux.tar.gz**: Linux 64-bit. Run \`VirtualCamera/install.sh\` once to create the camera (v4l2loopback). See README.txt inside."
+            echo "- **MatteStudio-$VERSION-mac.zip**: macOS 12.3+ (Apple silicon and Intel). Not notarized yet: see README.txt inside."
             echo
             echo "Windows: requires Windows 10/11 64-bit and an NVIDIA RTX GPU with [NVIDIA Broadcast](https://www.nvidia.com/broadcast)."
             echo
@@ -424,8 +424,8 @@ jobs:
           mkdir itch
           case "$PLATFORM" in
             windows) unzip -q "dist/Vivistage-$VERSION-portable.zip" -d itch ;;
-            linux) tar -xzf "dist/Vivistage-$VERSION-linux.tar.gz" -C itch ;;
-            mac) unzip -q "dist/Vivistage-$VERSION-mac.zip" -d itch ;;
+            linux) tar -xzf "dist/MatteStudio-$VERSION-linux.tar.gz" -C itch ;;
+            mac) unzip -q "dist/MatteStudio-$VERSION-mac.zip" -d itch ;;
           esac
       - name: Install butler
         run: |
@@ -434,4 +434,4 @@ jobs:
       - name: Push to itch.io
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: butler/butler push itch/Vivistage "aleixferre/vivistage:${CHANNEL/windows/$PLATFORM}" --userversion "$VERSION"
+        run: butler/butler push "$(ls -d itch/*/ | head -n 1)" "aleixferre/vivistage:${CHANNEL/windows/$PLATFORM}" --userversion "$VERSION"

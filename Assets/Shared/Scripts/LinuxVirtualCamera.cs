@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 
 /// <summary>
 /// Cámara virtual de Linux: escribe los fotogramas en un dispositivo v4l2loopback cuyo nombre es
-/// "Vivistage Camera" (lo crea el usuario con Tools/VirtualCamera/Linux/install.sh; el módulo del
+/// "Matte Studio Camera" (lo crea el usuario con Tools/VirtualCamera/Linux/install.sh; el módulo del
 /// kernel es suyo, no va con la aplicación). El fotograma va en YUYV, convertido en la GPU
 /// (<see cref="YuvPacker"/>), y se le da al dispositivo con write(), sin más copias que la de
 /// la lectura de la GPU. Todo con P/Invoke a libc, sin plugin nativo.
@@ -21,7 +21,7 @@ using UnityEngine.Rendering;
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 static class LinuxVirtualCamera
 {
-    const string CardLabel = "Vivistage Camera";
+    const string CardLabel = "Matte Studio Camera";
     const float RetryInterval = 1f, PollInterval = 0.25f, ScanInterval = 2f;
 
     static int _fd = -1;
@@ -60,7 +60,7 @@ static class LinuxVirtualCamera
             if (_consumer != _loggedConsumer)
             {
                 _loggedConsumer = _consumer;
-                Debug.Log(_consumer ? "Vivistage Camera: una aplicación está usando la cámara." : "Vivistage Camera: ninguna aplicación usa la cámara.");
+                Debug.Log(_consumer ? "Matte Studio Camera: una aplicación está usando la cámara." : "Matte Studio Camera: ninguna aplicación usa la cámara.");
             }
             return _consumer;
         }
@@ -105,12 +105,12 @@ static class LinuxVirtualCamera
         _fd = open(_device, ORdWr | ONonBlock); // sin bloqueo: DQEVENT no espera si no hay eventos
         if (_fd < 0)
         {
-            Debug.LogWarning($"Vivistage Camera: no se puede abrir {_device} (errno {Marshal.GetLastWin32Error()}). ¿Permisos del grupo video?");
+            Debug.LogWarning($"Matte Studio Camera: no se puede abrir {_device} (errno {Marshal.GetLastWin32Error()}). ¿Permisos del grupo video?");
             return false;
         }
         var subscription = new V4l2EventSubscription { type = EventClientUsage, flags = EventSubFlSendInitial };
         _events = ioctl(_fd, VidiocSubscribeEvent, ref subscription) == 0;
-        Debug.Log($"Vivistage Camera: {_device}" + (_events ? "" : " (v4l2loopback < 0.13: se mira /proc para saber si se usa)"));
+        Debug.Log($"Matte Studio Camera: {_device}" + (_events ? "" : " (v4l2loopback < 0.13: se mira /proc para saber si se usa)"));
         _consumer = false;
         return true;
     }
@@ -177,7 +177,7 @@ static class LinuxVirtualCamera
         };
         if (ioctl(_fd, VidiocSFmt, ref format) != 0)
         {
-            Debug.LogWarning($"Vivistage Camera: {_device} no acepta YUYV {width}x{height} (errno {Marshal.GetLastWin32Error()}).");
+            Debug.LogWarning($"Matte Studio Camera: {_device} no acepta YUYV {width}x{height} (errno {Marshal.GetLastWin32Error()}).");
             Close();
             return false;
         }

@@ -1,11 +1,11 @@
-// Plugin nativo de Unity para macOS (VivistageCamera.bundle): entrega los fotogramas de Vivistage
-// a la Camera Extension "Vivistage Camera" por su stream de entrada (sink), con la API C de
+// Plugin nativo de Unity para macOS (MatteStudioCamera.bundle): entrega los fotogramas de Matte Studio
+// a la Camera Extension "Matte Studio Camera" por su stream de entrada (sink), con la API C de
 // CoreMediaIO. Lo usa Assets/Shared/Scripts/MacVirtualCamera.cs.
 //
-//   VivistageCamera_Open(name)   busca la cámara, su sink y su source, y arranca el sink.
-//   VivistageCamera_Send(...)    un fotograma UYVY ('2vuy'), filas de arriba abajo.
-//   VivistageCamera_Clients()    cuántas aplicaciones leen la cámara (-1: no se sabe).
-//   VivistageCamera_Close()      para el sink.
+//   MatteStudioCamera_Open(name)   busca la cámara, su sink y su source, y arranca el sink.
+//   MatteStudioCamera_Send(...)    un fotograma UYVY ('2vuy'), filas de arriba abajo.
+//   MatteStudioCamera_Clients()    cuántas aplicaciones leen la cámara (-1: no se sabe).
+//   MatteStudioCamera_Close()      para el sink.
 // Todo desde el hilo principal de Unity.
 
 #import <CoreMediaIO/CMIOHardware.h>
@@ -70,11 +70,11 @@ static UInt32 Direction(CMIOStreamID stream)
 
 static void QueueAltered(CMIOStreamID stream, void *token, void *refCon) {}
 
-void VivistageCamera_Close(void);
+void MatteStudioCamera_Close(void);
 
-bool VivistageCamera_Open(const char *deviceName)
+bool MatteStudioCamera_Open(const char *deviceName)
 {
-    VivistageCamera_Close();
+    MatteStudioCamera_Close();
 
     UInt32 count = 0;
     CMIOObjectID *devices = CopyObjects(kCMIOObjectSystemObject, kCMIOHardwarePropertyDevices, &count);
@@ -95,7 +95,7 @@ bool VivistageCamera_Open(const char *deviceName)
         || CMIOStreamCopyBufferQueue(gSink, QueueAltered, NULL, &gQueue) != noErr
         || CMIODeviceStartStream(gDevice, gSink) != noErr)
     {
-        VivistageCamera_Close();
+        MatteStudioCamera_Close();
         return false;
     }
     return true;
@@ -121,7 +121,7 @@ static bool EnsurePool(int width, int height)
     return true;
 }
 
-bool VivistageCamera_Send(const uint8_t *uyvy, int width, int height, int bytesPerRow)
+bool MatteStudioCamera_Send(const uint8_t *uyvy, int width, int height, int bytesPerRow)
 {
     if (gQueue == NULL) return false;
     // La extensión aún no ha recogido el anterior: se salta este (no se acumula retraso).
@@ -157,7 +157,7 @@ bool VivistageCamera_Send(const uint8_t *uyvy, int width, int height, int bytesP
     return true;
 }
 
-int VivistageCamera_Clients(void)
+int MatteStudioCamera_Clients(void)
 {
     if (gSource == 0) return -1;
     CMIOObjectPropertyAddress address = Address(ClientsSelector);
@@ -170,7 +170,7 @@ int VivistageCamera_Clients(void)
     return clients;
 }
 
-void VivistageCamera_Close(void)
+void MatteStudioCamera_Close(void)
 {
     if (gDevice != 0 && gSink != 0 && gQueue != NULL) CMIODeviceStopStream(gDevice, gSink);
     if (gQueue != NULL) CFRelease(gQueue);

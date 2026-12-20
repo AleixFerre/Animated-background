@@ -618,7 +618,7 @@ PlayerSettings:
   enableInternalProfiler: 0
   logObjCUncaughtExceptions: 1
   enableCrashReportAPI: 0
-  cameraUsageDescription: Vivistage uses your webcam to place you in the scene and sends the result to the Vivistage Camera.
+  cameraUsageDescription: Matte Studio uses your webcam to place you in the scene and sends the result to the Matte Studio Camera.
   locationUsageDescription: 
   microphoneUsageDescription: 
   bluetoothUsageDescription: 

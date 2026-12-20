@@ -1,18 +1,18 @@
 #!/bin/sh
-# Creates the "Vivistage Camera" virtual camera on Linux with v4l2loopback and keeps it after a
+# Creates the "Matte Studio Camera" virtual camera on Linux with v4l2loopback and keeps it after a
 # reboot. Run once:  sh install.sh   (asks for your password with sudo).
 #
-# v4l2loopback is a kernel module (GPL) that your distribution provides; Vivistage doesn't ship it.
+# v4l2loopback is a kernel module (GPL) that your distribution provides; Matte Studio doesn't ship it.
 # What this script does:
 #   1. Installs the module with your package manager if it isn't installed yet.
-#   2. /etc/modprobe.d/vivistage-camera.conf: one device called "Vivistage Camera" with
+#   2. /etc/modprobe.d/matte-studio-camera.conf: one device called "Matte Studio Camera" with
 #      exclusive_caps=1 (needed by Chrome, Firefox, Teams and Zoom to list it as a camera).
-#   3. /etc/modules-load.d/vivistage-camera.conf: load the module at every boot.
+#   3. /etc/modules-load.d/matte-studio-camera.conf: load the module at every boot.
 #   4. Loads it now.
 # Undo it with uninstall.sh.
 set -eu
 
-LABEL="Vivistage Camera"
+LABEL="Matte Studio Camera"
 OPTIONS="devices=1 card_label=\"$LABEL\" exclusive_caps=1"
 SUDO=""
 [ "$(id -u)" -eq 0 ] || SUDO="sudo"
@@ -48,8 +48,8 @@ if ! modinfo v4l2loopback > /dev/null 2>&1; then
 fi
 
 # 2 and 3. Options and loading at boot.
-echo "options v4l2loopback $OPTIONS" | $SUDO tee /etc/modprobe.d/vivistage-camera.conf > /dev/null
-echo "v4l2loopback" | $SUDO tee /etc/modules-load.d/vivistage-camera.conf > /dev/null
+echo "options v4l2loopback $OPTIONS" | $SUDO tee /etc/modprobe.d/matte-studio-camera.conf > /dev/null
+echo "v4l2loopback" | $SUDO tee /etc/modules-load.d/matte-studio-camera.conf > /dev/null
 
 # 4. Now. If another program (OBS...) already loaded v4l2loopback with other options, it has to be
 # unloaded first, and that only works while no program is using its cameras.
@@ -67,7 +67,7 @@ fi
 
 sleep 1
 if has_device; then
-    echo "Done: \"$LABEL\" is ready. Start Vivistage and choose \"$LABEL\" in your video call app."
+    echo "Done: \"$LABEL\" is ready. Start Matte Studio and choose \"$LABEL\" in your video call app."
 else
     echo "v4l2loopback is loaded but \"$LABEL\" is missing. Restart the computer and run this again." >&2
     exit 1

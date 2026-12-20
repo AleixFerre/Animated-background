@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// Saca la imagen final (escena + persona) como cámara web "Vivistage Camera", sin OBS. Esta
+/// Saca la imagen final (escena + persona) como cámara web "Matte Studio Camera", sin OBS. Esta
 /// clase solo elige el sistema; cada uno tiene su archivo:
 /// - Windows: <see cref="WindowsVirtualCamera"/> (filtro DirectShow de Unity Capture).
 /// - Linux: <see cref="LinuxVirtualCamera"/> (dispositivo v4l2loopback).

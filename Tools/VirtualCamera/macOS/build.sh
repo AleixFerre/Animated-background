@@ -1,9 +1,9 @@
 #!/bin/bash
 # Compila la cámara virtual de macOS sin proyecto de Xcode (solo las herramientas de línea de
 # comandos de Xcode: swiftc, clang, codesign). Universal (Apple silicon + Intel). Deja en obj/:
-#   - "Vivistage Camera.app": la app que instala la Camera Extension, con la extensión dentro
-#     (Contents/Library/SystemExtensions/com.aleixferre.vivistage.camera.extension.systemextension).
-#   - VivistageCamera.bundle: el plugin de Unity (va en Vivistage.app/Contents/PlugIns).
+#   - "Matte Studio Camera.app": la app que instala la Camera Extension, con la extensión dentro
+#     (Contents/Library/SystemExtensions/com.aleixferre.mattestudio.camera.extension.systemextension).
+#   - MatteStudioCamera.bundle: el plugin de Unity (va en MatteStudio.app/Contents/PlugIns).
 #
 # Uso: Tools/VirtualCamera/macOS/build.sh [versión]
 # Firma (variables de entorno):
@@ -22,7 +22,7 @@ identity="${SIGN_IDENTITY:--}"
 team_prefix="${TEAM_ID:+$TEAM_ID.}"
 out="$here/obj"
 min_os=12.3
-ext_id=com.aleixferre.vivistage.camera.extension
+ext_id=com.aleixferre.mattestudio.camera.extension
 idle="$here/../Source/art/idle.png"
 
 rm -rf "$out"
@@ -55,17 +55,17 @@ swift_universal "$ext/Contents/MacOS/$ext_id" "$here/Extension/main.swift" "$her
 if [ -f "$idle" ] && head -c 4 "$idle" | grep -q PNG; then
     cp "$idle" "$ext/Contents/Resources/idle.png"
 else
-    echo "warning: no idle.png (git lfs pull); the camera will show a plain screen while Vivistage is closed" >&2
+    echo "warning: no idle.png (git lfs pull); the camera will show a plain screen while Matte Studio is closed" >&2
 fi
 [ -n "${EXT_PROFILE:-}" ] && cp "$EXT_PROFILE" "$ext/Contents/embedded.provisionprofile"
 fill "$here/Extension/Extension.entitlements" "$out/tmp/extension.entitlements"
 sign "$ext" "$out/tmp/extension.entitlements"
 
 # 2. La app que la instala, con la extensión dentro.
-app="$out/Vivistage Camera.app"
+app="$out/Matte Studio Camera.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Library/SystemExtensions"
 fill "$here/App/Info.plist" "$app/Contents/Info.plist"
-swift_universal "$app/Contents/MacOS/Vivistage Camera" "$here/App/main.swift"
+swift_universal "$app/Contents/MacOS/Matte Studio Camera" "$here/App/main.swift"
 mv "$ext" "$app/Contents/Library/SystemExtensions/"
 [ -n "${APP_PROFILE:-}" ] && cp "$APP_PROFILE" "$app/Contents/embedded.provisionprofile"
 if [ "$identity" = "-" ]; then
@@ -78,12 +78,12 @@ else
 fi
 
 # 3. El plugin de Unity.
-plugin="$out/VivistageCamera.bundle"
+plugin="$out/MatteStudioCamera.bundle"
 mkdir -p "$plugin/Contents/MacOS"
 fill "$here/Plugin/Info.plist" "$plugin/Contents/Info.plist"
 clang -O2 -fobjc-arc -bundle -arch arm64 -arch x86_64 -mmacosx-version-min=11.0 \
     -framework Foundation -framework CoreMediaIO -framework CoreMedia -framework CoreVideo \
-    -o "$plugin/Contents/MacOS/VivistageCamera" "$here/Plugin/VivistageCamera.m"
+    -o "$plugin/Contents/MacOS/MatteStudioCamera" "$here/Plugin/MatteStudioCamera.m"
 sign "$plugin"
 
 rm -rf "$out/tmp"

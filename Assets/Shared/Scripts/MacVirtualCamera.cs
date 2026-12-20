@@ -5,11 +5,11 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// Cámara virtual de macOS: la "Vivistage Camera" es una Camera Extension de CoreMediaIO
-/// (Tools/VirtualCamera/macOS, macOS 12.3+), que se activa una vez con la app "Vivistage Camera".
+/// Cámara virtual de macOS: la "Matte Studio Camera" es una Camera Extension de CoreMediaIO
+/// (Tools/VirtualCamera/macOS, macOS 12.3+), que se activa una vez con la app "Matte Studio Camera".
 /// La extensión tiene un stream de entrada (sink) por el que Unity le da los fotogramas; lo hace
-/// el plugin nativo VivistageCamera.bundle (Tools/VirtualCamera/macOS/Plugin), que en las
-/// releases va dentro de Vivistage.app/Contents/PlugIns. El fotograma va en UYVY ('2vuy'),
+/// el plugin nativo MatteStudioCamera.bundle (Tools/VirtualCamera/macOS/Plugin), que en las
+/// releases va dentro de MatteStudio.app/Contents/PlugIns. El fotograma va en UYVY ('2vuy'),
 /// convertido en la GPU (<see cref="YuvPacker"/>).
 ///
 /// HasConsumer: la extensión publica cuántas aplicaciones están leyendo la cámara y el plugin
@@ -33,7 +33,7 @@ static class MacVirtualCamera
             if (Time.unscaledTime >= _nextPoll)
             {
                 _nextPoll = Time.unscaledTime + PollInterval;
-                int clients = VivistageCamera_Clients();
+                int clients = MatteStudioCamera_Clients();
                 _consumer = clients != 0; // -1: no se sabe
             }
             return _consumer;
@@ -57,7 +57,7 @@ static class MacVirtualCamera
         if (_frame == null || _frame.Length != data.Length) _frame = new byte[data.Length];
         data.CopyTo(_frame);
         int width = request.width * 2, height = request.height;
-        if (!VivistageCamera_Send(_frame, width, height, width * 2)) Close(); // la extensión se fue: se vuelve a buscar
+        if (!MatteStudioCamera_Send(_frame, width, height, width * 2)) Close(); // la extensión se fue: se vuelve a buscar
     }
 
     // Se conecta al stream de entrada de la extensión. Si no está instalada, reintenta cada segundo.
@@ -71,28 +71,28 @@ static class MacVirtualCamera
             _hooked = true;
             Application.quitting += Close;
         }
-        try { _connected = VivistageCamera_Open("Vivistage Camera"); }
+        try { _connected = MatteStudioCamera_Open("Matte Studio Camera"); }
         catch (DllNotFoundException)
         {
             // En el Editor no está el plugin a menos que se compile (Tools/VirtualCamera/macOS/build.sh).
             _missing = true;
-            Debug.LogWarning("Vivistage Camera: falta el plugin VivistageCamera.bundle; no se envía imagen a la cámara.");
+            Debug.LogWarning("Matte Studio Camera: falta el plugin MatteStudioCamera.bundle; no se envía imagen a la cámara.");
         }
         return _connected;
     }
 
     static void Close()
     {
-        if (_connected) VivistageCamera_Close();
+        if (_connected) MatteStudioCamera_Close();
         _connected = _pending = false;
         _consumer = true;
         _nextTry = 0f;
     }
 
-    const string Plugin = "VivistageCamera";
-    [DllImport(Plugin)] [return: MarshalAs(UnmanagedType.I1)] static extern bool VivistageCamera_Open(string deviceName);
-    [DllImport(Plugin)] [return: MarshalAs(UnmanagedType.I1)] static extern bool VivistageCamera_Send(byte[] uyvy, int width, int height, int bytesPerRow);
-    [DllImport(Plugin)] static extern int VivistageCamera_Clients();
-    [DllImport(Plugin)] static extern void VivistageCamera_Close();
+    const string Plugin = "MatteStudioCamera";
+    [DllImport(Plugin)] [return: MarshalAs(UnmanagedType.I1)] static extern bool MatteStudioCamera_Open(string deviceName);
+    [DllImport(Plugin)] [return: MarshalAs(UnmanagedType.I1)] static extern bool MatteStudioCamera_Send(byte[] uyvy, int width, int height, int bytesPerRow);
+    [DllImport(Plugin)] static extern int MatteStudioCamera_Clients();
+    [DllImport(Plugin)] static extern void MatteStudioCamera_Close();
 }
 #endif

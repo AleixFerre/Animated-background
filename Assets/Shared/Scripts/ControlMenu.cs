@@ -38,7 +38,7 @@ public sealed class ControlMenu : MonoBehaviour
     const float MinWindowWidth = 1280f, MinWindowHeight = 720f;
     const float ToastSeconds = 2.5f;
     // Nuestra cámara virtual (y su nombre antiguo, por si sigue registrada así): elegirla sería un bucle.
-    static readonly string[] OwnCameraNames = { "Vivistage Camera", "Fondo animado" };
+    static readonly string[] OwnCameraNames = { "Matte Studio Camera", "Vivistage Camera", "Fondo animado" };
 
     // Colores de la marca.
     static readonly Color Background = new Color32(0x14, 0x16, 0x1B, 0xFF);

@@ -54,7 +54,7 @@ The commit message (for a merge, the merge commit) or the merged branch name cho
 - Betas of the same version count up: `1.2.4-beta.1`, `1.2.4-beta.2`, … until `1.2.4` ships.
 - The workflow creates the tag (`v1.2.4-beta.2`, `v1.2.4`) together with the GitHub Release.
 - The version is the same everywhere: installer, file names
-  (`Vivistage-1.2.4-beta.2-setup.exe`, `-portable.zip`, `-linux.tar.gz`, `-mac.zip`), release title and
+  (`Vivistage-1.2.4-beta.2-setup.exe`, `-portable.zip`; Linux and macOS: `MatteStudio-<version>-linux.tar.gz`, `-mac.zip`), release title and
   butler's `--userversion`. For a beta, Windows shows the installed version as 1.2.4.
 - Only one release runs at a time, so two quick pushes can't take the same version number.
 

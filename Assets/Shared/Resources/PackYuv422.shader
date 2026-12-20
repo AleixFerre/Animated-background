@@ -3,7 +3,7 @@
 // de la imagen: (Y0, U, Y1, V) o (U, Y0, V, Y1). Así la lectura de la GPU ocupa la mitad que en
 // RGBA y la CPU no convierte nada. BT.601 de rango limitado, como una webcam.
 // En Resources/ para que entre en las builds y se encuentre con Resources.Load (YuvPacker).
-Shader "Hidden/Vivistage/PackYuv422"
+Shader "Hidden/MatteStudio/PackYuv422"
 {
     Properties
     {

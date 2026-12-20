@@ -5,15 +5,15 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>Vivistage Camera</string>
+	<string>Matte Studio Camera</string>
 	<key>CFBundleExecutable</key>
-	<string>com.aleixferre.vivistage.camera.extension</string>
+	<string>com.aleixferre.mattestudio.camera.extension</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.aleixferre.vivistage.camera.extension</string>
+	<string>com.aleixferre.mattestudio.camera.extension</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Vivistage Camera</string>
+	<string>Matte Studio Camera</string>
 	<key>CFBundlePackageType</key>
 	<string>SYSX</string>
 	<key>CFBundleShortVersionString</key>
@@ -25,9 +25,9 @@
 	<key>CMIOExtension</key>
 	<dict>
 		<key>CMIOExtensionMachServiceName</key>
-		<string>__TEAM_PREFIX__com.aleixferre.vivistage.camera.extension</string>
+		<string>__TEAM_PREFIX__com.aleixferre.mattestudio.camera.extension</string>
 	</dict>
 	<key>NSSystemExtensionUsageDescription</key>
-	<string>Adds the "Vivistage Camera" virtual camera, which shows you inside Vivistage's animated scenes in video calls.</string>
+	<string>Adds the "Matte Studio Camera" virtual camera, which shows you inside Matte Studio's animated scenes in video calls.</string>
 </dict>
 </plist>

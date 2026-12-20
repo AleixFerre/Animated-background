@@ -1,12 +1,12 @@
-// Camera Extension de CoreMediaIO (macOS 12.3+) que crea la cámara "Vivistage Camera".
+// Camera Extension de CoreMediaIO (macOS 12.3+) que crea la cámara "Matte Studio Camera".
 //
 // Un dispositivo con dos streams:
 // - source: lo que ven Teams, Zoom, FaceTime... (1280x720 UYVY '2vuy' a 30 fps).
-// - sink: por donde Vivistage (el plugin VivistageCamera.bundle) le entrega los fotogramas.
-// Cada fotograma que llega por el sink sale enseguida por el source. Si Vivistage no manda nada
+// - sink: por donde Matte Studio (el plugin MatteStudioCamera.bundle) le entrega los fotogramas.
+// Cada fotograma que llega por el sink sale enseguida por el source. Si Matte Studio no manda nada
 // durante un segundo, sale la pantalla de espera (idle.png, la misma que en Windows).
 // Cuántas aplicaciones leen la cámara se publica en la propiedad 'vcon' del stream source, que
-// Vivistage consulta para no dibujar cuando nadie la usa.
+// Matte Studio consulta para no dibujar cuando nadie la usa.
 
 import Accelerate
 import CoreMediaIO
@@ -14,7 +14,7 @@ import Foundation
 import IOKit.audio
 import os.log
 
-let cameraName = "Vivistage Camera"
+let cameraName = "Matte Studio Camera"
 let frameWidth: Int32 = 1280
 let frameHeight: Int32 = 720
 let frameRate: Int32 = 30
@@ -24,7 +24,7 @@ let idleAfterNanoseconds: UInt64 = 1_000_000_000
 // El nombre codifica selector 'vcon', ámbito global y elemento 0.
 let clientsProperty = CMIOExtensionProperty(rawValue: "4cc_vcon_glob_0000")
 
-let cameraLog = OSLog(subsystem: "com.aleixferre.vivistage.camera", category: "extension")
+let cameraLog = OSLog(subsystem: "com.aleixferre.mattestudio.camera", category: "extension")
 
 func hostTimeNanoseconds() -> UInt64 {
     UInt64(CMClockGetTime(CMClockGetHostTimeClock()).seconds * Double(NSEC_PER_SEC))
@@ -55,7 +55,7 @@ class CameraProviderSource: NSObject, CMIOExtensionProviderSource {
     func providerProperties(forProperties properties: Set<CMIOExtensionProperty>) throws -> CMIOExtensionProviderProperties {
         let providerProperties = CMIOExtensionProviderProperties(dictionary: [:])
         if properties.contains(.providerManufacturer) {
-            providerProperties.manufacturer = "Vivistage"
+            providerProperties.manufacturer = "Matte Studio"
         }
         return providerProperties
     }
@@ -70,7 +70,7 @@ class CameraDeviceSource: NSObject, CMIOExtensionDeviceSource {
     private var source: SourceStream!
     private var sink: SinkStream!
 
-    private let queue = DispatchQueue(label: "vivistage.camera.frames", qos: .userInteractive)
+    private let queue = DispatchQueue(label: "mattestudio.camera.frames", qos: .userInteractive)
     private var idleTimer: DispatchSourceTimer?
     private var formatDescription: CMFormatDescription!
     private var idleFrame: CVPixelBuffer?
@@ -139,7 +139,7 @@ class CameraDeviceSource: NSObject, CMIOExtensionDeviceSource {
         }
     }
 
-    // Fotograma de Vivistage: sale tal cual (con la hora de ahora) si alguien mira la cámara.
+    // Fotograma de Matte Studio: sale tal cual (con la hora de ahora) si alguien mira la cámara.
     func received(_ sampleBuffer: CMSampleBuffer) {
         guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer),
               CVPixelBufferGetWidth(pixelBuffer) == Int(frameWidth),
@@ -272,7 +272,7 @@ class SourceStream: NSObject, CMIOExtensionStreamSource {
     func stopStream() throws { device.sourceStopped() }
 }
 
-// MARK: - Stream sink (por donde llegan los fotogramas de Vivistage)
+// MARK: - Stream sink (por donde llegan los fotogramas de Matte Studio)
 
 class SinkStream: NSObject, CMIOExtensionStreamSource {
     private(set) var stream: CMIOExtensionStream!
@@ -314,7 +314,7 @@ class SinkStream: NSObject, CMIOExtensionStreamSource {
 
     func setStreamProperties(_ streamProperties: CMIOExtensionStreamProperties) throws {}
 
-    // Solo Vivistage escribe en el sink; se guarda quién es para leer sus fotogramas.
+    // Solo Matte Studio escribe en el sink; se guarda quién es para leer sus fotogramas.
     func authorizedToStartStream(for client: CMIOExtensionClient) -> Bool {
         self.client = client
         return true
@@ -335,7 +335,7 @@ class SinkStream: NSObject, CMIOExtensionStreamSource {
         stream.consumeSampleBuffer(from: client) { [weak self] sampleBuffer, sequenceNumber, _, _, _ in
             guard let self = self else { return }
             guard let sampleBuffer = sampleBuffer else {
-                // Aún no hay fotograma (o Vivistage se fue): se vuelve a pedir en un momento.
+                // Aún no hay fotograma (o Matte Studio se fue): se vuelve a pedir en un momento.
                 DispatchQueue.global(qos: .userInteractive).asyncAfter(deadline: .now() + .milliseconds(10)) {
                     self.consume(from: client)
                 }

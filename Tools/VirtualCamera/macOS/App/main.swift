@@ -1,11 +1,11 @@
-// "Vivistage Camera.app": la app que instala y quita la Camera Extension (macOS solo deja
+// "Matte Studio Camera.app": la app que instala y quita la Camera Extension (macOS solo deja
 // activar una extensión del sistema desde la app que la lleva dentro, y esa app tiene que estar
 // en /Applications). Una ventana con dos botones; nada más.
 
 import AppKit
 import SystemExtensions
 
-let extensionID = "com.aleixferre.vivistage.camera.extension"
+let extensionID = "com.aleixferre.mattestudio.camera.extension"
 
 final class Controller: NSObject, NSApplicationDelegate, OSSystemExtensionRequestDelegate {
     private var window: NSWindow!
@@ -15,11 +15,11 @@ final class Controller: NSObject, NSApplicationDelegate, OSSystemExtensionReques
         let install = NSButton(title: "Install camera", target: self, action: #selector(installCamera))
         let uninstall = NSButton(title: "Uninstall camera", target: self, action: #selector(uninstallCamera))
         install.keyEquivalent = "\r"
-        let title = NSTextField(labelWithString: "Vivistage Camera")
+        let title = NSTextField(labelWithString: "Matte Studio Camera")
         title.font = .boldSystemFont(ofSize: 15)
         let text = NSTextField(wrappingLabelWithString:
-            "Installs the \"Vivistage Camera\" virtual camera. Do it once; then open Vivistage and choose " +
-            "\"Vivistage Camera\" in Teams, Zoom, Meet or FaceTime.")
+            "Installs the \"Matte Studio Camera\" virtual camera. Do it once; then open Matte Studio and choose " +
+            "\"Matte Studio Camera\" in Teams, Zoom, Meet or FaceTime.")
         let buttons = NSStackView(views: [install, uninstall])
         let stack = NSStackView(views: [title, text, buttons, status])
         stack.orientation = .vertical
@@ -30,7 +30,7 @@ final class Controller: NSObject, NSApplicationDelegate, OSSystemExtensionReques
 
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 440, height: 200),
                           styleMask: [.titled, .closable, .miniaturizable], backing: .buffered, defer: false)
-        window.title = "Vivistage Camera"
+        window.title = "Matte Studio Camera"
         window.contentView = NSView()
         window.contentView!.addSubview(stack)
         NSLayoutConstraint.activate([
@@ -82,7 +82,7 @@ final class Controller: NSObject, NSApplicationDelegate, OSSystemExtensionReques
 
     func request(_ request: OSSystemExtensionRequest, didFinishWithResult result: OSSystemExtensionRequest.Result) {
         switch result {
-        case .completed: show("Done. Open Vivistage and choose \"Vivistage Camera\" in your video call app.")
+        case .completed: show("Done. Open Matte Studio and choose \"Matte Studio Camera\" in your video call app.")
         case .willCompleteAfterReboot: show("Done. Restart the Mac to finish.")
         @unknown default: show("Done.")
         }

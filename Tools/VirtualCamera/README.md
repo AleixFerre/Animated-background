@@ -1,6 +1,6 @@
-# Cámara virtual "Vivistage Camera"
+# Cámara virtual "Matte Studio Camera"
 
-La imagen final de Unity (escena + persona) sale como una cámara web llamada **Vivistage Camera**,
+La imagen final de Unity (escena + persona) sale como una cámara web llamada **Matte Studio Camera**,
 sin OBS. Se elige en Teams como cualquier otra cámara. `Assets/Shared/Scripts/VirtualCamera.cs`
 elige la implementación según el sistema:
 
@@ -8,7 +8,7 @@ elige la implementación según el sistema:
 |---|---|---|---|
 | Windows | Filtro DirectShow de Unity Capture | `WindowsVirtualCamera.cs` (memoria compartida, RGBA) | esta carpeta |
 | Linux | Dispositivo v4l2loopback | `LinuxVirtualCamera.cs` (write() a /dev/videoN, YUYV) | `Linux/` |
-| macOS 12.3+ | Camera Extension de CoreMediaIO | `MacVirtualCamera.cs` + plugin `VivistageCamera.bundle` (UYVY) | `macOS/` ([README](macOS/README.md)) |
+| macOS 12.3+ | Camera Extension de CoreMediaIO | `MacVirtualCamera.cs` + plugin `MatteStudioCamera.bundle` (UYVY) | `macOS/` ([README](macOS/README.md)) |
 
 En Linux y macOS la imagen se pasa a YUV 4:2:2 en la GPU (`YuvPacker.cs`, shader
 `Resources/PackYuv422.shader`): la lectura de la GPU ocupa la mitad y la CPU solo copia.
@@ -17,13 +17,13 @@ En Linux y macOS la imagen se pasa a YUV 4:2:2 en la GPU (`YuvPacker.cs`, shader
 ## Linux
 
 - `Linux/install.sh`: instala v4l2loopback con el gestor de paquetes si falta y crea un dispositivo
-  "Vivistage Camera" (`exclusive_caps=1`, que piden Chrome, Firefox, Teams y Zoom) que vuelve tras
-  reiniciar (`/etc/modprobe.d/vivistage-camera.conf` y `/etc/modules-load.d/vivistage-camera.conf`).
+  "Matte Studio Camera" (`exclusive_caps=1`, que piden Chrome, Firefox, Teams y Zoom) que vuelve tras
+  reiniciar (`/etc/modprobe.d/matte-studio-camera.conf` y `/etc/modules-load.d/matte-studio-camera.conf`).
   `Linux/uninstall.sh` lo quita. El módulo (GPL) es del sistema del usuario; no va en la aplicación.
 - Unity busca el dispositivo por su nombre en `/sys/class/video4linux/*/name`, le pone formato YUYV
   del tamaño de la salida (`VIDIOC_S_FMT`) y escribe cada fotograma con `write()`, todo con P/Invoke
   a libc. Con `exclusive_caps=1` las aplicaciones solo ven la cámara después del primer fotograma y
-  mientras Vivistage la tiene abierta.
+  mientras Matte Studio la tiene abierta.
 - HasConsumer: v4l2loopback 0.13 o posterior manda un evento (`V4L2_EVENT_PRI_CLIENT_USAGE`) cuando
   una aplicación empieza o deja de leer en streaming (STREAMON/STREAMOFF, lo que hacen los
   navegadores, Zoom y OBS). Con versiones anteriores (Ubuntu 24.04 trae la 0.12.7) o con lectores

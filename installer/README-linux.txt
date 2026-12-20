@@ -1,10 +1,10 @@
-Vivistage for Linux
-===================
+Matte Studio for Linux
+======================
 Version {VERSION}
 
-Vivistage puts you inside a live, animated 3D scene in your video calls. It
+Matte Studio puts you inside a live, animated 3D scene in your video calls. It
 places you in the scene and sends the result to a virtual camera called
-"Vivistage Camera" that you can pick in Teams, Discord, Zoom, Google Meet and
+"Matte Studio Camera" that you can pick in Teams, Discord, Zoom, Google Meet and
 other apps.
 
 
@@ -18,46 +18,46 @@ REQUIREMENTS
 
 SETUP
 -----
-1. Extract the Vivistage folder somewhere permanent, for example ~/Vivistage.
+1. Extract the MatteStudio folder somewhere permanent, for example ~/MatteStudio.
 
 2. Create the virtual camera once:
        sh VirtualCamera/install.sh
    It asks for your password. It installs v4l2loopback if needed and sets up
-   one device called "Vivistage Camera" that comes back after every restart.
+   one device called "Matte Studio Camera" that comes back after every restart.
    With Secure Boot, Ubuntu asks you to enroll a key (MOK) on the next restart
    so the module can load.
 
-3. Run ./Vivistage.x86_64
+3. Run ./MatteStudio.x86_64
 
-4. In Teams / Discord / Zoom / Meet, choose the camera "Vivistage Camera".
-   Vivistage only draws while an app is using the camera, to save power.
+4. In Teams / Discord / Zoom / Meet, choose the camera "Matte Studio Camera".
+   Matte Studio only draws while an app is using the camera, to save power.
 
 
-CONTROLS (in the Vivistage window)
+CONTROLS (in the Matte Studio window)
 ----------------------------------
 Tab or the Menu button   Open the menu: scene thumbnails and camera choice
                          (including "Test person", to try it without a webcam).
 Left / Right arrows      Switch to the previous / next scene.
 P                        Hide / show the person.
 
-The menu is only visible in the Vivistage window, never in your call.
+The menu is only visible in the Matte Studio window, never in your call.
 
 
 UNINSTALL
 ---------
-1. Close Vivistage.
+1. Close Matte Studio.
 2. Run: sh VirtualCamera/uninstall.sh
-3. Delete the Vivistage folder.
+3. Delete the MatteStudio folder.
 
 
 VERIFY YOUR DOWNLOAD
 --------------------
 Each GitHub release lists the SHA-256 of its files (and SHA256SUMS.txt).
-In a terminal: sha256sum Vivistage-{VERSION}-linux.tar.gz
+In a terminal: sha256sum MatteStudio-{VERSION}-linux.tar.gz
 
 
 LICENSES AND CREDITS
 --------------------
-LICENSES.txt: licenses of Vivistage and the software it includes.
+LICENSES.txt: licenses of Matte Studio and the software it includes.
 CREDITS.txt: authors, sources and licenses of the 3D models and textures.
 v4l2loopback (GPL) is not included: your distribution provides it.
