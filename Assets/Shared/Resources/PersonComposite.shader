@@ -17,6 +17,7 @@ Shader "Hidden/AnimatedBackground/PersonComposite"
     sampler2D _MainTex;
     sampler2D _CamTex;
     sampler2D _SceneBlur;
+    sampler2D _SceneEnv;   // the scene at 16x9: only broad colours, for the environment tint
     sampler2D _MatteSoft;
     sampler2D _MatteWide;
     float4 _BlurTexel;
@@ -88,19 +89,25 @@ Shader "Hidden/AnimatedBackground/PersonComposite"
 
         // Normal guessed from the cut-out: the wide blur as a height field, so the body bulges
         // towards the camera and tilts outwards at the silhouette.
-        float2 tw = float2(1.0 / 80, 1.0 / 45);
+        // Differences over two texels: over one, the bilinear creases of the 80x45 matte show
+        // as rings on the face.
+        float2 tw = float2(2.0 / 80, 2.0 / 45);
         float2 grad = float2(tex2D(_MatteWide, uv + float2(tw.x, 0)).r - tex2D(_MatteWide, uv - float2(tw.x, 0)).r,
                              tex2D(_MatteWide, uv + float2(0, tw.y)).r - tex2D(_MatteWide, uv - float2(0, tw.y)).r);
-        float3 n = normalize(float3(-grad * 2.5, 1));
+        float3 n = normalize(float3(-grad * 1.25, 1));
         float3 l = normalize(_KeyDir.xyz);
         float edge = saturate(length(n.xy) * 2.5);
 
         // Side towards the key light brighter, the far side darker; the middle (facing the
         // camera) stays as the camera saw it whatever the light's direction.
         float shade = max(0.35, 1 + _ParamsA.w * (dot(n, l) - l.z) * 1.6);
-        // Each side picks up the colour of the scene in the direction it faces.
-        float3 env = tex2D(_SceneBlur, saturate(uv + n.xy * 0.35)).rgb;
-        float3 envTint = clamp((env / max(Luma(env), 0.02)) / tint, 0.6, 1.6);
+        // Each side picks up the colour of the scene in the direction it faces: from the 16x9
+        // scene, so it is the broad colour of that side and not the islands or trees right there
+        // (they printed as green and orange patches on the face).
+        float3 env = tex2D(_SceneEnv, saturate(uv + n.xy * 0.35)).rgb;
+        // Only a hint of that colour: strongly coloured surroundings (a green island) tinted
+        // the skin green on that side, which reads as wrong, not as light.
+        float3 envTint = clamp((env / max(Luma(env), 0.02)) / tint, 0.85, 1.2);
         float3 color = cam * balance * expo * shade * lerp(1, envTint, _ParamsB.x * edge);
 
         // Rim light in the key colour, along the contour on the side it comes from.

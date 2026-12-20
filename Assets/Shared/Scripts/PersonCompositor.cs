@@ -37,14 +37,16 @@ public sealed class PersonCompositor : MonoBehaviour
 
     static PersonCompositor _instance;
 
+#if UNITY_EDITOR
     // Sale la persona de prueba y no hay ninguna cámara abierta (lo comprueba PersonTestShot).
     public static bool ShowingTestPerson =>
         _instance != null && _instance._camera == null && _instance._source is Texture2D;
+#endif
 
     WebCamTexture _camera;
     Texture _source; // la webcam o la persona de prueba
     Material _material;
-    RenderTexture _scene, _sceneSmall, _sceneBlur, _matte, _matteSoft, _matteWide;
+    RenderTexture _scene, _sceneSmall, _sceneBlur, _sceneEnv, _matte, _matteSoft, _matteWide;
     PersonLighting _settings;
     PersonLighting _defaults;
     Light _key;
@@ -52,6 +54,7 @@ public sealed class PersonCompositor : MonoBehaviour
 
     static readonly int CamTexId = Shader.PropertyToID("_CamTex");
     static readonly int SceneBlurId = Shader.PropertyToID("_SceneBlur");
+    static readonly int SceneEnvId = Shader.PropertyToID("_SceneEnv");
     static readonly int MatteSoftId = Shader.PropertyToID("_MatteSoft");
     static readonly int MatteWideId = Shader.PropertyToID("_MatteWide");
     static readonly int KeyDirId = Shader.PropertyToID("_KeyDir");
@@ -112,7 +115,7 @@ public sealed class PersonCompositor : MonoBehaviour
         if (_instance == this) _instance = null;
         if (_camera != null) { _camera.Stop(); Destroy(_camera); _camera = null; }
         _source = null;
-        foreach (var rt in new[] { _scene, _sceneSmall, _sceneBlur, _matte, _matteSoft, _matteWide })
+        foreach (var rt in new[] { _scene, _sceneSmall, _sceneBlur, _sceneEnv, _matte, _matteSoft, _matteWide })
             if (rt != null) { rt.Release(); Destroy(rt); }
         if (_material != null) Destroy(_material);
     }
@@ -152,6 +155,7 @@ public sealed class PersonCompositor : MonoBehaviour
         Ensure(ref _scene, output.width, output.height, RenderTextureFormat.ARGBHalf);
         Ensure(ref _sceneSmall, output.width / 4, output.height / 4, RenderTextureFormat.ARGBHalf);
         Ensure(ref _sceneBlur, output.width / 16, output.height / 16, RenderTextureFormat.ARGBHalf);
+        Ensure(ref _sceneEnv, 16, 9, RenderTextureFormat.ARGBHalf);
         Ensure(ref _matte, 640, 360, RenderTextureFormat.RHalf);
         Ensure(ref _matteSoft, 320, 180, RenderTextureFormat.RHalf);
         Ensure(ref _matteWide, 80, 45, RenderTextureFormat.RHalf);
@@ -179,6 +183,8 @@ public sealed class PersonCompositor : MonoBehaviour
         command.Blit(_scene, _sceneSmall);
         command.SetGlobalVector(BlurTexelId, new Vector4(1f / _sceneSmall.width, 1f / _sceneSmall.height));
         command.Blit(_sceneSmall, _sceneBlur, _material, 1);
+        command.SetGlobalVector(BlurTexelId, new Vector4(4f / _sceneBlur.width, 4f / _sceneBlur.height));
+        command.Blit(_sceneBlur, _sceneEnv, _material, 1);
 
         // Recorte a media resolución y dos desenfoques: fino (contorno) y ancho (volumen).
         command.Blit(_source, _matte, _material, 0);
@@ -188,6 +194,7 @@ public sealed class PersonCompositor : MonoBehaviour
         command.Blit(_matteSoft, _matteWide, _material, 1);
 
         command.SetGlobalTexture(SceneBlurId, _sceneBlur);
+        command.SetGlobalTexture(SceneEnvId, _sceneEnv);
         command.SetGlobalTexture(MatteSoftId, _matteSoft);
         command.SetGlobalTexture(MatteWideId, _matteWide);
         command.Blit(_scene, output, _material, 2);
