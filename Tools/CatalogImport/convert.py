@@ -5,10 +5,10 @@ Uso (siempre headless):
 
 Por cada pieza: importa el GLB, deja los esqueletos en su pose de reposo (sin animación), une todas las
 mallas en una, pone la base en el origen (centrada en X e Y, apoyada en Z=0), guarda sus texturas en
-<Art>/<Categoría>/Textures y exporta <Art>/<Categoría>/<Nombre>.fbx. No cambia la forma: no se modela nada.
+<Art>/<Categoría>/Textures, la gira media vuelta para que mire a la cámara (-Z en Unity) y exporta <Art>/<Categoría>/<Nombre>.fbx. No cambia la forma: no se modela nada.
 Sin ids, todas las de pieces.py. Escribe <carpeta_glb>/sizes.json con el tamaño de cada pieza (metros: ancho, alto, fondo en ejes de Unity) y sus triángulos.
 """
-import bpy, json, os, sys
+import bpy, json, math, os, sys
 
 args = sys.argv[sys.argv.index("--") + 1:]
 glb_dir, art_dir, only = args[0], args[1], args[2:]
@@ -63,6 +63,12 @@ for item in selection:
         bpy.ops.object.join()
     obj = bpy.context.view_layer.objects.active
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    # Media vuelta: los modelos de glTF miran hacia +Z y en Unity eso es de espaldas a la cámara del editor y de las
+    # miniaturas. Con la transformación (y no moviendo vértices) también giran las normales.
+    obj.rotation_mode = "XYZ"  # el importador de glTF los deja en cuaternión y entonces rotation_euler no cuenta
+    obj.rotation_euler = (0.0, 0.0, math.pi)
+    bpy.context.view_layer.update()
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
     obj.name = name
     obj.data.name = name
 

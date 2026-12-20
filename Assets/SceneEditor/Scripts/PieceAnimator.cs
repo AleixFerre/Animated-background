@@ -14,6 +14,8 @@ public sealed class PieceAnimator : MonoBehaviour
     public static bool Paused;
 
     ScenePiece _piece;
+    // La luz de "anim/light": se crea la primera vez que hace falta y se apaga si se quita la animación.
+    Light _light;
 
     public void Show(ScenePiece piece) => _piece = piece;
 
@@ -34,5 +36,44 @@ public sealed class PieceAnimator : MonoBehaviour
         float holderScale = Mathf.Max(transform.parent != null ? transform.parent.localScale.x : 1f, 1e-4f);
         transform.SetLocalPositionAndRotation(offset / holderScale, rotation);
         transform.localScale = Vector3.one * scale;
+        UpdateLight();
+    }
+
+    void UpdateLight()
+    {
+        var anim = _piece?.anims.Find(a => a.id == "anim/light");
+        if (anim == null)
+        {
+            if (_light != null) _light.enabled = false;
+            return;
+        }
+        if (_light == null) _light = CreateLight();
+        PieceAnimations.LightAt(anim, Time.timeAsDouble, Paused, out float intensity, out float range, out var color);
+        _light.enabled = intensity > 0f;
+        _light.intensity = intensity;
+        _light.range = range; // en metros del mundo: el alcance de una luz no se escala con su objeto
+        _light.color = color;
+    }
+
+    // Una luz puntual sin sombras, en el centro del modelo y a un 70 % de su altura (donde suele estar la bombilla
+    // o la llama).
+    Light CreateLight()
+    {
+        var bounds = new Bounds(transform.position, Vector3.zero);
+        bool any = false;
+        foreach (var r in GetComponentsInChildren<Renderer>())
+        {
+            if (any) bounds.Encapsulate(r.bounds);
+            else bounds = r.bounds;
+            any = true;
+        }
+        var point = new Vector3(bounds.center.x, bounds.min.y + bounds.size.y * 0.7f, bounds.center.z);
+        var holder = new GameObject("Luz");
+        holder.transform.SetParent(transform, false);
+        holder.transform.position = point;
+        var light = holder.AddComponent<Light>();
+        light.type = LightType.Point;
+        light.shadows = LightShadows.None;
+        return light;
     }
 }

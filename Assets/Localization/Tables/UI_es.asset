@@ -1018,6 +1018,34 @@ MonoBehaviour:
     m_Localized: Zorro
     m_Metadata:
       m_Items: []
+  - m_Id: 319002407591936
+    m_Localized: "Cat\xE1logo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319002453729280
+    m_Localized: Teclas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480025571328
+    m_Localized: Luz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480033959936
+    m_Localized: Intensidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480033959937
+    m_Localized: Alcance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480033959938
+    m_Localized: Temperatura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480033959939
+    m_Localized: Parpadeo
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

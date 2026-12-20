@@ -1036,6 +1036,34 @@ MonoBehaviour:
     m_Localized: Fox
     m_Metadata:
       m_Items: []
+  - m_Id: 319002407591936
+    m_Localized: Catalog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319002453729280
+    m_Localized: Keys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480025571328
+    m_Localized: Light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480033959936
+    m_Localized: Intensity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480033959937
+    m_Localized: Range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480033959938
+    m_Localized: Warmth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480033959939
+    m_Localized: Flicker
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
