@@ -253,7 +253,7 @@ class SourceStream: NSObject, CMIOExtensionStreamSource {
             streamProperties.frameDuration = CMTime(value: 1, timescale: frameRate)
         }
         if properties.contains(clientsProperty) {
-            streamProperties.setPropertyState(CMIOExtensionPropertyState(value: String(device.clients) as NSString),
+            streamProperties.setPropertyState(CMIOExtensionPropertyState<AnyObject>(value: String(device.clients) as NSString),
                                               forProperty: clientsProperty)
         }
         return streamProperties
@@ -262,7 +262,7 @@ class SourceStream: NSObject, CMIOExtensionStreamSource {
     func setStreamProperties(_ streamProperties: CMIOExtensionStreamProperties) throws {}
 
     func notifyClients(_ count: Int) {
-        stream.notifyPropertiesChanged([clientsProperty: CMIOExtensionPropertyState(value: String(count) as NSString)])
+        stream.notifyPropertiesChanged([clientsProperty: CMIOExtensionPropertyState<AnyObject>(value: String(count) as NSString)])
     }
 
     func authorizedToStartStream(for client: CMIOExtensionClient) -> Bool { true }
