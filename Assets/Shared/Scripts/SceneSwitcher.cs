@@ -51,12 +51,12 @@ public sealed class SceneSwitcher : MonoBehaviour
         string name = SceneName(buildIndex);
         return name switch
         {
-            "AuroraLake" => "Lago con aurora",
-            "FireflyForest" => "Bosque de luciérnagas",
-            "NeonCity" => "Ciudad de neón",
-            "FloatingIslands" => "Islas flotantes",
-            "Underwater" => "Fondo marino",
-            "CozyRoom" => "Habitación acogedora",
+            "AuroraLake" => "Aurora Lake",
+            "FireflyForest" => "Firefly Forest",
+            "NeonCity" => "Neon City",
+            "FloatingIslands" => "Floating Islands",
+            "Underwater" => "Underwater",
+            "CozyRoom" => "Cozy Room",
             _ => name,
         };
     }
@@ -124,7 +124,7 @@ public sealed class SceneSwitcher : MonoBehaviour
         if (buildIndex < 0 || buildIndex >= SceneCount) return;
 
         string name = SceneName(buildIndex);
-        ControlMenu.Toast($"{DisplayName(buildIndex)}      ← →  cambiar      Tab  menú");
+        ControlMenu.Toast($"{DisplayName(buildIndex)}      {ControlMenu.KeyHint("← →")}  change scene      {ControlMenu.KeyHint("Tab")}  menu");
 
         if (buildIndex == SceneManager.GetActiveScene().buildIndex) return;
 

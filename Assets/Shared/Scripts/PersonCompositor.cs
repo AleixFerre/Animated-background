@@ -137,7 +137,7 @@ public sealed class PersonCompositor : MonoBehaviour
         // Broadcast tiene que poner a la persona sobre el verde que se quita aquí.
         BroadcastGreenScreen.Apply(ok =>
         {
-            if (!ok) ControlMenu.Toast("NVIDIA Broadcast no responde: ábrelo para que salga la persona.");
+            if (!ok) ControlMenu.Toast("NVIDIA Broadcast isn't responding. Open it so you show up in the scene.");
         });
         foreach (var device in WebCamTexture.devices)
         {
