@@ -244,11 +244,15 @@ public static class CloseToBackground
     const string ObjC = "/usr/lib/libobjc.dylib";
 
     // Un evento de Apple "quit" en curso: lo manda el sistema (apagar, reiniciar, cerrar sesión) o
-    // el Dock. Cerrar la ventana o Cmd+Q no lo traen.
+    // el Dock. Cerrar la ventana o Cmd+Q no lo traen (Cmd+Q se mira con las teclas pulsadas).
     static bool AskedBySystem()
     {
         try
         {
+            // Cmd+Q es "salir" en macOS: sale de verdad. Solo la ventana (botón rojo, Cmd+W) minimiza.
+            const ulong CommandKey = 1UL << 20; // NSEventModifierFlagCommand
+            ulong flags = (ulong)objc_msgSend(objc_getClass("NSEvent"), sel_registerName("modifierFlags")).ToInt64();
+            if ((flags & CommandKey) != 0 && UnityEngine.InputSystem.Keyboard.current is { qKey: { isPressed: true } }) return true;
             IntPtr manager = objc_msgSend(objc_getClass("NSAppleEventManager"), sel_registerName("sharedAppleEventManager"));
             return objc_msgSend(manager, sel_registerName("currentAppleEvent")) != IntPtr.Zero;
         }
