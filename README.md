@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/banner.jpg" alt="Vivistage - Step into the scene" width="960"></p>
 
 **Vivistage** is a free Windows app that puts you inside a live, animated 3D scene in your video calls.
-NVIDIA Broadcast cuts you out of your webcam, Vivistage relights you to match the scene, and the result
+Vivistage cuts you out of your webcam on your own computer, relights you to match the scene, and the result
 appears as a webcam called **"Vivistage Camera"** that you can pick in Teams, Zoom, Meet, Discord or OBS.
 
 ## Scenes
@@ -26,7 +26,7 @@ The menu (only in the Vivistage window, never in your call):
 ## Requirements
 
 - Windows 10 or 11, 64-bit
-- An NVIDIA RTX graphics card with [NVIDIA Broadcast](https://www.nvidia.com/broadcast) installed
+- A graphics card with compute shaders: any recent NVIDIA, AMD or Intel GPU (integrated ones too)
 - A webcam (or use the built-in "Test person" to try it without one)
 
 ## Install
@@ -66,24 +66,24 @@ and itch.io ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
 ## How it works
 
 ```
- webcam ──> NVIDIA Broadcast ──> "Camera (NVIDIA Broadcast)"
-            (background set to       │  you, on pure green
-             pure green by Vivistage) │
-                                      v
-            Vivistage (Unity): animated 3D scene + remove green + relight you
+ webcam ──> Vivistage (Unity, all on the GPU):
+              person segmentation (small neural network, 256x144)
+              + edge refinement with the full-resolution image
+              + animated 3D scene + relight you
                                       │  shared memory
                                       v
             "Vivistage Camera" virtual camera (DirectShow filter) ──> Teams / Zoom / Meet / ...
 ```
 
-Vivistage talks to NVIDIA Broadcast through Broadcast's local server on `127.0.0.1:18100` to list
-cameras, choose one and set the green background.
+The cut-out is [MediaPipe Selfie Segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter)
+(Google, Apache 2.0), run with Unity's Inference Engine on your graphics card. It only runs while
+the scene is being drawn, once per new camera frame, and your video never leaves your computer.
 
 ## Privacy & security
 
 - Your video never leaves your PC except through the virtual camera, to the app you choose.
-- No accounts, no ads, no analytics in Vivistage's code. The only network traffic Vivistage itself
-  makes is to NVIDIA Broadcast on `127.0.0.1` (your own machine).
+- No accounts, no ads, no analytics in Vivistage's code, and Vivistage itself makes no network
+  connections: cutting you out of the webcam happens on your computer.
 - Unity's analytics, crash reporting and performance reporting services are off. One note on the
   Unity engine itself is in [SECURITY.md](SECURITY.md#the-unity-engine).
 - Everything it touches on your system, and how to report a problem: [SECURITY.md](SECURITY.md).
@@ -103,10 +103,11 @@ Studio with C++). See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
 
 ## Credits
 
-Vivistage uses CC0 and CC-BY 3.0 3D models and textures, the Inter and Noto Sans SC fonts and Unity Capture.
+Vivistage uses CC0 and CC-BY 3.0 3D models and textures, the Inter and Noto Sans SC fonts, Unity Capture
+and Google's MediaPipe Selfie Segmentation model.
 Full list of authors, sources and licenses: [CREDITS.md](CREDITS.md).
 
 ## License
 
 The code is [MIT](LICENSE) licensed. Third-party assets keep their own licenses (CC0, CC-BY 3.0,
-SIL OFL 1.1, MIT), as listed in [CREDITS.md](CREDITS.md).
+SIL OFL 1.1, MIT, Apache 2.0), as listed in [CREDITS.md](CREDITS.md).

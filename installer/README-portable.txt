@@ -3,19 +3,20 @@ Vivistage - portable version
 Version {VERSION}
 
 Vivistage puts you inside a live, animated 3D scene in your video calls.
-NVIDIA Broadcast cuts you out of your webcam, Vivistage places you in the
-scene and sends the result to a virtual camera called "Vivistage Camera" that
-you can pick in Teams, Discord, Zoom, Google Meet and other apps.
+Vivistage cuts you out of your webcam (on your computer, nothing is sent
+anywhere), places you in the scene and sends the result to a virtual camera
+called "Vivistage Camera" that you can pick in Teams, Discord, Zoom, Google
+Meet and other apps.
 
 Prefer the installer (Vivistage-{VERSION}-setup.exe) if you can: it does
-steps 1 and 3 for you and adds an uninstaller.
+steps 1 and 2 for you and adds an uninstaller.
 
 
 REQUIREMENTS
 ------------
 - Windows 10 or 11, 64-bit.
-- An NVIDIA RTX graphics card with NVIDIA Broadcast installed
-  (https://www.nvidia.com/broadcast).
+- A graphics card with compute shaders (any recent NVIDIA, AMD or Intel GPU,
+  integrated ones too).
 - A webcam.
 
 
@@ -25,15 +26,12 @@ SETUP
    C:\Programs\Vivistage). The virtual camera is registered from this
    location, so do not move or delete the folder afterwards.
 
-2. Open NVIDIA Broadcast > Camera and select your webcam.
-   Vivistage sets its "Background Replacement" for you.
-
-3. Run VirtualCamera\Install.bat once. It asks for administrator permissions
+2. Run VirtualCamera\Install.bat once. It asks for administrator permissions
    and registers the "Vivistage Camera" virtual camera.
 
-4. Run Vivistage.exe. It starts NVIDIA Broadcast if it is not running yet.
+3. Run Vivistage.exe. Press Tab and pick your webcam under Camera.
 
-5. In Teams / Discord / Zoom / Meet, choose the camera "Vivistage Camera".
+4. In Teams / Discord / Zoom / Meet, choose the camera "Vivistage Camera".
 
 
 CONTROLS (in the Vivistage window)
@@ -62,4 +60,5 @@ In PowerShell: Get-FileHash .\Vivistage-{VERSION}-portable.zip -Algorithm SHA256
 LICENSES AND CREDITS
 --------------------
 LICENSES.txt: licenses of Vivistage and the software it includes.
-CREDITS.txt: authors, sources and licenses of the 3D models and textures.
+CREDITS.txt: authors, sources and licenses of the 3D models, textures and the
+person segmentation model.

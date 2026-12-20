@@ -54,7 +54,8 @@ $sections = @(
     @{ Title = 'Vivistage'; Path = "$repo/LICENSE" },
     @{ Title = 'Unity Capture (virtual camera filter, MIT)'; Path = "$repo/Tools/VirtualCamera/LICENSE-UnityCapture.txt" },
     @{ Title = 'Inter font (SIL Open Font License 1.1)'; Path = "$repo/Assets/Shared/Resources/Fonts/Inter-LICENSE.txt" },
-    @{ Title = 'Noto Sans SC font (SIL Open Font License 1.1)'; Path = "$repo/Assets/Shared/Resources/Fonts/NotoSansSC-LICENSE.txt" }
+    @{ Title = 'Noto Sans SC font (SIL Open Font License 1.1)'; Path = "$repo/Assets/Shared/Resources/Fonts/NotoSansSC-LICENSE.txt" },
+    @{ Title = 'MediaPipe Selfie Segmentation model by Google (Apache License 2.0; converted from LiteRT to ONNX, weights unchanged)'; Path = "$repo/Assets/Shared/Resources/SelfieSegmenter-LICENSE.txt" }
 )
 foreach ($section in $sections) {
     if (-not (Test-Path $section.Path)) { Write-Warning "Missing $($section.Path); left out of LICENSES.txt."; continue }
