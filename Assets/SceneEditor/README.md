@@ -120,10 +120,10 @@ firma y las piezas con el catálogo; no se edita.
    copia `Assets/Community/WorkshopOAuth.example.json` a `Assets/Community/Resources/WorkshopOAuth.json` y se rellena
    `clientId` y `clientSecret`. Esa carpeta está en `.gitignore`: no se sube. El mismo id de cliente va en
    `GOOGLE_CLIENT_IDS` de la API. Sin el archivo se puede ver e instalar, pero no iniciar sesión.
-3. **Compilaciones de CI.** El workflow de release no crea ese archivo, así que sus builds salen sin inicio de sesión.
-   Para tenerlo, hace falta un paso antes de compilar que lo escriba desde dos secretos de GitHub (id y secreto del
-   cliente). Google considera que el secreto de una app de escritorio no es confidencial (va dentro del ejecutable),
-   pero decidir si se añade ese paso es cosa del dueño.
+3. **Compilaciones de CI.** El job `player` del workflow de release escribe ese archivo antes de compilar, desde los
+   secretos `WORKSHOP_GOOGLE_CLIENT_ID` y `WORKSHOP_GOOGLE_CLIENT_SECRET` del entorno `release` (ver
+   `.github/SECRETS.md`). Google considera que el secreto de una app de escritorio no es confidencial (va dentro del
+   ejecutable), pero no se sube al repositorio. Sin esos secretos la build sale igual, sin inicio de sesión.
 
 ### Pruebas
 

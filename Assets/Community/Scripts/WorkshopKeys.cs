@@ -27,6 +27,7 @@ public static class WorkshopKeys
     // ↓↓↓ AQUÍ: la "public key (for the app)" de `bun run keygen`, en base64. Sin claves, no se acepta nada firmado.
     static readonly string[] PublicKeys =
     {
+        "LK6OQAIsP0+pT0mtT8CL0XDZeOZEdkfSSzAVVCNaZug=", // key id cc9eb5867f770a3a (diciembre de 2026)
     };
 
     static IReadOnlyList<byte[]> _trusted;

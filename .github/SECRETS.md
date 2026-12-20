@@ -8,7 +8,8 @@ lists their names and how to get them. It never contains a value, and no value g
 - GitHub stores secrets encrypted. After you save one, nobody can read it back, you included.
   You can only replace or delete it.
 - The workflow only receives them as environment variables. GitHub masks them in the logs (they
-  show as `***`). The workflow never prints them or writes them to a file or to the release notes.
+  show as `***`). The workflow never prints them or writes them to a file or to the release notes,
+  except the Workshop's Google OAuth client: the `player` job writes it into the build on purpose (see below).
 - The workflow runs only for pushes to `main`, `v*` tag pushes and manual runs, which all need
   write access to the repo. Pull requests, including pull requests from forks, never run it and
   never see the secrets.
@@ -34,6 +35,8 @@ lists their names and how to get them. It never contains a value, and no value g
 | `UNITY_PASSWORD` | Same job | The password of your Unity account. |
 | `BUTLER_API_KEY` | Pushing the build to itch.io (job `itch`) | https://itch.io/user/settings/api-keys → **Generate new API key**. Don't reuse the key from `butler login` on your PC: generate one for CI so you can revoke it on its own. |
 | `VT_API_KEY` | Optional VirusTotal scan of the release files (job `release`) | Create a free account on https://www.virustotal.com, then open your profile → **API key**. Without this secret the scan is skipped and the release still goes out. The free key has rate limits, and scans are public. |
+| `WORKSHOP_GOOGLE_CLIENT_ID` | Workshop sign-in with Google in the built app (job `player`) | Google Cloud Console → APIs & Services → Credentials → the OAuth client of type **Desktop app**. The client id ends in `.apps.googleusercontent.com`. The same id goes in the API's `GOOGLE_CLIENT_IDS` on Railway. |
+| `WORKSHOP_GOOGLE_CLIENT_SECRET` | Same job | The client secret of that same Desktop app client. Google treats a desktop app's secret as not confidential, because it ships inside the executable. It is still kept out of the repo: the `player` job writes both values to `Assets/Community/Resources/WorkshopOAuth.json` (gitignored) just before the build. Without these two secrets the build still goes out, with the Workshop gallery but no sign-in. |
 
 ## How releases work
 

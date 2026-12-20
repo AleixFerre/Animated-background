@@ -21,7 +21,8 @@
 # The version (installer, file names, release, itch.io --userversion) comes from plan.
 #
 # Without the secrets (see SECRETS.md) every run ends cleanly as a no-op with a notice.
-# Secrets are never printed or written to files. Only pushes to main, tags and manual runs start
+# Secrets are never printed or written to files, except the Workshop's Google OAuth client, which
+# goes into the player on purpose (see the player job). Only pushes to main, tags and manual runs start
 # this workflow (all need write access), so pull requests, including forks, never see the secrets.
 # Builds run on GitHub-hosted runners: in a private repo they use the account's Actions minutes.
 
@@ -190,6 +191,22 @@ jobs:
           path: Library
           key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: Library-${{ matrix.targetPlatform }}-
+      # The Workshop's Google sign-in (WORKSHOP_GOOGLE_CLIENT_ID / _SECRET): written to a gitignored
+      # Resources file just before the build, so it goes inside the player but never into the repo.
+      # Google treats a desktop app's client secret as not confidential (it ships in the executable).
+      # Without the secrets the build still goes out, with the Workshop gallery but no sign-in.
+      - name: Write the Workshop's Google OAuth client
+        env:
+          CLIENT_ID: ${{ secrets.WORKSHOP_GOOGLE_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.WORKSHOP_GOOGLE_CLIENT_SECRET }}
+        run: |
+          if [ -z "$CLIENT_ID" ] || [ -z "$CLIENT_SECRET" ]; then
+            echo "::notice::WORKSHOP_GOOGLE_CLIENT_ID or WORKSHOP_GOOGLE_CLIENT_SECRET is not set: this build has no Workshop sign-in."
+            exit 0
+          fi
+          mkdir -p Assets/Community/Resources
+          jq -n --arg id "$CLIENT_ID" --arg secret "$CLIENT_SECRET" '{clientId: $id, clientSecret: $secret}' \
+            > Assets/Community/Resources/WorkshopOAuth.json
       - uses: game-ci/unity-builder@v6
         env:
           # Personal license: GameCI activates a seat with the Unity account on the runner. A

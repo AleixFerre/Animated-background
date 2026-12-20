@@ -13,8 +13,8 @@ using UnityEngine;
 ///      Google da a las apps de escritorio. Google dice que en una app instalada ese secreto no es confidencial
 ///      (cualquiera puede sacarlo del ejecutable), pero aun así no se sube al repositorio.
 ///   3. El mismo id de cliente va en GOOGLE_CLIENT_IDS de la API (Railway), para que acepte sus tokens.
-/// Las compilaciones de CI no lo tienen mientras no se cree ese archivo antes de compilar (ver
-/// Assets/SceneEditor/README.md, "Workshop"). Sin él, la app no ofrece iniciar sesión: se puede ver y descargar
+/// En las compilaciones de CI lo escribe el workflow de release antes de compilar, desde los secretos
+/// WORKSHOP_GOOGLE_CLIENT_ID y WORKSHOP_GOOGLE_CLIENT_SECRET (ver .github/SECRETS.md). Sin él, la app no ofrece iniciar sesión: se puede ver y descargar
 /// la galería, pero no publicar ni denunciar.
 /// </summary>
 public static class WorkshopConfig
