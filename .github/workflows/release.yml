@@ -1,0 +1,258 @@
+# Builds Vivistage in public from this repository's source and publishes it.
+#
+#   Cut a release:   git tag v1.0.1 && git push origin v1.0.1
+#
+# The version (installer version, file names, itch.io --userversion) always comes from the tag:
+# v1.0.1 -> 1.0.1. A tag push runs everything with no manual step:
+#   version -> player (Unity) + camera-dll (MSVC) -> package (installer, zip, SHA256SUMS.txt)
+#   -> release (optional VirusTotal scan, GitHub Release) -> itch (butler push)
+# A manual run (Actions tab > Release > Run workflow) only builds and packages: the files appear as
+# run artifacts; nothing is published.
+#
+# Secrets (UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD, BUTLER_API_KEY, optional VT_API_KEY) live in
+# the "release" environment: see .github/SECRETS.md. They are never printed or written to files.
+# Only tag pushes and manual runs trigger this workflow (both need write access to the repo), so
+# pull requests, including those from forks, never reach the secrets.
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version X.Y.Z for a test build (manual runs publish nothing)'
+        required: true
+        default: '1.0.0'
+
+# No token permissions by default; each job asks only for what it needs.
+permissions: {}
+
+# Never run two releases of the same tag at once.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Works out the version: from the tag (v1.2.3 -> 1.2.3) or the manual input.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ github.ref_name }}
+          INPUT: ${{ inputs.version }}
+        run: |
+          if [ "$EVENT" = "push" ]; then version="${TAG#v}"; else version="$INPUT"; fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The version must look like 1.2.3 (tag v1.2.3), got '$version'."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  # The virtual camera DLL, compiled from the vendored Unity Capture source (MIT) instead of
+  # shipping the prebuilt binary that is in the repo. No secrets.
+  camera-dll:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      # Only the camera's LFS files (idle.png is embedded in the DLL), not the whole project.
+      - run: git lfs pull --include="Tools/VirtualCamera/**"
+      - name: Build UnityCaptureFilter64.dll with MSVC
+        shell: cmd
+        run: call Tools\VirtualCamera\Source\build.bat
+      - name: Show its SHA-256 (next to the prebuilt one in the repo, for reference)
+        shell: pwsh
+        run: |
+          Get-FileHash Tools/VirtualCamera/Source/obj/UnityCaptureFilter64.dll, Tools/VirtualCamera/UnityCaptureFilter64.dll -Algorithm SHA256 |
+            Format-Table Hash, Path -AutoSize
+      - uses: actions/upload-artifact@v4
+        with:
+          name: camera-dll
+          path: Tools/VirtualCamera/Source/obj/UnityCaptureFilter64.dll
+          if-no-files-found: error
+
+  # The Windows player, built by Unity in a GameCI container. Uses the Unity license secrets.
+  player:
+    needs: version
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      # The Unity image is large; make room on the runner.
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          tool-cache: false
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      # Reuse Unity's import cache between runs.
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-StandaloneWindows64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-StandaloneWindows64-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneWindows64
+          buildName: Vivistage # -> Vivistage.exe
+          versioning: Custom
+          version: ${{ needs.version.outputs.version }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player
+          path: |
+            build/StandaloneWindows64
+            !build/StandaloneWindows64/*_BackUpThisFolder_ButDontShipItWithYourGame
+            !build/StandaloneWindows64/*_BurstDebugInformation_DoNotShip
+          if-no-files-found: error
+
+  # Installer (Inno Setup), portable zip and SHA256SUMS.txt. No secrets.
+  package:
+    needs: [version, camera-dll, player]
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: player
+          path: payload/player
+      - uses: actions/download-artifact@v4
+        with:
+          name: camera-dll
+          path: payload/camera
+      - name: Install Inno Setup if the runner lacks it
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --no-progress -y }
+      - name: Package
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          ./installer/package.ps1 -AppDir payload/player -CameraDll payload/camera/UnityCaptureFilter64.dll `
+            -Version $env:VERSION -OutDir dist -RequireInstaller
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: |
+            dist/*.exe
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+  # Public GitHub Release with the files, their SHA-256 in the notes and, if VT_API_KEY is set,
+  # VirusTotal scan links. Tag pushes only.
+  release:
+    needs: [version, package]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write # create the release and upload its files
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: dist
+      - name: Check the files against SHA256SUMS.txt
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS.txt
+      # Tells the next step whether VT_API_KEY exists, without exposing the key to other steps.
+      - id: vt
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: echo "enabled=$([ -n "$VT_API_KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - name: VirusTotal scan (optional)
+        id: virustotal
+        if: steps.vt.outputs.enabled == 'true'
+        uses: crazy-max/ghaction-virustotal@v4
+        with:
+          vt_api_key: ${{ secrets.VT_API_KEY }}
+          files: |
+            dist/*.exe
+            dist/*.zip
+      - name: Write the release notes
+        env:
+          VT_ANALYSIS: ${{ steps.virustotal.outputs.analysis }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "Built in public by [GitHub Actions]($RUN_URL) from commit $GITHUB_SHA."
+            echo
+            echo "- **Vivistage-$VERSION-setup.exe**: installer (recommended). Registers the \"Fondo animado\" camera and adds an uninstaller."
+            echo "- **Vivistage-$VERSION-portable.zip**: no install. See README.txt inside."
+            echo
+            echo "Requires Windows 10/11 64-bit and an NVIDIA RTX GPU with [NVIDIA Broadcast](https://www.nvidia.com/broadcast)."
+            echo
+            echo "## SHA-256 checksums"
+            echo
+            echo "| File | SHA-256 |"
+            echo "|---|---|"
+            while read -r hash name; do echo "| \`$name\` | \`$hash\` |"; done < dist/SHA256SUMS.txt
+            echo
+            echo "**Verify your download** in PowerShell and compare the hash with the table (upper or lower case doesn't matter):"
+            echo '```powershell'
+            echo "Get-FileHash .\\Vivistage-$VERSION-setup.exe -Algorithm SHA256"
+            echo '```'
+            if [ -n "$VT_ANALYSIS" ]; then
+              echo
+              echo "## VirusTotal"
+              echo
+              IFS=',' read -ra items <<< "$VT_ANALYSIS"
+              for item in "${items[@]}"; do echo "- [$(basename "${item%%=*}")](${item#*=})"; done
+            fi
+          } > notes.md
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/*.exe dist/*.zip dist/SHA256SUMS.txt \
+            --title "Vivistage $VERSION" --notes-file notes.md --verify-tag
+
+  # Pushes the portable build to itch.io with butler (official download). Tag pushes only, after
+  # the GitHub Release, so every itch.io build has a matching public release with checksums.
+  itch:
+    needs: [version, release]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions: {}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+          path: dist
+      - name: Check the files against SHA256SUMS.txt and unzip the portable build
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          unzip -q "dist/Vivistage-$VERSION-portable.zip" -d itch
+      - name: Install butler
+        run: |
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler && chmod +x butler/butler && butler/butler -V
+      - name: Push to itch.io (aleixferre/vivistage:windows)
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then echo "::error::Add the BUTLER_API_KEY secret to the release environment."; exit 1; fi
+          butler/butler push itch/Vivistage aleixferre/vivistage:windows --userversion "$VERSION"
