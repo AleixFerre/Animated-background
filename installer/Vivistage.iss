@@ -19,7 +19,7 @@
 
 #define AppName "Vivistage"
 #define AppExe "Vivistage.exe"
-#define RepoUrl "https://github.com/AleixFerre/Animated-background"
+#define RepoUrl "https://github.com/AleixFerre/Vivistage"
 ; The virtual camera: Unity Capture DirectShow filter (MIT), built from Tools\VirtualCamera\Source.
 #define CameraDll "{app}\VirtualCamera\UnityCaptureFilter64.dll"
 #define CameraName "Vivistage Camera"
