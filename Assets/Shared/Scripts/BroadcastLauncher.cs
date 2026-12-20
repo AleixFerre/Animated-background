@@ -7,8 +7,8 @@ using Debug = UnityEngine.Debug;
 
 /// <summary>
 /// Abre NVIDIA Broadcast al arrancar el programa si no está ya abierto (lo que antes hacía
-/// "Start Vivistage.bat"), para que el acceso directo del instalador apunte directamente a
-/// Vivistage.exe. Broadcast es quien recorta a la persona de la webcam.
+/// "Start MatteStudio.bat"), para que el acceso directo del instalador apunte directamente a
+/// MatteStudio.exe. Broadcast es quien recorta a la persona de la webcam.
 ///
 /// Espera a que Broadcast abra su servidor local (el puerto de <see cref="BroadcastCameras"/>)
 /// antes de cargar la primera escena, porque <see cref="PersonCompositor"/> le habla en cuanto

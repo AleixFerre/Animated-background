@@ -1,4 +1,4 @@
-﻿; Vivistage installer (Inno Setup 6).
+﻿; Matte Studio installer (Inno Setup 6).
 ; Do not compile this file by hand: installer\package.ps1 stages the files first and then runs
 ; ISCC with /DAppVersion=... /DFullVersion=... /DSourceDir=... /DOutputDir=... (locally and in GitHub Actions).
 
@@ -9,20 +9,22 @@
 #ifndef FullVersion
   #define FullVersion AppVersion
 #endif
-; Staged folder with Vivistage.exe, VirtualCamera\, LICENSES.txt and CREDITS.txt (made by package.ps1).
+; Staged folder with MatteStudio.exe, VirtualCamera\, LICENSES.txt and CREDITS.txt (made by package.ps1).
 #ifndef SourceDir
-  #define SourceDir "..\Builds\release\Vivistage"
+  #define SourceDir "..\Builds\release\MatteStudio"
 #endif
 #ifndef OutputDir
   #define OutputDir "..\Builds\release"
 #endif
 
-#define AppName "Vivistage"
-#define AppExe "Vivistage.exe"
-#define RepoUrl "https://github.com/AleixFerre/Vivistage"
+#define AppName "Matte Studio"
+; File names have no space: MatteStudio.exe, MatteStudio-<version>-setup.exe.
+#define FileName "MatteStudio"
+#define AppExe FileName + ".exe"
+#define RepoUrl "https://github.com/AleixFerre/MatteStudio"
 ; The virtual camera: Unity Capture DirectShow filter (MIT), built from Tools\VirtualCamera\Source.
 #define CameraDll "{app}\VirtualCamera\UnityCaptureFilter64.dll"
-#define CameraName "Vivistage Camera"
+#define CameraName "Matte Studio Camera"
 
 [Setup]
 ; Never change AppId: Windows uses it to recognise upgrades and the uninstaller.
@@ -35,9 +37,12 @@ AppPublisherURL={#RepoUrl}
 AppSupportURL={#RepoUrl}/issues
 AppUpdatesURL={#RepoUrl}/releases
 VersionInfoVersion={#AppVersion}
-; Per machine, in Program Files\Vivistage. Admin rights are needed anyway to register the camera.
+; Per machine, in Program Files\Matte Studio. Admin rights are needed anyway to register the camera.
 PrivilegesRequired=admin
 DefaultDirName={autopf}\{#AppName}
+; Up to 1.0.0 the app was called Vivistage and lived in Program Files\Vivistage: an upgrade moves it
+; to the new folder (see [InstallDelete]) instead of reusing the old one.
+UsePreviousAppDir=no
 DisableProgramGroupPage=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -48,11 +53,11 @@ InfoBeforeFile={#SourceDir}\CREDITS.txt
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 OutputDir={#OutputDir}
-OutputBaseFilename={#AppName}-{#FullVersion}-setup
+OutputBaseFilename={#FileName}-{#FullVersion}-setup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-; Close a running Vivistage before replacing its files.
+; Close a running Matte Studio before replacing its files.
 CloseApplications=yes
 
 [Languages]
@@ -61,6 +66,12 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+
+[InstallDelete]
+; Leftovers of the old name (1.0.0): its folder and shortcuts. Same AppId, so the uninstall entry is reused.
+Type: filesandordirs; Name: "{autopf}\Vivistage"
+Type: files; Name: "{autoprograms}\Vivistage.lnk"
+Type: files; Name: "{autodesktop}\Vivistage.lnk"
 
 [Files]
 ; The app. The portable-only files (README.txt and the camera .bat files) are left out: the installer
@@ -85,14 +96,14 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags
 Filename: "{sys}\regsvr32.exe"; Parameters: "/s /u ""{#CameraDll}"""; RunOnceId: "UnregisterCamera"; Flags: runhidden waituntilterminated
 
 [Code]
-// Vivistage needs NVIDIA Broadcast to cut the person out of the webcam. Warn (without blocking)
+// Matte Studio needs NVIDIA Broadcast to cut the person out of the webcam. Warn (without blocking)
 // if it is not at its standard install path.
 function InitializeSetup(): Boolean;
 begin
   Result := True;
   if not FileExists(ExpandConstant('{commonpf64}\NVIDIA Corporation\NVIDIA Broadcast\NVIDIA Broadcast.exe')) then
     Result := SuppressibleMsgBox(
-      'Vivistage needs NVIDIA Broadcast (NVIDIA RTX graphics card) to cut you out of your webcam, ' +
+      'Matte Studio needs NVIDIA Broadcast (NVIDIA RTX graphics card) to cut you out of your webcam, ' +
       'and it is not installed. You can get it from https://www.nvidia.com/broadcast' + #13#10#13#10 +
-      'Install Vivistage anyway?', mbConfirmation, MB_YESNO, IDYES) = IDYES;
+      'Install Matte Studio anyway?', mbConfirmation, MB_YESNO, IDYES) = IDYES;
 end;

@@ -11,7 +11,7 @@ using UnityEngine.Localization.Settings;
 /// (zh-Hans, zh-CN, zh-SG). Si devuelve null, el siguiente selector pone el inglés.
 /// </summary>
 [Serializable]
-public sealed class VivistageLocaleSelector : IStartupLocaleSelector
+public sealed class MatteStudioLocaleSelector : IStartupLocaleSelector
 {
     public Locale GetStartupLocale(ILocalesProvider availableLocales)
     {
