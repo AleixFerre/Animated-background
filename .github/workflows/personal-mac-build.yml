@@ -1,0 +1,68 @@
+# PERSONAL: builds MatteStudio.app for the owner's own Mac (OBS setup). Never merge into main.
+name: Personal Mac build
+'on':
+  push:
+    branches: [personal/mac-build]
+permissions: {}
+concurrency:
+  group: personal-mac-build
+  cancel-in-progress: true
+jobs:
+  player:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - name: Make room for the Unity image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          docker image prune --all --force > /dev/null
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - uses: actions/cache@v6
+        with:
+          path: Library
+          key: Library-StandaloneOSX-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-StandaloneOSX-
+      - uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneOSX
+          buildName: MatteStudio
+          buildsPath: build
+      # tar keeps the executable bits, which artifacts lose.
+      - run: sudo tar -C build/StandaloneOSX -cf player-mac.tar --exclude='*_DoNotShip' --exclude='*_ButDontShipItWithYourGame' .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: player-mac
+          retention-days: 1
+          path: player-mac.tar
+  sign:
+    needs: player
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: player-mac
+      - name: Sign ad hoc and zip MatteStudio.app
+        run: |
+          mkdir out && tar -xf player-mac.tar -C out
+          app="$(find out -maxdepth 2 -name '*.app' | head -n 1)"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app" && echo "signature ok"
+          lipo -archs "$app/Contents/MacOS/"* || true
+          ditto -c -k --keepParent "$app" MatteStudio-mac-personal.zip
+          shasum -a 256 MatteStudio-mac-personal.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: MatteStudio-mac-personal
+          retention-days: 3
+          compression-level: 0
+          path: MatteStudio-mac-personal.zip
