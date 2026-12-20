@@ -37,8 +37,17 @@ public sealed class ControlMenu : MonoBehaviour
     const float ReferenceWidth = 960f, ReferenceHeight = 540f;
     const float MinWindowWidth = 1280f, MinWindowHeight = 720f;
     const float ToastSeconds = 2.5f;
-    // Nuestra cámara virtual (y su nombre antiguo, por si sigue registrada así): elegirla sería un bucle.
-    static readonly string[] OwnCameraNames = { "Matte Studio Camera", "Fondo animado" };
+    // Nuestra cámara virtual: elegirla sería un bucle. Se reconoce por el CLSID del filtro Unity Capture
+    // (Tools/VirtualCamera/Source/UnityCaptureFilter.cpp), que va en el id del dispositivo
+    // ("@device:sw:{…}\{5C2CD55C-92AD-4999-8666-912BD3E70010}"; cambia el final según 32/64 bits y el número
+    // de cámara), no por su nombre: sigue siendo la nuestra aunque se registrara con otro nombre en una
+    // versión anterior. El nombre queda por si Broadcast no diera el id.
+    const string OwnCameraClsidPrefix = "{5C2CD55C-92AD-4999-8666-912BD3E7";
+    const string OwnCameraName = "Matte Studio Camera";
+
+    static bool IsOwnCamera(BroadcastCameras.Device device) =>
+        (device.id ?? "").IndexOf(OwnCameraClsidPrefix, StringComparison.OrdinalIgnoreCase) >= 0 ||
+        (device.name ?? "").Contains(OwnCameraName);
 
     // Colores de la marca.
     static readonly Color Background = new Color32(0x14, 0x16, 0x1B, 0xFF);
@@ -234,7 +243,7 @@ public sealed class ControlMenu : MonoBehaviour
         if (_cameras != null)
             foreach (var device in _cameras)
             {
-                if (System.Array.Exists(OwnCameraNames, own => device.name.Contains(own))) continue;
+                if (IsOwnCamera(device)) continue;
                 var captured = device;
                 var (frame, label) = CameraButton(device.name, () => PickCamera(captured));
                 _cameraButtons.Add((frame, label, device));
