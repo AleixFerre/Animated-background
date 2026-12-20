@@ -1,6 +1,6 @@
-# Vivistage - Credits
+# Matte Studio - Credits
 
-Vivistage is made with [Unity](https://unity.com). Its own code is [MIT](LICENSE) licensed.
+Matte Studio is made with [Unity](https://unity.com). Its own code is [MIT](LICENSE) licensed.
 
 The scenes use third-party 3D models and textures whose licenses allow redistribution.
 CC0 assets are public domain and need no attribution, but their authors are credited anyway.
@@ -116,7 +116,7 @@ License: CC0. The script is `Tools/TestPerson/render_test_person.py`.
 
 ## Person segmentation model
 
-Vivistage cuts the person out of the webcam with **MediaPipe Selfie Segmentation** (landscape model,
+Matte Studio cuts the person out of the webcam with **MediaPipe Selfie Segmentation** (landscape model,
 `selfie_segmenter_landscape.tflite`, 256×144) by Google (authors: Tingbo Hou, Siargey Pisarchyk,
 Karthik Raveendran), downloaded from Google's official MediaPipe model storage:
 https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/latest/selfie_segmenter_landscape.tflite
@@ -133,7 +133,7 @@ ConvTranspose. Its output matches the original within 5e-5.
 
 ## Virtual camera
 
-The "Vivistage Camera" virtual camera (`Tools/VirtualCamera`) is
+The "Matte Studio Camera" virtual camera (`Tools/VirtualCamera`) is
 [Unity Capture](https://github.com/schellingb/UnityCapture) by Bernhard Schelling, based on
 [UnityCam](https://github.com/mrayy/UnityCam) by MHD Yamen Saraiji; MIT License
 (see `Tools/VirtualCamera/LICENSE-UnityCapture.txt`). Modified here to show a waiting image.
@@ -147,9 +147,9 @@ It includes Microsoft's DirectShow base classes (`streams.*`), as shipped with U
   Only a subset of its characters is included (`NotoSansSC-Subset.otf`, made with
   `Tools/Fonts/subset_noto_sc.py`). SIL Open Font License 1.1, no Reserved Font Name
   (see `Assets/Shared/Resources/Fonts/NotoSansSC-LICENSE.txt`). https://github.com/notofonts/noto-cjk
-- **Vivistage wordmark** set in Stardom by Indian Type Foundry (https://www.fontshare.com/fonts/stardom).
-  Only the outlines of the word, as a vector drawing (`Assets/Shared/Resources/VivistageWordmark.svg`),
-  are included. The font itself is not distributed with Vivistage or in this repository, as its
+- **Matte Studio wordmark** set in Stardom by Indian Type Foundry (https://www.fontshare.com/fonts/stardom).
+  Only the outlines of the word, as a vector drawing (`Assets/Shared/Resources/MatteStudioWordmark.svg`),
+  are included. The font itself is not distributed with Matte Studio or in this repository, as its
   license requires.
 
 ## Original work

@@ -1,15 +1,15 @@
 <#
 .SYNOPSIS
-  Packages a Vivistage player build into the release files:
-    Vivistage-<version>-portable.zip, Vivistage-<version>-setup.exe (if Inno Setup is available)
+  Packages a Matte Studio player build into the release files:
+    MatteStudio-<version>-portable.zip, MatteStudio-<version>-setup.exe (if Inno Setup is available)
     and SHA256SUMS.txt.
   Used both locally and by .github/workflows/release.yml.
 
 .EXAMPLE
-  pwsh installer/package.ps1 -AppDir Builds/Vivistage -Version 1.0.0
+  pwsh installer/package.ps1 -AppDir Builds/MatteStudio -Version 1.0.0
 #>
 param(
-    # Folder of the Unity player build (contains Vivistage.exe).
+    # Folder of the Unity player build (contains MatteStudio.exe).
     [Parameter(Mandatory)] [string] $AppDir,
     # Version X.Y.Z or X.Y.Z-beta.N (in GitHub Actions it comes from the release tag).
     [string] $Version = '1.0.0',
@@ -29,13 +29,13 @@ if ($Version -notmatch '^(\d+\.\d+\.\d+)(-beta\.\d+)?$') { throw "Version must l
 $numericVersion = $Matches[1] # Inno Setup needs a purely numeric version; the full one goes in the names
 $repo = (Resolve-Path "$PSScriptRoot/..").Path
 $AppDir = (Resolve-Path $AppDir).Path
-if (-not (Test-Path "$AppDir/Vivistage.exe")) { throw "No Vivistage.exe in $AppDir (build the player with that name)." }
+if (-not (Test-Path "$AppDir/MatteStudio.exe")) { throw "No MatteStudio.exe in $AppDir (build the player with that name)." }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $OutDir = (Resolve-Path $OutDir).Path
 $utf8Bom = New-Object System.Text.UTF8Encoding($true)
 
 # 1. Stage the portable folder: the player (without Unity's "don't ship" folders) + the camera.
-$stage = Join-Path $OutDir 'Vivistage'
+$stage = Join-Path $OutDir 'MatteStudio'
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 New-Item -ItemType Directory $stage | Out-Null
 Get-ChildItem $AppDir | Where-Object { $_.Name -notmatch '_(BackUpThisFolder_ButDontShipItWithYourGame|BurstDebugInformation_DoNotShip)$' } |
@@ -51,7 +51,7 @@ $readme = (Get-Content -Raw "$PSScriptRoot/README-portable.txt").Replace('{VERSI
 
 $licenses = [Text.StringBuilder]::new()
 $sections = @(
-    @{ Title = 'Vivistage'; Path = "$repo/LICENSE" },
+    @{ Title = 'Matte Studio'; Path = "$repo/LICENSE" },
     @{ Title = 'Unity Capture (virtual camera filter, MIT)'; Path = "$repo/Tools/VirtualCamera/LICENSE-UnityCapture.txt" },
     @{ Title = 'Inter font (SIL Open Font License 1.1)'; Path = "$repo/Assets/Shared/Resources/Fonts/Inter-LICENSE.txt" },
     @{ Title = 'Noto Sans SC font (SIL Open Font License 1.1)'; Path = "$repo/Assets/Shared/Resources/Fonts/NotoSansSC-LICENSE.txt" },
@@ -69,8 +69,8 @@ $credits = if (Test-Path "$repo/CREDITS.md") { Get-Content -Raw "$repo/CREDITS.m
 }
 [IO.File]::WriteAllText("$stage/CREDITS.txt", $credits, $utf8Bom)
 
-# 3. Portable zip, with the Vivistage folder at its root.
-$zip = Join-Path $OutDir "Vivistage-$Version-portable.zip"
+# 3. Portable zip, with the Matte Studio folder at its root.
+$zip = Join-Path $OutDir "MatteStudio-$Version-portable.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)
@@ -84,9 +84,9 @@ if (-not $Iscc) {
     $Iscc = $candidates | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 }
 if ($Iscc) {
-    $setup = Join-Path $OutDir "Vivistage-$Version-setup.exe"
+    $setup = Join-Path $OutDir "MatteStudio-$Version-setup.exe"
     if (Test-Path $setup) { Remove-Item $setup }
-    & $Iscc /Q "/DAppVersion=$numericVersion" "/DFullVersion=$Version" "/DSourceDir=$stage" "/DOutputDir=$OutDir" "$PSScriptRoot/Vivistage.iss"
+    & $Iscc /Q "/DAppVersion=$numericVersion" "/DFullVersion=$Version" "/DSourceDir=$stage" "/DOutputDir=$OutDir" "$PSScriptRoot/MatteStudio.iss"
     if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)." }
     $files += $setup
 } elseif ($RequireInstaller) {

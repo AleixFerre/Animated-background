@@ -1,4 +1,4 @@
-# Builds Vivistage in public from this repository's source and publishes it.
+# Builds Matte Studio in public from this repository's source and publishes it.
 # How to use it, the keywords and the secrets: .github/SECRETS.md.
 #
 # What starts a release:
@@ -182,7 +182,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           targetPlatform: StandaloneWindows64
-          buildName: Vivistage # -> Vivistage.exe
+          buildName: MatteStudio # -> MatteStudio.exe
           buildsPath: build # -> build/StandaloneWindows64/
           versioning: Custom
           version: ${{ needs.plan.outputs.version }}
@@ -281,8 +281,8 @@ jobs:
             fi
             echo "Built in public by [GitHub Actions]($RUN_URL) from commit $GITHUB_SHA."
             echo
-            echo "- **Vivistage-$VERSION-setup.exe**: installer (recommended). Registers the \"Vivistage Camera\" camera and adds an uninstaller."
-            echo "- **Vivistage-$VERSION-portable.zip**: no install. See README.txt inside."
+            echo "- **MatteStudio-$VERSION-setup.exe**: installer (recommended). Registers the \"Matte Studio Camera\" camera and adds an uninstaller."
+            echo "- **MatteStudio-$VERSION-portable.zip**: no install. See README.txt inside."
             echo
             echo "Requires Windows 10/11 64-bit and a graphics card with compute shaders (any recent NVIDIA, AMD or Intel GPU)."
             echo
@@ -294,7 +294,7 @@ jobs:
             echo
             echo "**Verify your download** in PowerShell and compare the hash with the table (upper or lower case doesn't matter):"
             echo '```powershell'
-            echo "Get-FileHash .\\Vivistage-$VERSION-setup.exe -Algorithm SHA256"
+            echo "Get-FileHash .\\MatteStudio-$VERSION-setup.exe -Algorithm SHA256"
             echo '```'
             if [ -n "$VT_ANALYSIS" ]; then
               echo
@@ -312,11 +312,11 @@ jobs:
           flags=()
           [ "$PRERELEASE" = true ] && flags+=(--prerelease)
           gh release create "$TAG" dist/*.exe dist/*.zip dist/SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --title "Vivistage $VERSION" --notes-file notes.md "${flags[@]}"
+            --target "$GITHUB_SHA" --title "Matte Studio $VERSION" --notes-file notes.md "${flags[@]}"
 
   # Pushes the portable build to itch.io with butler (official download), after the GitHub
   # Release, so every itch.io build has a matching public release with checksums.
-  # Stable -> aleixferre/vivistage:windows, beta -> aleixferre/vivistage:windows-beta.
+  # Stable -> aleixferre/matte-studio:windows, beta -> aleixferre/matte-studio:windows-beta.
   itch:
     needs: [plan, release]
     if: needs.plan.outputs.publish == 'true' && needs.plan.outputs.itch == 'true'
@@ -334,7 +334,7 @@ jobs:
       - name: Check the files against SHA256SUMS.txt and unzip the portable build
         run: |
           (cd dist && sha256sum -c SHA256SUMS.txt)
-          unzip -q "dist/Vivistage-$VERSION-portable.zip" -d itch
+          unzip -q "dist/MatteStudio-$VERSION-portable.zip" -d itch
       - name: Install butler
         run: |
           curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
@@ -342,4 +342,4 @@ jobs:
       - name: Push to itch.io
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: butler/butler push itch/Vivistage "aleixferre/vivistage:$CHANNEL" --userversion "$VERSION"
+        run: butler/butler push itch/MatteStudio "aleixferre/matte-studio:$CHANNEL" --userversion "$VERSION"

@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2599411713
-    m_Localized: "O Vivistage recorta voc\xEA da c\xE2mera selecionada, neste computador."
+    m_Localized: "O Matte Studio recorta voc\xEA da c\xE2mera selecionada, neste computador."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411716
@@ -107,15 +107,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 180388626436
-    m_Localized: Mostrar o Vivistage
+    m_Localized: Mostrar o Matte Studio
     m_Metadata:
       m_Items: []
   - m_Id: 180388626437
-    m_Localized: Sair do Vivistage
+    m_Localized: Sair do Matte Studio
     m_Metadata:
       m_Items: []
   - m_Id: 180388626438
-    m_Localized: "O Vivistage continua funcionando. Para fech\xE1-lo, abra o menu (Tab) e escolha Sair."
+    m_Localized: "O Matte Studio continua funcionando. Para fech\xE1-lo, abra o menu (Tab) e escolha Sair."
     m_Metadata:
       m_Items: []
   references:

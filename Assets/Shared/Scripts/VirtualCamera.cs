@@ -21,7 +21,7 @@ using UnityEngine.Rendering;
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public static class VirtualCamera
 {
-    // Mismo protocolo que Source/shared.inl de Unity Capture. Dispositivo 1 ("Vivistage Camera"):
+    // Mismo protocolo que Source/shared.inl de Unity Capture. Dispositivo 1 ("Matte Studio Camera"):
     // nombres sin número. Para pruebas, -vcam-device N usa el dispositivo N (nombres acabados en N-1).
     static readonly string Suffix = DeviceSuffix();
     static readonly string MutexName = "UnityCapture_Mutx" + Suffix, WantName = "UnityCapture_Want" + Suffix;

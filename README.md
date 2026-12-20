@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/images/banner.jpg" alt="Vivistage - Step into the scene" width="960"></p>
+<p align="center"><img src="docs/images/banner.jpg" alt="Matte Studio - Step into the scene" width="960"></p>
 
-**Vivistage** is a free Windows app that puts you inside a live, animated 3D scene in your video calls.
-Vivistage cuts you out of your webcam on your own computer, relights you to match the scene, and the result
-appears as a webcam called **"Vivistage Camera"** that you can pick in Teams, Zoom, Meet, Discord or OBS.
+**Matte Studio** is a free Windows app that puts you inside a live, animated 3D scene in your video calls.
+Matte Studio cuts you out of your webcam on your own computer, relights you to match the scene, and the result
+appears as a webcam called **"Matte Studio Camera"** that you can pick in Teams, Zoom, Meet, Discord or OBS.
 
 ## Scenes
 
@@ -19,9 +19,9 @@ appears as a webcam called **"Vivistage Camera"** that you can pick in Teams, Zo
   </tr>
 </table>
 
-The menu (only in the Vivistage window, never in your call):
+The menu (only in the Matte Studio window, never in your call):
 
-<p align="center"><img src="docs/images/menu.jpg" alt="Vivistage menu with scene thumbnails and camera choice" width="720"></p>
+<p align="center"><img src="docs/images/menu.jpg" alt="Matte Studio menu with scene thumbnails and camera choice" width="720"></p>
 
 ## Requirements
 
@@ -34,13 +34,13 @@ The menu (only in the Vivistage window, never in your call):
 Download the latest version from [GitHub Releases](../../releases/latest)
 (betas are marked as pre-releases):
 
-- **Installer** (`Vivistage-<version>-setup.exe`): installs the app and registers the virtual camera.
+- **Installer** (`MatteStudio-<version>-setup.exe`): installs the app and registers the virtual camera.
   Uninstall from Windows Settings > Apps.
-- **Portable zip** (`Vivistage-<version>-portable.zip`): unzip it somewhere permanent, run `VirtualCamera\Install.bat` once (asks for
-  administrator rights), then start `Vivistage.exe`. To remove it, run `VirtualCamera\Uninstall.bat`
+- **Portable zip** (`MatteStudio-<version>-portable.zip`): unzip it somewhere permanent, run `VirtualCamera\Install.bat` once (asks for
+  administrator rights), then start `MatteStudio.exe`. To remove it, run `VirtualCamera\Uninstall.bat`
   and delete the folder.
 
-Then pick **"Vivistage Camera"** as the camera in your video call app.
+Then pick **"Matte Studio Camera"** as the camera in your video call app.
 
 | Key | Action |
 |---|---|
@@ -48,12 +48,12 @@ Then pick **"Vivistage Camera"** as the camera in your video call app.
 | Left / Right | Previous / next scene |
 | P | Show or hide yourself |
 
-Languages: English, Spanish, Portuguese (Brazil) and Simplified Chinese. Vivistage starts in your
+Languages: English, Spanish, Portuguese (Brazil) and Simplified Chinese. Matte Studio starts in your
 Windows language if it's one of these (English otherwise); change it at the top right of the menu.
 
-Closing the window (X or Alt+F4) only minimizes Vivistage, so your call keeps its camera. To quit,
-use **Quit** at the top right of the menu or the Vivistage icon in the notification area (click:
-show; right-click: Quit Vivistage). To make the X quit instead, change "When the window is closed"
+Closing the window (X or Alt+F4) only minimizes Matte Studio, so your call keeps its camera. To quit,
+use **Quit** at the top right of the menu or the Matte Studio icon in the notification area (click:
+show; right-click: Quit Matte Studio). To make the X quit instead, change "When the window is closed"
 at the bottom of the menu.
 
 ### Verify your download
@@ -62,7 +62,7 @@ Every GitHub Release lists the SHA-256 hash of each file in its release notes an
 `SHA256SUMS.txt`. To check a download, run this in PowerShell and compare the result with the listed hash:
 
 ```powershell
-Get-FileHash .\Vivistage-<version>-setup.exe -Algorithm SHA256
+Get-FileHash .\MatteStudio-<version>-setup.exe -Algorithm SHA256
 ```
 
 Builds are made by GitHub Actions from tagged commits and published automatically to GitHub Releases
@@ -71,13 +71,13 @@ and itch.io ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
 ## How it works
 
 ```
- webcam ──> Vivistage (Unity, all on the GPU):
+ webcam ──> Matte Studio (Unity, all on the GPU):
               person segmentation (small neural network, 256x144)
               + edge refinement with the full-resolution image
               + animated 3D scene + relight you
                                       │  shared memory
                                       v
-            "Vivistage Camera" virtual camera (DirectShow filter) ──> Teams / Zoom / Meet / ...
+            "Matte Studio Camera" virtual camera (DirectShow filter) ──> Teams / Zoom / Meet / ...
 ```
 
 The cut-out is [MediaPipe Selfie Segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter)
@@ -87,7 +87,7 @@ the scene is being drawn, once per new camera frame, and your video never leaves
 ## Privacy & security
 
 - Your video never leaves your PC except through the virtual camera, to the app you choose.
-- No accounts, no ads, no analytics in Vivistage's code, and Vivistage itself makes no network
+- No accounts, no ads, no analytics in Matte Studio's code, and Matte Studio itself makes no network
   connections: cutting you out of the webcam happens on your computer.
 - Unity's analytics, crash reporting and performance reporting services are off. One note on the
   Unity engine itself is in [SECURITY.md](SECURITY.md#the-unity-engine).
@@ -108,7 +108,7 @@ Studio with C++). See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
 
 ## Credits
 
-Vivistage uses CC0 and CC-BY 3.0 3D models and textures, the Inter and Noto Sans SC fonts, Unity Capture
+Matte Studio uses CC0 and CC-BY 3.0 3D models and textures, the Inter and Noto Sans SC fonts, Unity Capture
 and Google's MediaPipe Selfie Segmentation model.
 Full list of authors, sources and licenses: [CREDITS.md](CREDITS.md).
 

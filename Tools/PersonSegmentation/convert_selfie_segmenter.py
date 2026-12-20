@@ -178,9 +178,9 @@ _, OH, OW, OC = shape(result)
 onnx_graph = helper.make_graph(nodes, "selfie_segmenter_landscape", [graph_input],
                                [helper.make_tensor_value_info("mask", TensorProto.FLOAT, [1, OC, OH, OW])], inits)
 onnx_model = helper.make_model(onnx_graph, opset_imports=[helper.make_opsetid("", 14)],
-                               producer_name="Vivistage convert_selfie_segmenter.py")
+                               producer_name="Matte Studio convert_selfie_segmenter.py")
 onnx_model.doc_string = ("MediaPipe Selfie Segmentation (landscape) by Google, Apache License 2.0, "
-                         "converted from LiteRT to ONNX (NCHW) for Vivistage.")
+                         "converted from LiteRT to ONNX (NCHW) for Matte Studio.")
 onnx.checker.check_model(onnx_model)
 onnx.save(onnx_model, DST)
 print("saved", DST, len(nodes), "nodes")

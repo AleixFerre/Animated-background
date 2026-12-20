@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2599411713
-    m_Localized: Vivistage cuts you out of the selected camera, on this computer.
+    m_Localized: Matte Studio cuts you out of the selected camera, on this computer.
     m_Metadata:
       m_Items: []
   - m_Id: 2599411716
@@ -107,15 +107,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 180388626436
-    m_Localized: Show Vivistage
+    m_Localized: Show Matte Studio
     m_Metadata:
       m_Items: []
   - m_Id: 180388626437
-    m_Localized: Quit Vivistage
+    m_Localized: Quit Matte Studio
     m_Metadata:
       m_Items: []
   - m_Id: 180388626438
-    m_Localized: Vivistage keeps running. To quit it, open the menu (Tab) and choose Quit.
+    m_Localized: Matte Studio keeps running. To quit it, open the menu (Tab) and choose Quit.
     m_Metadata:
       m_Items: []
   references:

@@ -1,5 +1,5 @@
 """Genera idle.png, la pantalla de espera de la camara virtual (islas desenfocadas, camara
-tachada, "Vivistage Camera" y "Waiting for Vivistage..."). Uso: python make_idle.py <captura de la escena 16:9> <salida.png>"""
+tachada, "Matte Studio Camera" y "Waiting for Matte Studio..."). Uso: python make_idle.py <captura de la escena 16:9> <salida.png>"""
 import sys
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
@@ -46,8 +46,8 @@ d = ImageDraw.Draw(layer)
 # Textos con Inter (OFL, la fuente de la app); titulo en el menta de la marca.
 title = ImageFont.truetype(INTER + "Inter-SemiBold.otf", 84)
 sub = ImageFont.truetype(INTER + "Inter-Regular.otf", 36)
-d.text((W / 2, H * 0.585), "Vivistage Camera", font=title, fill=(0x8F, 0xF0, 0xC8, 255), anchor="mm")
-d.text((W / 2, H * 0.665), "Waiting for Vivistage\u2026", font=sub, fill=(214, 220, 226, 255), anchor="mm")
+d.text((W / 2, H * 0.585), "Matte Studio Camera", font=title, fill=(0x8F, 0xF0, 0xC8, 255), anchor="mm")
+d.text((W / 2, H * 0.665), "Waiting for Matte Studio\u2026", font=sub, fill=(214, 220, 226, 255), anchor="mm")
 
 img = bg.convert("RGBA")
 img.alpha_composite(layer)

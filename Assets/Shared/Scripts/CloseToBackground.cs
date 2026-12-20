@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using UnityEngine;
 
 /// <summary>
-/// La X de la ventana (y Alt+F4) no cierra Vivistage: lo minimiza y sigue funcionando en segundo
+/// La X de la ventana (y Alt+F4) no cierra Matte Studio: lo minimiza y sigue funcionando en segundo
 /// plano, para que la cámara virtual no se quede sin imagen en mitad de una llamada. Se puede
 /// cambiar en el menú (<see cref="ControlMenu"/>: "Al cerrar la ventana: Minimizar / Salir"); se
 /// guarda en PlayerPrefs. Para salir de verdad: el botón "Salir" del menú (<see cref="Quit"/>) o,
@@ -13,7 +13,7 @@ using UnityEngine;
 ///
 ///   Windows   Se engancha a la ventana de Unity (SetWindowSubclass) y solo para el cierre que
 ///             pide el usuario (WM_SYSCOMMAND SC_CLOSE: la X, Alt+F4, "Cerrar ventana" de la barra de
-///             tareas). Un WM_CLOSE suelto (taskkill sin /F, otros programas) cierra Vivistage, y los
+///             tareas). Un WM_CLOSE suelto (taskkill sin /F, otros programas) cierra Matte Studio, y los
 ///             avisos de apagar, reiniciar, cerrar sesión o del instalador (Restart Manager) llegan a
 ///             Unity como siempre.
 ///   macOS     Application.wantsToQuit: si el cierre viene de la ventana, oculta la aplicación
@@ -22,14 +22,14 @@ using UnityEngine;
 ///   Linux     Application.wantsToQuit: minimiza la ventana con X11 (XIconifyWindow). Si no se
 ///             puede (Wayland sin XWayland), se queda abierta con un aviso de cómo salir.
 ///   En macOS y Linux solo se para un cierre si la ventana tiene el foco: el que pide el sistema con
-///   Vivistage en segundo plano sale siempre.
+///   Matte Studio en segundo plano sale siempre.
 /// </summary>
 // Solo se usa en el ejecutable, que arranca una vez.
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public static class CloseToBackground
 {
-    /// <summary>Clave de PlayerPrefs: 1 = la X minimiza (lo normal), 0 = la X cierra Vivistage.</summary>
-    const string PrefKey = "Vivistage.MinimizeOnClose";
+    /// <summary>Clave de PlayerPrefs: 1 = la X minimiza (lo normal), 0 = la X cierra Matte Studio.</summary>
+    const string PrefKey = "MatteStudio.MinimizeOnClose";
 
 #if !UNITY_EDITOR
     static bool _quitting; // Quit: el cierre que viene ahora no se para
@@ -46,7 +46,7 @@ public static class CloseToBackground
         }
     }
 
-    /// <summary>Cierra Vivistage de verdad (botón "Salir" del menú y del icono de la bandeja).</summary>
+    /// <summary>Cierra Matte Studio de verdad (botón "Salir" del menú y del icono de la bandeja).</summary>
     public static void Quit()
     {
 #if UNITY_EDITOR
@@ -88,7 +88,7 @@ public static class CloseToBackground
         _window = FindOwnWindow();
         if (_window == IntPtr.Zero || !SetWindowSubclass(_window, Proc, UIntPtr.Zero, UIntPtr.Zero))
         {
-            Debug.LogWarning("CloseToBackground: no se encuentra la ventana; la X cerrará Vivistage.");
+            Debug.LogWarning("CloseToBackground: no se encuentra la ventana; la X cerrará Matte Studio.");
             _window = IntPtr.Zero;
             return;
         }
@@ -177,11 +177,11 @@ public static class CloseToBackground
             id = 1,
             flags = NifMessage | NifIcon | NifTip,
             callbackMessage = TrayMessage,
-            tip = "Vivistage",
+            tip = "Matte Studio",
         };
         if (action == NimAdd)
         {
-            string data = Application.dataPath; // <carpeta>/Vivistage_Data, junto a Vivistage.exe
+            string data = Application.dataPath; // <carpeta>/MatteStudio_Data, junto a MatteStudio.exe
             ExtractIconExW(data.Substring(0, data.Length - "_Data".Length) + ".exe", 0, IntPtr.Zero, out icon.icon, 1);
             if (icon.icon == IntPtr.Zero) icon.icon = LoadIconW(IntPtr.Zero, (IntPtr)32512); // IDI_APPLICATION
         }

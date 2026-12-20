@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2599411713
-    m_Localized: "Vivistage te recorta de la c\xE1mara elegida, en este ordenador."
+    m_Localized: "Matte Studio te recorta de la c\xE1mara elegida, en este ordenador."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411716
@@ -107,15 +107,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 180388626436
-    m_Localized: Mostrar Vivistage
+    m_Localized: Mostrar Matte Studio
     m_Metadata:
       m_Items: []
   - m_Id: 180388626437
-    m_Localized: Salir de Vivistage
+    m_Localized: Salir de Matte Studio
     m_Metadata:
       m_Items: []
   - m_Id: 180388626438
-    m_Localized: "Vivistage sigue funcionando. Para cerrarlo, abre el men\xFA (Tab) y elige Salir."
+    m_Localized: "Matte Studio sigue funcionando. Para cerrarlo, abre el men\xFA (Tab) y elige Salir."
     m_Metadata:
       m_Items: []
   references:

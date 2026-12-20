@@ -170,7 +170,7 @@ MonoBehaviour:
     - rid: 3304097755887042846
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: 'Status line when the cameras are listed: Vivistage cuts the user out of the camera image, on this computer.'
+        m_CommentText: 'Status line when the cameras are listed: Matte Studio cuts the user out of the camera image, on this computer.'
     - rid: 3304097755887042849
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
@@ -230,24 +230,24 @@ MonoBehaviour:
     - rid: 3304097755887043202
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: 'Option: closing the window only minimizes it and Vivistage keeps running (the virtual camera keeps working).'
+        m_CommentText: 'Option: closing the window only minimizes it and Matte Studio keeps running (the virtual camera keeps working).'
     - rid: 3304097755887043203
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: 'Option: closing the window quits Vivistage.'
+        m_CommentText: 'Option: closing the window quits Matte Studio.'
     - rid: 3304097755887043204
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: Button at the top right of the menu that quits Vivistage. Keep it short.
+        m_CommentText: Button at the top right of the menu that quits Matte Studio. Keep it short.
     - rid: 3304097755887043205
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: 'Windows notification area icon menu: brings the Vivistage window back.'
+        m_CommentText: 'Windows notification area icon menu: brings the Matte Studio window back.'
     - rid: 3304097755887043206
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: 'Windows notification area icon menu: quits Vivistage.'
+        m_CommentText: 'Windows notification area icon menu: quits Matte Studio.'
     - rid: 3304097755887043207
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: 'Notice when the window is closed but it can''t be minimized on this system (Linux without X11): Vivistage keeps running.'
+        m_CommentText: 'Notice when the window is closed but it can''t be minimized on this system (Linux without X11): Matte Studio keeps running.'

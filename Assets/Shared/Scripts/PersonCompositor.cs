@@ -36,8 +36,8 @@ using Debug = UnityEngine.Debug;
 /// prueba en el Editor, y lo que se elija en el menú no se guarda.
 ///
 /// Opciones de línea de comandos (para medir el coste):
-///   -vivistage-timing      escribe en el log cada 5 s lo que tarda (GPU y CPU) por fotograma.
-///   -vivistage-benchmark   lo mismo con la persona de prueba (nunca abre la cámara) y sale a los 40 s.
+///   -mattestudio-timing      escribe en el log cada 5 s lo que tarda (GPU y CPU) por fotograma.
+///   -mattestudio-benchmark   lo mismo con la persona de prueba (nunca abre la cámara) y sale a los 40 s.
 /// </summary>
 // _instance lo pone y lo quita el propio componente (Awake / OnDisable).
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -56,10 +56,10 @@ public sealed class PersonCompositor : MonoBehaviour
 
     public const string TestFeedPrefKey = "AnimatedBackground.PersonTestFeed";
     const string SourcePrefKey = "AnimatedBackground.PersonSource"; // "test" o "camera" (solo el ejecutable)
-    const string CameraPrefKey = "Vivistage.Camera";                 // nombre de la webcam elegida (solo el ejecutable)
+    const string CameraPrefKey = "MatteStudio.Camera";                 // nombre de la webcam elegida (solo el ejecutable)
 
     // Nuestra cámara virtual (y su nombre antiguo, por si sigue registrada así): usarla sería un bucle.
-    static readonly string[] OwnCameraNames = { "Vivistage Camera", "Fondo animado" };
+    static readonly string[] OwnCameraNames = { "Matte Studio Camera", "Vivistage Camera", "Fondo animado" }; // y sus nombres antiguos
 
     static PersonCompositor _instance;
 
@@ -129,9 +129,9 @@ public sealed class PersonCompositor : MonoBehaviour
     bool _visible = true;
     bool _useTestPerson;
 
-    // Medida del coste (-vivistage-timing / -vivistage-benchmark).
+    // Medida del coste (-mattestudio-timing / -mattestudio-benchmark).
     bool _timing, _benchmark;
-    readonly CustomSampler _compositeSampler = CustomSampler.Create("Vivistage.PersonComposite", true);
+    readonly CustomSampler _compositeSampler = CustomSampler.Create("MatteStudio.PersonComposite", true);
     readonly Stopwatch _cpu = new();
     double _segGpu, _compGpu, _cpuMs, _cpuMax;
     int _segRuns, _compRuns, _frames;
@@ -172,8 +172,8 @@ public sealed class PersonCompositor : MonoBehaviour
         _defaults = gameObject.AddComponent<PersonLighting>();
         _defaults.enabled = false;
         var args = Environment.GetCommandLineArgs();
-        _benchmark = Array.IndexOf(args, "-vivistage-benchmark") >= 0;
-        _timing = _benchmark || Array.IndexOf(args, "-vivistage-timing") >= 0;
+        _benchmark = Array.IndexOf(args, "-mattestudio-benchmark") >= 0;
+        _timing = _benchmark || Array.IndexOf(args, "-mattestudio-timing") >= 0;
     }
 
     void OnEnable()

@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2599411713
-    m_Localized: "Vivistage \u5728\u8FD9\u53F0\u7535\u8111\u4E0A\u4ECE\u6240\u9009\u6444\u50CF\u5934\u4E2D\u62A0\u51FA\u4F60\u7684\u4EBA\u50CF\u3002"
+    m_Localized: "Matte Studio \u5728\u8FD9\u53F0\u7535\u8111\u4E0A\u4ECE\u6240\u9009\u6444\u50CF\u5934\u4E2D\u62A0\u51FA\u4F60\u7684\u4EBA\u50CF\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 2599411716
@@ -107,15 +107,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 180388626436
-    m_Localized: "\u663E\u793A Vivistage"
+    m_Localized: "\u663E\u793A Matte Studio"
     m_Metadata:
       m_Items: []
   - m_Id: 180388626437
-    m_Localized: "\u9000\u51FA Vivistage"
+    m_Localized: "\u9000\u51FA Matte Studio"
     m_Metadata:
       m_Items: []
   - m_Id: 180388626438
-    m_Localized: "Vivistage \u4ECD\u5728\u8FD0\u884C\u3002\u8981\u9000\u51FA\uFF0C\u8BF7\u6253\u5F00\u83DC\u5355\uFF08Tab\uFF09\u5E76\u9009\u62E9\u201C\u9000\u51FA\u201D\u3002"
+    m_Localized: "Matte Studio \u4ECD\u5728\u8FD0\u884C\u3002\u8981\u9000\u51FA\uFF0C\u8BF7\u6253\u5F00\u83DC\u5355\uFF08Tab\uFF09\u5E76\u9009\u62E9\u201C\u9000\u51FA\u201D\u3002"
     m_Metadata:
       m_Items: []
   references:

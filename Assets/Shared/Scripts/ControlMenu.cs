@@ -13,7 +13,7 @@ using UnityEngine.UI;
 /// Menú del programa, solo en su ventana (no sale en la videollamada): el fondo, con una miniatura
 /// por escena, y la cámara, con las webcams del ordenador y la persona de prueba. Abajo, qué
 /// hace la X de la ventana (minimizar o salir, <see cref="CloseToBackground"/>) y arriba a la
-/// derecha, "Salir", que cierra Vivistage de verdad.
+/// derecha, "Salir", que cierra Matte Studio de verdad.
 ///
 ///   Tab o el botón "Menu"   abrir / cerrar
 ///   Esc                     cerrar
@@ -22,9 +22,9 @@ using UnityEngine.UI;
 /// miniaturas de las escenas). También pinta el aviso con el nombre de la escena al cambiarla
 /// (<see cref="Toast"/>). Se crea solo al arrancar, como <see cref="SceneSwitcher"/>.
 ///
-/// Sigue la marca Vivistage (la misma que la página de itch.io): fuente Inter
-/// (Resources/Fonts, licencia OFL), el nombre "Vivistage" como SVG
-/// (Resources/VivistageWordmark.svg, los contornos de las letras de la fuente Stardom; la fuente no va
+/// Sigue la marca Matte Studio (la misma que la página de itch.io): fuente Inter
+/// (Resources/Fonts, licencia OFL), el nombre "Matte Studio" como SVG
+/// (Resources/MatteStudioWordmark.svg, los contornos de las letras de la fuente Stardom; la fuente no va
 /// en el proyecto porque su licencia no lo permite),
 /// fondos #14161B / #1E2027, texto #E8E6E3 (todo el texto, siempre claro) y menta aurora #8FF0C8
 /// solo para títulos y acentos: la marca, los encabezados, lo elegido, el resalte al pasar el ratón
@@ -313,7 +313,7 @@ public sealed class ControlMenu : MonoBehaviour
         panel.offsetMin = panel.offsetMax = Vector2.zero;
         _panel = panel.gameObject;
 
-        // "Salir" en el sitio del botón "Menú" (que con el menú abierto no se ve): cierra Vivistage
+        // "Salir" en el sitio del botón "Menú" (que con el menú abierto no se ve): cierra Matte Studio
         // aunque la X solo minimice.
         _quitBox = Box("Salir", panel, Surface);
         Localized(Label(_quitBox, "", 13, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("app.quit"));
@@ -408,24 +408,25 @@ public sealed class ControlMenu : MonoBehaviour
         foreach (var (frame, label, option) in _closeButtons) Paint(frame, label, option == minimize);
     }
 
-    // El nombre "Vivistage" es un SVG (solo los contornos de las letras, sin la fuente). Unity lo
+    // El nombre "Matte Studio" es un SVG (solo los contornos de las letras, sin la fuente). Unity lo
     // convierte al importarlo en un sprite con antialiasing (un sprite vectorial saldría con dientes
-    // de sierra en un Canvas sin MSAA). Mide lo que medía el texto a 22 puntos: 22 unidades del menú
-    // de alto de tinta, con la tinta donde quedaba. Si faltara, se escribe con Inter.
-    const float WordmarkInkHeight = 22f;
+    // de sierra en un Canvas sin MSAA). Las letras miden lo que medía el texto a 22 puntos: 22 unidades
+    // del menú por cada 1008 unidades de la fuente (alto de mayúscula a descendente). El SVG solo tiene
+    // tinta sin descendentes (758 unidades de alto), de ahí 22 × 758 / 1008. Si faltara, se escribe con Inter.
+    const float WordmarkInkHeight = 22f * 758f / 1008f;
     static readonly Vector2 WordmarkInkTopLeft = new(0f, -4.75f);
 
     void Wordmark(RectTransform brand)
     {
-        var sprite = Resources.Load<Sprite>("VivistageWordmark");
+        var sprite = Resources.Load<Sprite>("MatteStudioWordmark");
         if (sprite == null)
         {
-            var fallback = Label(brand, "Vivistage", 22, TextAnchor.MiddleLeft, Accent, strong: true);
+            var fallback = Label(brand, "Matte Studio", 22, TextAnchor.MiddleLeft, Accent, strong: true);
             fallback.rectTransform.offsetMin = fallback.rectTransform.offsetMax = Vector2.zero;
             return;
         }
 
-        var rect = new GameObject("Vivistage", typeof(RectTransform)).GetComponent<RectTransform>();
+        var rect = new GameObject("Matte Studio", typeof(RectTransform)).GetComponent<RectTransform>();
         rect.SetParent(brand, false);
         float aspect = sprite.rect.width / sprite.rect.height;
         Place(rect, new Vector2(0f, 1f), WordmarkInkTopLeft, new Vector2(WordmarkInkHeight * aspect, WordmarkInkHeight));

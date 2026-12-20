@@ -17,7 +17,7 @@ using UnityEngine.Rendering;
 /// lee nada de vuelta. El borde a resolución completa lo afina después PersonComposite.shader
 /// (pase 0) con la imagen de la cámara.
 ///
-/// Con <see cref="Timing"/> mide en la GPU lo que tarda cada fotograma (con -vivistage-timing,
+/// Con <see cref="Timing"/> mide en la GPU lo que tarda cada fotograma (con -mattestudio-timing,
 /// ver <see cref="PersonCompositor"/>).
 /// </summary>
 public sealed class PersonSegmenter : IDisposable
@@ -38,7 +38,7 @@ public sealed class PersonSegmenter : IDisposable
     readonly Tensor<float> _input;
     readonly bool _compute;
     readonly CommandBuffer _command = new() { name = "Person Segmentation" };
-    readonly CustomSampler _sampler = CustomSampler.Create("Vivistage.PersonSegmentation", true);
+    readonly CustomSampler _sampler = CustomSampler.Create("MatteStudio.PersonSegmentation", true);
     RenderTexture _guide, _raw;
     readonly RenderTexture[] _masks = new RenderTexture[2];
     int _current;

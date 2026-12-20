@@ -1,5 +1,5 @@
 """Renders Assets/Shared/Resources/TestPerson.png: a realistic person framed like a webcam, on pure
-green (Vivistage takes the alpha from the green, so it is also the reference for the numeric test of
+green (Matte Studio takes the alpha from the green, so it is also the reference for the numeric test of
 the cut-out). It lets the Editor test the cut-out and lighting without the real camera.
 
 The person is built from MakeHuman's CC0 assets (base mesh, targets, skin, hair, eyebrows,
