@@ -1,0 +1,1018 @@
+{
+  "corpus": 1,
+  "about": "One entry per file. expect: ok, or the error code (MattePackage.Problem in snake_case). alsoAccepted: other codes that are also right. pending: not checked yet (feature not implemented). facts: what a good file must read as. See README.md.",
+  "codes": {
+    "ok": "The file is accepted.",
+    "invalid": "Not a .matte, or broken or tampered with (MattePackage.Problem.Invalid).",
+    "too_big": "Over a size limit (MattePackage.Problem.TooBig).",
+    "newer": "Made with a newer version: format, piece, animation, parameter or environment unknown (MattePackage.Problem.Newer)."
+  },
+  "cases": [
+    {
+      "file": "good/minimal.matte",
+      "expect": "ok",
+      "reason": "minimal",
+      "description": "Smallest valid scene: format 1, no pieces, default camera.",
+      "facts": {
+        "title": "Minimal",
+        "pieces": 0,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset"
+      }
+    },
+    {
+      "file": "good/untitled.matte",
+      "expect": "ok",
+      "reason": "no_title",
+      "description": "Manifest without a title (older files): title is null.",
+      "facts": {
+        "title": null,
+        "pieces": 0,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset"
+      }
+    },
+    {
+      "file": "good/typical.matte",
+      "expect": "ok",
+      "reason": "typical",
+      "description": "A few pieces and a moved camera, written like the app does.",
+      "facts": {
+        "title": "Islands at sunset",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      }
+    },
+    {
+      "file": "good/animated.matte",
+      "expect": "ok",
+      "reason": "animations",
+      "description": "Format 2: every animation kind, a piece with the maximum of 3, parameters at their min and max.",
+      "facts": {
+        "title": "Animated",
+        "pieces": 6,
+        "anims": 8,
+        "sceneFormat": 2,
+        "environment": "env/sunset"
+      }
+    },
+    {
+      "file": "good/all-stored.matte",
+      "expect": "ok",
+      "reason": "stored_entries",
+      "description": "All three parts stored without compression.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      }
+    },
+    {
+      "file": "good/entries-reordered.matte",
+      "expect": "ok",
+      "reason": "entry_order",
+      "description": "Parts in another order (thumbnail, scene, manifest).",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      }
+    },
+    {
+      "file": "good/max-pieces.matte",
+      "expect": "ok",
+      "reason": "max_pieces_and_scene_bytes",
+      "description": "300 pieces (the maximum) and a scene.json of exactly 65536 bytes (padded with trailing spaces).",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 300,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset"
+      }
+    },
+    {
+      "file": "good/max-anims.matte",
+      "expect": "ok",
+      "reason": "max_anims",
+      "description": "200 pieces with 3 animations each.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 200,
+        "anims": 600,
+        "sceneFormat": 2,
+        "environment": "env/sunset"
+      }
+    },
+    {
+      "file": "good/max-manifest-bytes.matte",
+      "expect": "ok",
+      "reason": "max_manifest_bytes",
+      "description": "manifest.json of exactly 4096 bytes.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      }
+    },
+    {
+      "file": "good/max-thumbnail-bytes.matte",
+      "expect": "ok",
+      "reason": "max_thumbnail_bytes",
+      "description": "thumbnail.png of exactly 524288 bytes (a private ancillary chunk pads it; deflated in the zip).",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      }
+    },
+    {
+      "file": "good/max-thumbnail-size.matte",
+      "expect": "ok",
+      "reason": "max_thumbnail_dimensions",
+      "description": "A real 1920x1080 thumbnail (the largest allowed).",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      }
+    },
+    {
+      "file": "good/max-package-bytes.matte",
+      "expect": "ok",
+      "reason": "max_package_bytes",
+      "description": "Exactly 1048576 bytes: a valid package with zero bytes between the last part and the zip directory.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      }
+    },
+    {
+      "file": "good/boundaries.matte",
+      "expect": "ok",
+      "reason": "range_boundaries",
+      "description": "Coordinates at +-100000, scale 1000 and 0.01, camera at the coordinate limit with fov 90.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 2,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 90
+      }
+    },
+    {
+      "file": "good/remix.matte",
+      "expect": "ok",
+      "reason": "remix",
+      "description": "A remix with the manifest fields of the Workshop design (id, version, author, remixOf...): unknown manifest fields are ignored today.",
+      "facts": {
+        "title": "Islands at sunset (remix)",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      }
+    },
+    {
+      "file": "good/title-cleaned.matte",
+      "expect": "ok",
+      "reason": "title_cleaned",
+      "description": "Title with tabs, newlines and extra spaces: control characters become spaces and runs of spaces collapse.",
+      "facts": {
+        "title": "Islands at sunset",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      }
+    },
+    {
+      "file": "good/title-truncated.matte",
+      "expect": "ok",
+      "reason": "title_truncated",
+      "description": "Title longer than 60 UTF-16 units with an emoji across the cut: cut to 60, then the half emoji is dropped.",
+      "facts": {
+        "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      }
+    },
+    {
+      "file": "good/sha256-uppercase.matte",
+      "expect": "ok",
+      "reason": "sha256_uppercase",
+      "description": "Hashes in the manifest in upper case (compared ignoring case).",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      }
+    },
+    {
+      "file": "good/anim-default-params.matte",
+      "expect": "ok",
+      "reason": "anim_default_params",
+      "description": "Animations with empty or partial params: missing parameters take their default value.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 1,
+        "anims": 2,
+        "sceneFormat": 2,
+        "environment": "env/sunset"
+      }
+    },
+    {
+      "file": "good/format2-without-anims.matte",
+      "expect": "ok",
+      "reason": "format2_without_anims",
+      "description": "Format 2 with no animations, and a piece with an empty anims list.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 2,
+        "anims": 0,
+        "sceneFormat": 2,
+        "environment": "env/sunset"
+      }
+    },
+    {
+      "file": "good/json-whitespace.matte",
+      "expect": "ok",
+      "reason": "json_whitespace",
+      "description": "Pretty-printed scene.json with tabs, spaces and CRLF.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 1,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset"
+      }
+    },
+    {
+      "file": "good/json-escapes.matte",
+      "expect": "ok",
+      "reason": "json_escapes",
+      "description": "Ids written with escapes (\\/ and \\u0069): they are compared after decoding.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 1,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset"
+      }
+    },
+    {
+      "file": "good/json-number-forms.matte",
+      "expect": "ok",
+      "reason": "json_number_forms",
+      "description": "Valid JSON number forms: -0, 0.0, exponents, trailing zeros.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 1,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 40
+      }
+    },
+    {
+      "file": "bad/empty-file.matte",
+      "expect": "invalid",
+      "reason": "not_a_zip",
+      "description": "Empty file."
+    },
+    {
+      "file": "bad/not-a-zip.matte",
+      "expect": "invalid",
+      "reason": "not_a_zip",
+      "description": "Plain text, not a zip."
+    },
+    {
+      "file": "bad/truncated.matte",
+      "expect": "invalid",
+      "reason": "truncated_zip",
+      "description": "A valid package cut in half (no zip directory)."
+    },
+    {
+      "file": "bad/package-too-big.matte",
+      "expect": "too_big",
+      "reason": "package_too_big",
+      "description": "1048577 bytes: one byte over the package limit, otherwise valid (zero bytes before the zip directory)."
+    },
+    {
+      "file": "bad/two-entries.matte",
+      "expect": "invalid",
+      "reason": "wrong_entry_count",
+      "description": "Only manifest.json and scene.json (no thumbnail)."
+    },
+    {
+      "file": "bad/four-entries.matte",
+      "expect": "invalid",
+      "reason": "wrong_entry_count",
+      "description": "The three parts and an extra readme.txt."
+    },
+    {
+      "file": "bad/duplicate-entry.matte",
+      "expect": "invalid",
+      "reason": "duplicate_entry",
+      "description": "manifest.json and two scene.json (the second one different), no thumbnail: three entries, one repeated."
+    },
+    {
+      "file": "bad/path-traversal.matte",
+      "expect": "invalid",
+      "reason": "path_traversal",
+      "description": "scene.json stored as ../scene.json."
+    },
+    {
+      "file": "bad/path-traversal-backslash.matte",
+      "expect": "invalid",
+      "reason": "path_traversal",
+      "description": "scene.json stored as ..\\scene.json."
+    },
+    {
+      "file": "bad/path-absolute.matte",
+      "expect": "invalid",
+      "reason": "absolute_path",
+      "description": "scene.json stored as /scene.json."
+    },
+    {
+      "file": "bad/path-subfolder.matte",
+      "expect": "invalid",
+      "reason": "unknown_entry",
+      "description": "scene.json inside a folder (scenes/scene.json)."
+    },
+    {
+      "file": "bad/entry-name-case.matte",
+      "expect": "invalid",
+      "reason": "unknown_entry",
+      "description": "Scene.json with a capital S (names are exact)."
+    },
+    {
+      "file": "bad/zip-bomb.matte",
+      "expect": "too_big",
+      "reason": "zip_bomb",
+      "description": "scene.json is 10 MiB of spaces deflated to a few KB; the zip declares its real size."
+    },
+    {
+      "file": "bad/zip-bomb-lying-size.matte",
+      "expect": "too_big",
+      "reason": "zip_bomb_lying_size",
+      "description": "Same 10 MiB scene.json, but the zip declares 1000 bytes: the reader must count the bytes it really inflates.",
+      "alsoAccepted": [
+        "invalid"
+      ],
+      "note": "A reader that stops at the declared size gets 1000 bytes whose hash doesn't match the manifest: invalid. Both are safe; reading past the 64 KiB limit is not."
+    },
+    {
+      "file": "bad/manifest-too-big.matte",
+      "expect": "too_big",
+      "reason": "manifest_too_big",
+      "description": "manifest.json of 4097 bytes (limit 4096)."
+    },
+    {
+      "file": "bad/scene-too-big.matte",
+      "expect": "too_big",
+      "reason": "scene_too_big",
+      "description": "scene.json of 65537 bytes (limit 65536)."
+    },
+    {
+      "file": "bad/thumbnail-too-big.matte",
+      "expect": "too_big",
+      "reason": "thumbnail_too_big",
+      "description": "thumbnail.png of 524289 bytes (limit 524288), deflated in the zip."
+    },
+    {
+      "file": "bad/unsupported-compression.matte",
+      "expect": "invalid",
+      "reason": "unsupported_compression",
+      "description": "scene.json compressed with bzip2 (method 12): only stored and deflate are allowed."
+    },
+    {
+      "file": "bad/manifest-not-json.matte",
+      "expect": "invalid",
+      "reason": "manifest_not_json",
+      "description": "manifest.json is not JSON."
+    },
+    {
+      "file": "bad/manifest-not-utf8.matte",
+      "expect": "invalid",
+      "reason": "not_utf8",
+      "description": "manifest.json has an invalid UTF-8 byte in the title."
+    },
+    {
+      "file": "bad/manifest-no-format.matte",
+      "expect": "invalid",
+      "reason": "manifest_no_format",
+      "description": "manifest.json without format."
+    },
+    {
+      "file": "bad/manifest-format-newer.matte",
+      "expect": "newer",
+      "reason": "manifest_format_newer",
+      "description": "manifest.json format 2 (this version reads 1)."
+    },
+    {
+      "file": "bad/manifest-files-incomplete.matte",
+      "expect": "invalid",
+      "reason": "manifest_files",
+      "description": "The manifest lists scene.json but not thumbnail.png."
+    },
+    {
+      "file": "bad/scene-hash-mismatch.matte",
+      "expect": "invalid",
+      "reason": "hash_mismatch",
+      "description": "scene.json changed after the manifest was written (same size, different SHA-256)."
+    },
+    {
+      "file": "bad/scene-size-mismatch.matte",
+      "expect": "invalid",
+      "reason": "size_mismatch",
+      "description": "The manifest gives scene.json one byte more (hash right)."
+    },
+    {
+      "file": "bad/thumbnail-hash-mismatch.matte",
+      "expect": "invalid",
+      "reason": "hash_mismatch",
+      "description": "thumbnail.png is not the one the manifest describes."
+    },
+    {
+      "file": "bad/thumbnail-not-png.matte",
+      "expect": "invalid",
+      "reason": "not_png",
+      "description": "thumbnail.png has JPEG bytes."
+    },
+    {
+      "file": "bad/thumbnail-giant.matte",
+      "expect": "invalid",
+      "reason": "thumbnail_giant",
+      "description": "The PNG header says 8000x8000 (the data is a small image): over 1920x1080."
+    },
+    {
+      "file": "bad/thumbnail-too-wide.matte",
+      "expect": "invalid",
+      "reason": "thumbnail_dimensions",
+      "description": "The PNG header says 1921x1080."
+    },
+    {
+      "file": "bad/thumbnail-zero-height.matte",
+      "expect": "invalid",
+      "reason": "thumbnail_dimensions",
+      "description": "The PNG header says 480x0."
+    },
+    {
+      "file": "bad/thumbnail-truncated.matte",
+      "expect": "invalid",
+      "reason": "not_png",
+      "description": "thumbnail.png is the first 20 bytes of a PNG."
+    },
+    {
+      "file": "bad/scene-nan.matte",
+      "expect": "invalid",
+      "reason": "nan",
+      "description": "A scale of NaN."
+    },
+    {
+      "file": "bad/scene-infinity.matte",
+      "expect": "invalid",
+      "reason": "infinity",
+      "description": "A fov of Infinity."
+    },
+    {
+      "file": "bad/scene-number-overflow.matte",
+      "expect": "invalid",
+      "reason": "number_overflow",
+      "description": "A coordinate of 1e400 (overflows a double)."
+    },
+    {
+      "file": "bad/scene-duplicate-key.matte",
+      "expect": "invalid",
+      "reason": "duplicate_key",
+      "description": "A piece with \"scale\" twice."
+    },
+    {
+      "file": "bad/scene-trailing-text.matte",
+      "expect": "invalid",
+      "reason": "trailing_text",
+      "description": "Something after the closing brace."
+    },
+    {
+      "file": "bad/scene-too-deep.matte",
+      "expect": "invalid",
+      "reason": "json_too_deep",
+      "description": "Nesting depth 9 (the limit is 8), inside an animation's params."
+    },
+    {
+      "file": "bad/scene-deep-nesting.matte",
+      "expect": "invalid",
+      "reason": "json_too_deep",
+      "description": "60000 opening brackets: must be rejected without a stack overflow."
+    },
+    {
+      "file": "bad/scene-bom.matte",
+      "expect": "invalid",
+      "reason": "bom",
+      "description": "scene.json starts with a UTF-8 byte order mark."
+    },
+    {
+      "file": "bad/scene-not-utf8.matte",
+      "expect": "invalid",
+      "reason": "not_utf8",
+      "description": "scene.json has an invalid UTF-8 byte."
+    },
+    {
+      "file": "bad/scene-control-char.matte",
+      "expect": "invalid",
+      "reason": "control_char",
+      "description": "A raw control character (U+0001) inside a string."
+    },
+    {
+      "file": "bad/scene-comment.matte",
+      "expect": "invalid",
+      "reason": "comment",
+      "description": "A // comment before the JSON."
+    },
+    {
+      "file": "bad/scene-bad-escape.matte",
+      "expect": "invalid",
+      "reason": "bad_escape",
+      "description": "An unknown escape (\\x41) in a string."
+    },
+    {
+      "file": "bad/scene-not-object.matte",
+      "expect": "invalid",
+      "reason": "not_object",
+      "description": "scene.json is an empty list."
+    },
+    {
+      "file": "bad/scene-empty.matte",
+      "expect": "invalid",
+      "reason": "empty",
+      "description": "scene.json is empty (0 bytes)."
+    },
+    {
+      "file": "bad/scene-format-missing.matte",
+      "expect": "invalid",
+      "reason": "scene_no_format",
+      "description": "scene.json without format."
+    },
+    {
+      "file": "bad/scene-format-zero.matte",
+      "expect": "invalid",
+      "reason": "scene_no_format",
+      "description": "scene.json format 0."
+    },
+    {
+      "file": "bad/scene-format-fraction.matte",
+      "expect": "invalid",
+      "reason": "scene_no_format",
+      "description": "scene.json format 1.5."
+    },
+    {
+      "file": "bad/scene-format-string.matte",
+      "expect": "invalid",
+      "reason": "scene_no_format",
+      "description": "scene.json format \"1\" (a string)."
+    },
+    {
+      "file": "bad/scene-format-newer.matte",
+      "expect": "newer",
+      "reason": "scene_format_newer",
+      "description": "scene.json format 3 (this version reads up to 2)."
+    },
+    {
+      "file": "bad/scene-unknown-field.matte",
+      "expect": "invalid",
+      "reason": "unknown_field",
+      "description": "A top-level field this format doesn't have (\"person\")."
+    },
+    {
+      "file": "bad/scene-environment-missing.matte",
+      "expect": "invalid",
+      "reason": "environment_missing",
+      "description": "No environment."
+    },
+    {
+      "file": "bad/scene-environment-unknown.matte",
+      "expect": "newer",
+      "reason": "unknown_environment",
+      "description": "An environment this version doesn't have (env/aurora)."
+    },
+    {
+      "file": "bad/scene-environment-too-long.matte",
+      "expect": "invalid",
+      "reason": "id_too_long",
+      "description": "An environment id of 65 characters (limit 64)."
+    },
+    {
+      "file": "bad/scene-camera-missing.matte",
+      "expect": "invalid",
+      "reason": "camera_missing",
+      "description": "No camera."
+    },
+    {
+      "file": "bad/scene-camera-unknown-field.matte",
+      "expect": "invalid",
+      "reason": "unknown_field",
+      "description": "A camera field this format doesn't have (\"near\")."
+    },
+    {
+      "file": "bad/scene-camera-fov-zero.matte",
+      "expect": "invalid",
+      "reason": "fov_not_positive",
+      "description": "Camera fov 0."
+    },
+    {
+      "file": "bad/scene-camera-out-of-range.matte",
+      "expect": "invalid",
+      "reason": "out_of_range",
+      "description": "Camera at x = 100001 (limit 100000)."
+    },
+    {
+      "file": "bad/scene-camera-vector-length.matte",
+      "expect": "invalid",
+      "reason": "bad_vector",
+      "description": "Camera position with two numbers."
+    },
+    {
+      "file": "bad/scene-pieces-not-list.matte",
+      "expect": "invalid",
+      "reason": "pieces_not_list",
+      "description": "pieces is an object."
+    },
+    {
+      "file": "bad/scene-piece-not-object.matte",
+      "expect": "invalid",
+      "reason": "piece_not_object",
+      "description": "A piece that is a number."
+    },
+    {
+      "file": "bad/scene-piece-unknown-field.matte",
+      "expect": "invalid",
+      "reason": "unknown_field",
+      "description": "A piece field this format doesn't have (\"color\")."
+    },
+    {
+      "file": "bad/scene-piece-missing-scale.matte",
+      "expect": "invalid",
+      "reason": "piece_incomplete",
+      "description": "A piece without scale."
+    },
+    {
+      "file": "bad/scene-piece-scale-zero.matte",
+      "expect": "invalid",
+      "reason": "scale_out_of_range",
+      "description": "A piece with scale 0."
+    },
+    {
+      "file": "bad/scene-piece-scale-negative.matte",
+      "expect": "invalid",
+      "reason": "scale_out_of_range",
+      "description": "A piece with scale -1."
+    },
+    {
+      "file": "bad/scene-piece-scale-too-big.matte",
+      "expect": "invalid",
+      "reason": "scale_out_of_range",
+      "description": "A piece with scale 1001 (limit 1000)."
+    },
+    {
+      "file": "bad/scene-piece-out-of-range.matte",
+      "expect": "invalid",
+      "reason": "out_of_range",
+      "description": "A piece at z = 100001 (limit 100000)."
+    },
+    {
+      "file": "bad/scene-piece-position-string.matte",
+      "expect": "invalid",
+      "reason": "bad_vector",
+      "description": "A coordinate written as a string (\"70\")."
+    },
+    {
+      "file": "bad/scene-piece-id-empty.matte",
+      "expect": "invalid",
+      "reason": "piece_incomplete",
+      "description": "A piece with an empty id."
+    },
+    {
+      "file": "bad/scene-piece-id-too-long.matte",
+      "expect": "invalid",
+      "reason": "id_too_long",
+      "description": "A piece id of 65 characters (limit 64)."
+    },
+    {
+      "file": "bad/scene-piece-unknown.matte",
+      "expect": "newer",
+      "reason": "unknown_piece",
+      "description": "A piece this version doesn't have (islands/huge)."
+    },
+    {
+      "file": "bad/scene-too-many-pieces.matte",
+      "expect": "too_big",
+      "reason": "too_many_pieces",
+      "description": "301 pieces (limit 300)."
+    },
+    {
+      "file": "bad/scene-anims-not-list.matte",
+      "expect": "invalid",
+      "reason": "anims_not_list",
+      "description": "anims is an object."
+    },
+    {
+      "file": "bad/scene-too-many-anims.matte",
+      "expect": "invalid",
+      "reason": "too_many_anims",
+      "description": "A piece with 4 animations (limit 3)."
+    },
+    {
+      "file": "bad/scene-anim-unknown.matte",
+      "expect": "newer",
+      "reason": "unknown_animation",
+      "description": "An animation this version doesn't have (anim/bounce)."
+    },
+    {
+      "file": "bad/scene-anim-param-unknown.matte",
+      "expect": "newer",
+      "reason": "unknown_param",
+      "description": "An animation parameter this version doesn't have (spin \"axis\")."
+    },
+    {
+      "file": "bad/scene-anim-param-out-of-range.matte",
+      "expect": "invalid",
+      "reason": "param_out_of_range",
+      "description": "Float height 10.5 (range 0-10)."
+    },
+    {
+      "file": "bad/scene-anim-param-not-number.matte",
+      "expect": "invalid",
+      "reason": "param_not_number",
+      "description": "Spin speed written as a string."
+    },
+    {
+      "file": "bad/scene-anim-missing-params.matte",
+      "expect": "invalid",
+      "reason": "anim_incomplete",
+      "description": "An animation without params."
+    },
+    {
+      "file": "bad/scene-anim-missing-id.matte",
+      "expect": "invalid",
+      "reason": "anim_incomplete",
+      "description": "An animation without id."
+    },
+    {
+      "file": "bad/scene-anim-unknown-field.matte",
+      "expect": "invalid",
+      "reason": "unknown_field",
+      "description": "An animation field this format doesn't have (\"enabled\")."
+    },
+    {
+      "file": "quirks/fov-above-max.matte",
+      "expect": "ok",
+      "reason": "fov_clamped",
+      "description": "Camera fov 500: accepted and clamped to 90 (no range check, only > 0).",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 90
+      },
+      "note": "Current C# behaviour; may change (see README, Known quirks)."
+    },
+    {
+      "file": "quirks/fov-below-min.matte",
+      "expect": "ok",
+      "reason": "fov_clamped",
+      "description": "Camera fov 1: accepted and clamped to 15.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 15
+      },
+      "note": "Current C# behaviour; may change (see README, Known quirks)."
+    },
+    {
+      "file": "quirks/format1-with-anims.matte",
+      "expect": "ok",
+      "reason": "format1_with_anims",
+      "description": "Format 1 (no animations) but a piece has one: accepted.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 1,
+        "anims": 1,
+        "sceneFormat": 1,
+        "environment": "env/sunset"
+      },
+      "note": "Current C# behaviour; may change (see README, Known quirks)."
+    },
+    {
+      "file": "quirks/no-pieces-field.matte",
+      "expect": "ok",
+      "reason": "pieces_missing",
+      "description": "No \"pieces\" field at all: accepted as an empty scene.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 0,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset"
+      },
+      "note": "Current C# behaviour; may change (see README, Known quirks)."
+    },
+    {
+      "file": "quirks/number-leading-zero.matte",
+      "expect": "ok",
+      "reason": "json_leading_zero",
+      "description": "A number written 070 (not valid JSON): accepted as 70.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      },
+      "note": "Current C# behaviour; may change (see README, Known quirks)."
+    },
+    {
+      "file": "quirks/number-trailing-dot.matte",
+      "expect": "ok",
+      "reason": "json_trailing_dot",
+      "description": "A number written 1. (not valid JSON): accepted as 1.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      },
+      "note": "Current C# behaviour; may change (see README, Known quirks)."
+    },
+    {
+      "file": "quirks/future-format-new-field.matte",
+      "expect": "invalid",
+      "reason": "unknown_field_before_format",
+      "description": "Format 3 with a new top-level field: unknown fields are checked before the format, so it says invalid, not newer.",
+      "note": "Current C# behaviour; may change (see README, Known quirks)."
+    },
+    {
+      "file": "quirks/float32-coordinate.matte",
+      "expect": "ok",
+      "reason": "float32_rounding",
+      "description": "A coordinate of 100000.001: over the limit as a double, but read as float32 it is exactly 100000, so accepted.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      },
+      "note": "Current C# behaviour; may change (see README, Known quirks)."
+    },
+    {
+      "file": "quirks/float32-overflow-rotation.matte",
+      "expect": "invalid",
+      "reason": "float32_overflow",
+      "description": "A rotation of 1e39: a finite double but infinite as float32, so invalid.",
+      "note": "Current C# behaviour; may change (see README, Known quirks)."
+    },
+    {
+      "file": "quirks/huge-rotation.matte",
+      "expect": "ok",
+      "reason": "rotation_unbounded",
+      "description": "A rotation of 1e30 degrees: rotations have no range check.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      },
+      "note": "Current C# behaviour; may change (see README, Known quirks)."
+    },
+    {
+      "file": "quirks/pulse-period-min.matte",
+      "expect": "invalid",
+      "reason": "float32_param_min",
+      "description": "Pulse period 0.2, its documented minimum: 0.2 < (double)0.2f, so invalid. The app can export this file but not import it.",
+      "note": "Current C# behaviour; may change (see README, Known quirks). Likely a bug."
+    },
+    {
+      "file": "quirks/scale-rounds-to-zero.matte",
+      "expect": "ok",
+      "reason": "scale_rounds_to_zero",
+      "description": "A piece with scale 0.004: > 0, so accepted, then rounded to 0.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      },
+      "note": "Current C# behaviour; may change (see README, Known quirks)."
+    },
+    {
+      "file": "quirks/thumbnail-header-only.matte",
+      "expect": "ok",
+      "reason": "png_header_only",
+      "description": "A thumbnail with a valid PNG signature and IHDR (480x270) followed by garbage: only the header is checked.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      },
+      "note": "Current C# behaviour; may change (see README, Known quirks)."
+    },
+    {
+      "file": "signed/signed.matte",
+      "expect": "ok",
+      "reason": "signed",
+      "description": "Four parts: the three of today plus signature (Ed25519 over the manifest.json bytes).",
+      "pending": true,
+      "facts": {
+        "title": "Islands at sunset",
+        "pieces": 4,
+        "anims": 0,
+        "sceneFormat": 1,
+        "environment": "env/sunset",
+        "cameraFov": 48
+      },
+      "note": "Pending: signatures are not implemented in the app yet. Trusted key: signed/test-keys.json (TEST ONLY)."
+    },
+    {
+      "file": "signed/bad-signature.matte",
+      "expect": "invalid",
+      "reason": "bad_signature",
+      "description": "The signature has one bit flipped.",
+      "pending": true,
+      "note": "Pending: signatures are not implemented in the app yet. Trusted key: signed/test-keys.json (TEST ONLY)."
+    },
+    {
+      "file": "signed/untrusted-key.matte",
+      "expect": "invalid",
+      "reason": "untrusted_key",
+      "description": "Signed with a key that is not in the trusted list.",
+      "pending": true,
+      "note": "Pending: signatures are not implemented in the app yet. Trusted key: signed/test-keys.json (TEST ONLY)."
+    },
+    {
+      "file": "signed/manifest-changed.matte",
+      "expect": "invalid",
+      "reason": "signature_mismatch",
+      "description": "The manifest title was changed after signing.",
+      "pending": true,
+      "note": "Pending: signatures are not implemented in the app yet. Trusted key: signed/test-keys.json (TEST ONLY)."
+    },
+    {
+      "file": "signed/signature-wrong-length.matte",
+      "expect": "invalid",
+      "reason": "signature_length",
+      "description": "The signature is 63 bytes instead of 64.",
+      "pending": true,
+      "note": "Pending: signatures are not implemented in the app yet. Trusted key: signed/test-keys.json (TEST ONLY)."
+    }
+  ]
+}
