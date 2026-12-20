@@ -207,7 +207,8 @@ public sealed class MulticlassLabModel : LowResLabModel
         var source = ModelLoader.Load(asset);
         var graph = new FunctionalGraph();
         var input = graph.AddInputs(source)[0];                 // [1,256,256,3]
-        var classes = Functional.Forward(source, input)[0];     // [1,256,256,6], probabilidades
+        var scores = Functional.Forward(source, input)[0];      // [1,256,256,6], sin normalizar
+        var classes = Functional.Softmax(scores, 3);            // probabilidades
         var person = (1f - classes.Select(3, 0)).Unsqueeze(1);  // [1,1,256,256]
         _worker = new Worker(graph.Compile(person), Backend);
         _input = new Tensor<float>(new TensorShape(1, Size, Size, 3));

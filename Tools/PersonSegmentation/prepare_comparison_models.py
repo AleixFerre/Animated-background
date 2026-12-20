@@ -9,16 +9,17 @@ Unity's Inference Engine can load, in Assets/CutoutLab/Models/ (not committed: s
                   normalisation built in.
                   in  input [1,3,288,512] RGB 0-1     out output [1,1,288,512] alpha
   SelfieMulticlass.tflite   MediaPipe Selfie Multiclass 256x256 (Apache 2.0), unchanged: Unity imports LiteRT.
-                  in  [1,256,256,3] RGB 0-1           out [1,256,256,6] class probabilities (0 = background)
+                  in  [1,256,256,3] RGB 0-1           out [1,256,256,6] class scores, softmax gives probabilities (0 = background)
 
 Each one is checked against the original with onnxruntime on a test picture before it is written.
 
-Usage (Python with numpy, onnx, onnxruntime, onnxslim, pillow and torch, CPU build is enough):
+Usage (Python with numpy, onnx, onnxruntime, onnxslim, pillow, safetensors and torch, CPU build is enough):
   python prepare_comparison_models.py <downloads> <MODNet source> <output folder>
 <downloads> must hold the original files:
   rvm_mobilenetv3_fp32.onnx         https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx
-  modnet_webcam_portrait_matting.ckpt   the official checkpoint (Google Drive link in github.com/ZHKKKe/MODNet,
-                                        mirrored at huggingface.co/DavG25/modnet-pretrained-models)
+  modnet_webcam_portrait_matting.safetensors   the official webcam checkpoint converted to safetensors, entries
+                                        unchanged (the original .ckpt is a pickle, which can run code when loaded):
+                                        https://huggingface.co/mantelmoritz/MODNet-Webcam-safetensors/resolve/main/model.safetensors
   selfie_multiclass_256x256.tflite  https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite
 <MODNet source> is a checkout of github.com/ZHKKKe/MODNet (for the network definition).
 """
@@ -56,7 +57,17 @@ def report(name, alpha, truth):
 
 
 # --- RVM ---------------------------------------------------------------------------------------------
+def done(file):
+    """Already prepared (delete it to make it again; Unity may hold it open)."""
+    if os.path.exists(os.path.join(OUT, file)):
+        print(f"{file}: already there")
+        return True
+    return False
+
+
 def prepare_rvm():
+    if done("RVM.onnx"):
+        return
     W, H, RATIO = 1280, 720, 0.4
     src_path = os.path.join(DOWNLOADS, "rvm_mobilenetv3_fp32.onnx")
     picture, truth = test_picture(W, H)
@@ -111,6 +122,8 @@ def prepare_rvm():
 
 # --- MODNet ------------------------------------------------------------------------------------------
 def prepare_modnet():
+    if done("MODNet.onnx"):
+        return
     import torch
     import torch.nn as nn
     W, H = 512, 288
@@ -123,7 +136,9 @@ def prepare_modnet():
     spec.loader.exec_module(modnet_onnx)
 
     net = modnet_onnx.MODNet(backbone_pretrained=False)
-    state = torch.load(os.path.join(DOWNLOADS, "modnet_webcam_portrait_matting.ckpt"), map_location="cpu", weights_only=True)
+    # safetensors, not the original pickle (.ckpt): loading a pickle can run code.
+    from safetensors.torch import load_file
+    state = load_file(os.path.join(DOWNLOADS, "modnet_webcam_portrait_matting.safetensors"))
     state = {k.removeprefix("module."): v for k, v in state.items()}
     net.load_state_dict(state)
     net.eval()
@@ -154,6 +169,8 @@ def prepare_modnet():
 
 # --- MediaPipe Selfie Multiclass ------------------------------------------------------------------------
 def prepare_multiclass():
+    if done("SelfieMulticlass.tflite"):
+        return
     src = os.path.join(DOWNLOADS, "selfie_multiclass_256x256.tflite")
     dst = os.path.join(OUT, "SelfieMulticlass.tflite")
     shutil.copyfile(src, dst)
@@ -167,10 +184,12 @@ def prepare_multiclass():
     picture, truth = test_picture(256, 256)
     interpreter.set_tensor(interpreter.get_input_details()[0]["index"], picture[None].astype(np.float32))
     interpreter.invoke()
-    out = interpreter.get_tensor(interpreter.get_output_details()[0]["index"])[0]
-    print(f"SelfieMulticlass: output {out.shape}, per-pixel sum {out.sum(-1).min():.3f}-{out.sum(-1).max():.3f} "
-          f"(1 = already probabilities)")
-    report("SelfieMulticlass", 1 - out[..., 0], truth)
+    logits = interpreter.get_tensor(interpreter.get_output_details()[0]["index"])[0]
+    # Class scores, not probabilities (they do not add up to 1): softmax over the 6 classes.
+    e = np.exp(logits - logits.max(-1, keepdims=True))
+    probabilities = e / e.sum(-1, keepdims=True)
+    print(f"SelfieMulticlass: output {logits.shape}")
+    report("SelfieMulticlass", 1 - probabilities[..., 0], truth)
 
 
 prepare_rvm()
