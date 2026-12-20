@@ -61,7 +61,7 @@ public static class BroadcastCameras
         });
     }
 
-    static void Call(string tool, string argumentsJson, int timeoutSeconds, Action<string> done)
+    internal static void Call(string tool, string argumentsJson, int timeoutSeconds, Action<string> done)
     {
         string body = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"" + tool +
                       "\",\"arguments\":" + argumentsJson + "}}";
@@ -82,7 +82,7 @@ public static class BroadcastCameras
     }
 
     // La respuesta es JSON, o el mismo JSON dentro de un evento SSE ("data: {...}").
-    static T Parse<T>(string text) where T : class
+    internal static T Parse<T>(string text) where T : class
     {
         if (string.IsNullOrEmpty(text)) return null;
         int start = text.IndexOf('{'), end = text.LastIndexOf('}');
@@ -91,5 +91,5 @@ public static class BroadcastCameras
         catch (ArgumentException) { return null; }
     }
 
-    static string Escape(string value) => value.Replace("\\", "\\\\").Replace("\"", "\\\"");
+    internal static string Escape(string value) => value.Replace("\\", "\\\\").Replace("\"", "\\\"");
 }

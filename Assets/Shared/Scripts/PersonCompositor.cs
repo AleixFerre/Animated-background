@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Mete a la persona en el fondo, dentro del propio programa: abre la cámara de NVIDIA Broadcast
-/// (con "Sustitución de fondo" por una imagen verde), quita el verde y la pinta sobre la escena en
+/// (con "Sustitución de fondo" por una imagen verde, que pone <see cref="BroadcastGreenScreen"/>), quita el verde y la pinta sobre la escena en
 /// la imagen que sale por la cámara virtual, iluminada con la luz de la escena.
 ///
 /// La iluminación es un shader barato, sin IA (Resources/PersonComposite.shader):
@@ -134,6 +134,11 @@ public sealed class PersonCompositor : MonoBehaviour
             if (_source == null) Debug.LogWarning("PersonCompositor: falta Resources/TestPerson.png");
             return;
         }
+        // Broadcast tiene que poner a la persona sobre el verde que se quita aquí.
+        BroadcastGreenScreen.Apply(ok =>
+        {
+            if (!ok) ControlMenu.Toast("NVIDIA Broadcast no responde: ábrelo para que salga la persona.");
+        });
         foreach (var device in WebCamTexture.devices)
         {
             if (device.name != DeviceName) continue;

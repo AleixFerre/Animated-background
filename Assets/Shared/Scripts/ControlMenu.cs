@@ -134,6 +134,12 @@ public sealed class ControlMenu : MonoBehaviour
                 ? "NVIDIA Broadcast no responde: ábrelo y vuelve a abrir el menú para elegir cámara."
                 : "El recorte lo hace NVIDIA Broadcast con la cámara elegida.";
             RebuildCameraButtons();
+            // Por si Broadcast aún no respondía al arrancar: se vuelve a poner el fondo verde.
+            if (cameras != null && !PersonCompositor.UsingTestPerson)
+                BroadcastGreenScreen.Apply(ok =>
+                {
+                    if (!ok && this != null) _cameraStatus.text = "NVIDIA Broadcast no ha aceptado el fondo verde.";
+                });
         });
     }
 
