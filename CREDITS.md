@@ -114,6 +114,23 @@ clothes), using the [MakeHuman system assets pack](https://files.makehumancommun
 and the base mesh and targets from the [MPFB add-on](https://extensions.blender.org/add-ons/mpfb/).
 License: CC0. The script is `Tools/TestPerson/render_test_person.py`.
 
+## Person segmentation model
+
+Matte Studio cuts the person out of the webcam with **MediaPipe Selfie Segmentation** (landscape model,
+`selfie_segmenter_landscape.tflite`, 256×144) by Google (authors: Tingbo Hou, Siargey Pisarchyk,
+Karthik Raveendran), downloaded from Google's official MediaPipe model storage:
+https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/latest/selfie_segmenter_landscape.tflite
+(model card: https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf).
+
+License: [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), as stated in the model card;
+the full text is in `Assets/Shared/Resources/SelfieSegmenter-LICENSE.txt`.
+
+Modification notice: the model was converted from LiteRT (.tflite) to ONNX
+(`Assets/Shared/Resources/SelfieSegmenter.onnx`) by `Tools/PersonSegmentation/convert_selfie_segmenter.py`
+so that Unity's Inference Engine can run it: the same operations and weights (float16 stored as
+float32), in NCHW layout, with MediaPipe's custom transposed convolution written as a standard ONNX
+ConvTranspose. Its output matches the original within 5e-5.
+
 ## Virtual camera
 
 The "Matte Studio Camera" virtual camera (`Tools/VirtualCamera`) is

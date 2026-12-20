@@ -24,15 +24,16 @@ Only the latest release is supported.
 
 | What | Where |
 |---|---|
-| Reads video | Only from "Camera (NVIDIA Broadcast)", NVIDIA Broadcast's output. Frames stay in memory. |
+| Reads video | Only from the webcam you pick in the menu. Frames stay in memory (on the graphics card); the person is cut out on your computer. |
 | Sends video | Only to the "Matte Studio Camera" virtual camera, through local shared memory, while an app has it open. |
-| Network | Only HTTP to `127.0.0.1:18100`, NVIDIA Broadcast's local server: lists cameras, sets the one you pick, and sets Background Replacement to a green image. Nothing goes to the internet. |
-| Starts | NVIDIA Broadcast, if it is installed and not already running. |
-| Writes files | Only Unity's `Player.log`, in `%USERPROFILE%\AppData\LocalLow\YuukoGames\Matte Studio`. The green image for NVIDIA Broadcast ships with the app (`MatteStudio_Data\StreamingAssets\green-screen.png`). |
+| Network | None. Matte Studio makes no network connections. |
+| Starts | Nothing. |
+| Writes files | Only Unity's `Player.log`, in `%USERPROFILE%\AppData\LocalLow\YuukoGames\Matte Studio`. |
 | Settings | Last scene and camera choice, in Unity's PlayerPrefs (`HKEY_CURRENT_USER\Software\YuukoGames\Matte Studio`). |
 
 No accounts, no ads, no update checks and no analytics code. You can check all of this in the source:
-network calls are in `Assets/Shared/Scripts/BroadcastCameras.cs` and `BroadcastGreenScreen.cs`.
+the camera is opened in `Assets/Shared/Scripts/PersonCompositor.cs` and the person is cut out in
+`PersonSegmenter.cs`, with a model that ships with the app (`SelfieSegmenter.onnx`).
 
 ### The Unity engine
 
@@ -41,7 +42,7 @@ Unity Analytics, Cloud Diagnostics (crash reporting) and Performance Reporting a
 (`submitAnalytics` in `ProjectSettings/ProjectSettings.asset`) is off. With a Unity Personal license
 that last option may not be honoured, so the engine may still send Unity anonymous hardware
 statistics (no video, no personal files). If that matters to you, block the app in your firewall:
-it only needs `127.0.0.1`.
+it doesn't need the network.
 
 ## Release integrity
 

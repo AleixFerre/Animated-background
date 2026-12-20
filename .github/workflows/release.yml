@@ -2,8 +2,9 @@
 # How to use it, the keywords and the secrets: .github/SECRETS.md.
 #
 # What starts a release:
-#   - Every push or merge to main. Beta by default (1.2.3-beta.N, itch.io channel windows-beta).
-#     Stable (1.2.3, channel windows) if the commit message has [release] or the merged branch
+#   - Every push or merge to main. Beta by default (1.2.3-beta.N, itch.io channels windows-beta,
+#     linux-beta). Stable (1.2.3, channel windows; Linux stays on linux-beta) if the commit message has
+#     [release] or the merged branch
 #     starts with release/. [minor] / [major] (or a branch like feature/minor-... or
 #     release/major-...) choose the bump; patch otherwise. [skip release], [skip ci] or
 #     [no release] skip it. Changes that only touch docs don't start it.
@@ -11,8 +12,12 @@
 #   - A manual run (Actions > Release > Run workflow): only builds and packages, as run
 #     artifacts; nothing is published.
 #
-# Jobs: plan -> player (Unity) + camera-dll (MSVC) -> package (installer, zip, SHA256SUMS.txt)
-#       -> release (optional VirusTotal, GitHub Release + tag) -> itch (butler push)
+# Jobs: plan -> player (Unity: Windows, Linux) + camera-dll (MSVC)
+#       -> package (Windows installer and zip; the Linux tar.gz is packaged in its player job) -> release (optional VirusTotal, GitHub Release +
+#          tag, one SHA256SUMS.txt for all files) -> itch (butler push, one channel per platform)
+# macOS is built by package-mac but not published yet: its camera needs an Apple Developer ID
+# (signing and notarization). To turn it on, add StandaloneOSX to the player matrix, remove
+# `if: false` from package-mac and add it back to release's needs and to the itch matrix.
 # The version (installer, file names, release, itch.io --userversion) comes from plan.
 #
 # Without the secrets (see SECRETS.md) every run ends cleanly as a no-op with a notice.
@@ -145,11 +150,16 @@ jobs:
           path: Tools/VirtualCamera/Source/obj/UnityCaptureFilter64.dll
           if-no-files-found: error
 
-  # The Windows player, built by Unity in a GameCI container. Uses the Unity license secrets.
+  # The players for Windows, Linux and macOS, built by Unity in GameCI containers (Mono, from
+  # Linux). Uses the Unity license secrets. The Linux build is packaged here (tar.gz keeps the
+  # executable bits, which artifacts lose); the macOS .app goes on as a tar to package-mac.
   player:
     needs: plan
     if: needs.plan.outputs.run == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        targetPlatform: [StandaloneWindows64, StandaloneLinux64] # + StandaloneOSX when macOS ships (see the top)
     # A first build without the Library cache can be slow, but never let a stuck one run the
     # default 6 hours.
     timeout-minutes: 90
@@ -172,8 +182,8 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: Library
-          key: Library-StandaloneWindows64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: Library-StandaloneWindows64-
+          key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-${{ matrix.targetPlatform }}-
       - uses: game-ci/unity-builder@v6
         env:
           # Personal license: GameCI activates a seat with the Unity account on the runner. A
@@ -181,12 +191,13 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          targetPlatform: StandaloneWindows64
-          buildName: MatteStudio # -> MatteStudio.exe
-          buildsPath: build # -> build/StandaloneWindows64/
+          targetPlatform: ${{ matrix.targetPlatform }}
+          buildName: MatteStudio # -> MatteStudio.exe, MatteStudio.x86_64, MatteStudio.app
+          buildsPath: build # -> build/<targetPlatform>/
           versioning: Custom
           version: ${{ needs.plan.outputs.version }}
-      - uses: actions/upload-artifact@v7
+      - if: matrix.targetPlatform == 'StandaloneWindows64'
+        uses: actions/upload-artifact@v7
         with:
           name: player
           retention-days: 1 # only passed between jobs; Actions storage on the Free plan is 0.5 GB
@@ -194,6 +205,31 @@ jobs:
             build/StandaloneWindows64
             !build/StandaloneWindows64/*_BackUpThisFolder_ButDontShipItWithYourGame
             !build/StandaloneWindows64/*_BurstDebugInformation_DoNotShip
+          if-no-files-found: error
+      - name: Package the Linux build (tar.gz with the v4l2loopback install script, SHA256SUMS.txt)
+        if: matrix.targetPlatform == 'StandaloneLinux64'
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: bash installer/package-unix.sh linux build/StandaloneLinux64 "$VERSION" dist
+      - if: matrix.targetPlatform == 'StandaloneLinux64'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-files-linux
+          retention-days: 1 # only passed between jobs; Actions storage on the Free plan is 0.5 GB
+          compression-level: 0 # already compressed
+          path: |
+            dist/*.tar.gz
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+      - name: Tar the macOS app (keeps its executable bits and links)
+        if: matrix.targetPlatform == 'StandaloneOSX'
+        run: tar -C build/StandaloneOSX -cf player-mac.tar --exclude='*_DoNotShip' --exclude='*_ButDontShipItWithYourGame' .
+      - if: matrix.targetPlatform == 'StandaloneOSX'
+        uses: actions/upload-artifact@v7
+        with:
+          name: player-mac
+          retention-days: 1 # only passed between jobs; Actions storage on the Free plan is 0.5 GB
+          path: player-mac.tar
           if-no-files-found: error
 
   # Installer (Inno Setup), portable zip and SHA256SUMS.txt. No secrets.
@@ -233,11 +269,46 @@ jobs:
             dist/SHA256SUMS.txt
           if-no-files-found: error
 
+  # macOS: builds the "Matte Studio Camera" Camera Extension, its installer app and the Unity plugin
+  # (Tools/VirtualCamera/macOS/build.sh, Xcode command line tools), puts the plugin in
+  # MatteStudio.app, signs ad hoc and zips both apps. No secrets: without an Apple Developer ID
+  # nothing is signed for real or notarized (see Tools/VirtualCamera/macOS/README.md).
+  package-mac:
+    if: false # macOS not published yet (see the top)
+    needs: [plan, player]
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      # Only the camera's waiting screen from LFS, not the whole project.
+      - run: git lfs pull --include="Tools/VirtualCamera/Source/art/idle.png"
+      - uses: actions/download-artifact@v8
+        with:
+          name: player-mac
+          path: payload
+      - run: tar -xf payload/player-mac.tar -C payload
+      - name: Build the camera extension, its app and the Unity plugin
+        run: bash Tools/VirtualCamera/macOS/build.sh "$VERSION"
+      - name: Package
+        run: bash installer/package-unix.sh mac payload "$VERSION" dist Tools/VirtualCamera/macOS/obj
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-files-mac
+          retention-days: 1 # only passed between jobs; Actions storage on the Free plan is 0.5 GB
+          compression-level: 0 # already compressed
+          path: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
   # GitHub Release (prerelease for betas) with the files, their SHA-256 in the notes and, if
   # VT_API_KEY is set, VirusTotal scan links. Creates the tag if it doesn't exist yet. A tag made
   # with the workflow's own token doesn't start this workflow again.
   release:
-    needs: [plan, package]
+    needs: [plan, package] # + package-mac when macOS ships
     if: needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment: release
@@ -248,13 +319,18 @@ jobs:
       TAG: ${{ needs.plan.outputs.tag }}
       PRERELEASE: ${{ needs.plan.outputs.prerelease }}
     steps:
+      # release-files (Windows) and release-files-linux, each in its own folder.
       - uses: actions/download-artifact@v8
         with:
-          name: release-files
-          path: dist
-      - name: Check the files against SHA256SUMS.txt
-        working-directory: dist
-        run: sha256sum -c SHA256SUMS.txt
+          pattern: release-files*
+          path: parts
+      - name: Check each platform's files against its SHA256SUMS.txt and merge them into one
+        run: |
+          mkdir dist
+          for part in parts/*/; do (cd "$part" && sha256sum -c SHA256SUMS.txt); done
+          cat parts/*/SHA256SUMS.txt > dist/SHA256SUMS.txt
+          find parts -type f ! -name SHA256SUMS.txt -exec mv -t dist {} +
+          (cd dist && sha256sum -c SHA256SUMS.txt)
       # Tells the next step whether VT_API_KEY exists, without exposing the key to other steps.
       - id: vt
         env:
@@ -269,6 +345,7 @@ jobs:
           files: |
             dist/*.exe
             dist/*.zip
+            dist/*.tar.gz
       - name: Write the release notes
         env:
           VT_ANALYSIS: ${{ steps.virustotal.outputs.analysis }}
@@ -281,10 +358,11 @@ jobs:
             fi
             echo "Built in public by [GitHub Actions]($RUN_URL) from commit $GITHUB_SHA."
             echo
-            echo "- **MatteStudio-$VERSION-setup.exe**: installer (recommended). Registers the \"Matte Studio Camera\" camera and adds an uninstaller."
-            echo "- **MatteStudio-$VERSION-portable.zip**: no install. See README.txt inside."
+            echo "- **MatteStudio-$VERSION-setup.exe**: Windows installer (recommended). Registers the \"Matte Studio Camera\" camera and adds an uninstaller."
+            echo "- **MatteStudio-$VERSION-portable.zip**: Windows, no install. See README.txt inside."
+            echo "- **MatteStudio-$VERSION-linux.tar.gz**: Linux 64-bit, **beta** (not yet tested on real hardware). Run \`VirtualCamera/install.sh\` once to create the camera (v4l2loopback). See README.txt inside."
             echo
-            echo "Requires Windows 10/11 64-bit and an NVIDIA RTX GPU with [NVIDIA Broadcast](https://www.nvidia.com/broadcast)."
+            echo "Requires a graphics card with compute shaders (any recent NVIDIA, AMD, Intel or Apple GPU). Windows: 10/11 64-bit."
             echo
             echo "## SHA-256 checksums"
             echo
@@ -296,6 +374,7 @@ jobs:
             echo '```powershell'
             echo "Get-FileHash .\\MatteStudio-$VERSION-setup.exe -Algorithm SHA256"
             echo '```'
+            echo "On Linux: \`sha256sum -c SHA256SUMS.txt --ignore-missing\`. On macOS: \`shasum -a 256 -c SHA256SUMS.txt --ignore-missing\`."
             if [ -n "$VT_ANALYSIS" ]; then
               echo
               echo "## VirusTotal"
@@ -311,30 +390,43 @@ jobs:
         run: |
           flags=()
           [ "$PRERELEASE" = true ] && flags+=(--prerelease)
-          gh release create "$TAG" dist/*.exe dist/*.zip dist/SHA256SUMS.txt \
+          gh release create "$TAG" dist/*.exe dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt \
             --target "$GITHUB_SHA" --title "Matte Studio $VERSION" --notes-file notes.md "${flags[@]}"
 
-  # Pushes the portable build to itch.io with butler (official download), after the GitHub
+  # Pushes each platform's build to itch.io with butler (official download), after the GitHub
   # Release, so every itch.io build has a matching public release with checksums.
-  # Stable -> aleixferre/matte-studio:windows, beta -> aleixferre/matte-studio:windows-beta.
+  # Stable -> aleixferre/matte-studio:windows, beta -> windows-beta. Linux always goes to linux-beta
+  # (not yet tested on real hardware).
   itch:
     needs: [plan, release]
     if: needs.plan.outputs.publish == 'true' && needs.plan.outputs.itch == 'true'
     runs-on: ubuntu-latest
     environment: release
     permissions: {}
+    strategy:
+      matrix:
+        include:
+          - platform: windows
+            artifact: release-files
+          - platform: linux
+            artifact: release-files-linux
     env:
       VERSION: ${{ needs.plan.outputs.version }}
-      CHANNEL: ${{ needs.plan.outputs.channel }}
+      CHANNEL: ${{ needs.plan.outputs.channel }} # windows or windows-beta
+      PLATFORM: ${{ matrix.platform }}
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: release-files
+          name: ${{ matrix.artifact }}
           path: dist
-      - name: Check the files against SHA256SUMS.txt and unzip the portable build
+      - name: Check the files against SHA256SUMS.txt and extract the build
         run: |
           (cd dist && sha256sum -c SHA256SUMS.txt)
-          unzip -q "dist/MatteStudio-$VERSION-portable.zip" -d itch
+          mkdir itch
+          case "$PLATFORM" in
+            windows) unzip -q "dist/MatteStudio-$VERSION-portable.zip" -d itch ;;
+            linux) tar -xzf "dist/MatteStudio-$VERSION-linux.tar.gz" -C itch ;;
+          esac
       - name: Install butler
         run: |
           curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
@@ -342,4 +434,7 @@ jobs:
       - name: Push to itch.io
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: butler/butler push itch/MatteStudio "aleixferre/matte-studio:$CHANNEL" --userversion "$VERSION"
+        run: |
+          channel="${CHANNEL/windows/$PLATFORM}"
+          [ "$PLATFORM" = linux ] && channel=linux-beta # Linux en beta hasta probarlo en un equipo real
+          butler/butler push "$(ls -d itch/*/ | head -n 1)" "aleixferre/matte-studio:$channel" --userversion "$VERSION"

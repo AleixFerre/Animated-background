@@ -11,7 +11,9 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Menú del programa, solo en su ventana (no sale en la videollamada): el fondo, con una miniatura
-/// por escena, y la cámara, con las cámaras de NVIDIA Broadcast y la persona de prueba.
+/// por escena, y la cámara, con las webcams del ordenador y la persona de prueba. Abajo, qué
+/// hace la X de la ventana (minimizar o salir, <see cref="CloseToBackground"/>) y arriba a la
+/// derecha, "Salir", que cierra Matte Studio de verdad.
 ///
 ///   Tab o el botón "Menu"   abrir / cerrar
 ///   Esc                     cerrar
@@ -37,17 +39,6 @@ public sealed class ControlMenu : MonoBehaviour
     const float ReferenceWidth = 960f, ReferenceHeight = 540f;
     const float MinWindowWidth = 1280f, MinWindowHeight = 720f;
     const float ToastSeconds = 2.5f;
-    // Nuestra cámara virtual: elegirla sería un bucle. Se reconoce por el CLSID del filtro Unity Capture
-    // (Tools/VirtualCamera/Source/UnityCaptureFilter.cpp), que va en el id del dispositivo
-    // ("@device:sw:{…}\{5C2CD55C-92AD-4999-8666-912BD3E70010}"; cambia el final según 32/64 bits y el número
-    // de cámara), no por su nombre: sigue siendo la nuestra aunque se registrara con otro nombre en una
-    // versión anterior. El nombre queda por si Broadcast no diera el id.
-    const string OwnCameraClsidPrefix = "{5C2CD55C-92AD-4999-8666-912BD3E7";
-    const string OwnCameraName = "Matte Studio Camera";
-
-    static bool IsOwnCamera(BroadcastCameras.Device device) =>
-        (device.id ?? "").IndexOf(OwnCameraClsidPrefix, StringComparison.OrdinalIgnoreCase) >= 0 ||
-        (device.name ?? "").Contains(OwnCameraName);
 
     // Colores de la marca.
     static readonly Color Background = new Color32(0x14, 0x16, 0x1B, 0xFF);
@@ -63,6 +54,7 @@ public sealed class ControlMenu : MonoBehaviour
     GameObject _panel;
     GameObject _openButton;
     RectTransform _openBox;
+    RectTransform _quitBox;
     RectTransform _editorBox;
     RectTransform _cameraRow;
     RectTransform _toastBox;
@@ -70,11 +62,13 @@ public sealed class ControlMenu : MonoBehaviour
     Text _toastText;
     CanvasGroup _toastGroup;
     float _toastUntil;
-    bool _busy;
-    BroadcastCameras.Device[] _cameras;
+    string[] _cameras = Array.Empty<string>();
     readonly List<(Image frame, Text label)> _sceneCells = new();
-    readonly List<(Image frame, Text label, BroadcastCameras.Device device)> _cameraButtons = new();
+    readonly List<(Image frame, Text label, string name)> _cameraButtons = new(); // name null: persona de prueba
     readonly List<(Image frame, Text label, Locale locale)> _languageButtons = new();
+    readonly List<(Image frame, Text label, bool minimize)> _closeButtons = new();
+    // Botones cuyo ancho sigue a su texto, que cambia con el idioma.
+    readonly List<(LayoutElement box, Text label)> _fitted = new();
     // Textos que se vuelven a escribir al cambiar de idioma.
     readonly List<(Text label, Func<string> text)> _texts = new();
     // Lo que dice la línea de estado de las cámaras, para traducirla otra vez si cambia el idioma.
@@ -140,8 +134,10 @@ public sealed class ControlMenu : MonoBehaviour
     void OnLanguageChanged(Locale locale)
     {
         foreach (var (label, text) in _texts) label.text = text();
-        FitOpenButton();
+        FitToText(_openBox);
+        FitToText(_quitBox);
         FitEditorButton();
+        foreach (var (box, label) in _fitted) box.preferredWidth = label.preferredWidth + 24f;
         SetStatus(_statusKey, _statusArg);
         RebuildCameraButtons();
         RefreshLanguages();
@@ -225,25 +221,19 @@ public sealed class ControlMenu : MonoBehaviour
 
     // ---------- cámaras ----------
 
+    // Las webcams del ordenador (las da Unity al momento) y la persona de prueba.
     void RefreshCameras()
     {
-        if (_busy) return;
-        _busy = true;
-        SetStatus("camera.searching");
-        BroadcastCameras.List(cameras =>
-        {
-            _busy = false;
-            if (this == null) return;
-            _cameras = cameras;
-            SetStatus(cameras == null ? "camera.not_responding" : "camera.ready");
-            RebuildCameraButtons();
-            // Por si Broadcast aún no respondía al arrancar: se vuelve a poner el fondo verde.
-            if (cameras != null && !PersonCompositor.UsingTestPerson)
-                BroadcastGreenScreen.Apply(ok =>
-                {
-                    if (!ok && this != null) SetStatus("camera.green_rejected");
-                });
-        });
+        _cameras = PersonCompositor.Cameras();
+        RefreshCameraStatus();
+        RebuildCameraButtons();
+    }
+
+    void RefreshCameraStatus()
+    {
+        if (_cameras.Length == 0) SetStatus("camera.none");
+        else if (PersonCompositor.CameraFailed && !PersonCompositor.UsingTestPerson) SetStatus("camera.open_failed", PersonCompositor.CameraName);
+        else SetStatus("camera.ready");
     }
 
     void RebuildCameraButtons()
@@ -251,14 +241,12 @@ public sealed class ControlMenu : MonoBehaviour
         foreach (Transform child in _cameraRow) Destroy(child.gameObject);
         _cameraButtons.Clear();
 
-        if (_cameras != null)
-            foreach (var device in _cameras)
-            {
-                if (IsOwnCamera(device)) continue;
-                var captured = device;
-                var (frame, label) = CameraButton(device.name, () => PickCamera(captured));
-                _cameraButtons.Add((frame, label, device));
-            }
+        foreach (var name in _cameras)
+        {
+            var captured = name;
+            var (frame, label) = CameraButton(name, () => PickCamera(captured));
+            _cameraButtons.Add((frame, label, name));
+        }
         var (testFrame, testLabel) = CameraButton(UiText.Get("camera.test_person"), PickTestPerson);
         _cameraButtons.Add((testFrame, testLabel, null));
         RefreshCameraSelection();
@@ -267,40 +255,23 @@ public sealed class ControlMenu : MonoBehaviour
     void RefreshCameraSelection()
     {
         bool test = PersonCompositor.UsingTestPerson;
-        foreach (var (frame, label, device) in _cameraButtons)
-            Paint(frame, label, device == null ? test : !test && device.active);
+        string current = PersonCompositor.CameraName;
+        foreach (var (frame, label, name) in _cameraButtons)
+            Paint(frame, label, name == null ? test : !test && name == current);
     }
 
     void PickTestPerson()
     {
         PersonCompositor.UseTestPerson(true);
+        RefreshCameraStatus();
         RefreshCameraSelection();
     }
 
-    void PickCamera(BroadcastCameras.Device device)
+    void PickCamera(string name)
     {
-        if (_busy) return;
-        if (device.active)
-        {
-            PersonCompositor.UseTestPerson(false);
-            RefreshCameraSelection();
-            return;
-        }
-        _busy = true;
-        SetStatus("camera.switching", device.name);
-        BroadcastCameras.Activate(device, ok =>
-        {
-            _busy = false;
-            if (this == null) return;
-            if (ok)
-            {
-                foreach (var other in _cameras) other.active = other == device;
-                PersonCompositor.UseTestPerson(false);
-                SetStatus("camera.ready");
-            }
-            else SetStatus("camera.switch_failed", device.name);
-            RefreshCameraSelection();
-        });
+        PersonCompositor.UseCamera(name);
+        RefreshCameraStatus();
+        RefreshCameraSelection();
     }
 
     // ---------- construcción de la interfaz ----------
@@ -332,7 +303,7 @@ public sealed class ControlMenu : MonoBehaviour
         _openBox = open;
         Localized(Label(open, "", 13, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("menu.open") + "  " + KeyHint("Tab"));
         Place(open, new Vector2(1f, 1f), new Vector2(-10f, -10f), new Vector2(0f, 28f));
-        FitOpenButton();
+        FitToText(open);
         AccentBar(open);
         AddButton(open.gameObject, () => SetOpen(true));
         _openButton = open.gameObject;
@@ -352,6 +323,15 @@ public sealed class ControlMenu : MonoBehaviour
         panel.anchorMax = Vector2.one;
         panel.offsetMin = panel.offsetMax = Vector2.zero;
         _panel = panel.gameObject;
+
+        // "Salir" en el sitio del botón "Menú" (que con el menú abierto no se ve): cierra Matte Studio
+        // aunque la X solo minimice.
+        _quitBox = Box("Salir", panel, Surface);
+        Localized(Label(_quitBox, "", 13, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("app.quit"));
+        Place(_quitBox, new Vector2(1f, 1f), new Vector2(-10f, -10f), new Vector2(0f, 28f));
+        FitToText(_quitBox);
+        AccentBar(_quitBox);
+        AddButton(_quitBox.gameObject, CloseToBackground.Quit);
 
         // Marca arriba, alineada con el contenido.
         var brand = new GameObject("Marca", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -397,11 +377,52 @@ public sealed class ControlMenu : MonoBehaviour
         var footer = new GameObject("Teclas", typeof(RectTransform)).GetComponent<RectTransform>();
         footer.SetParent(panel, false);
         Place(footer, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(920f, 22f));
-        Localized(Label(footer, "", 12, TextAnchor.MiddleCenter, TextColor), () =>
+        Localized(Label(footer, "", 12, TextAnchor.MiddleRight, TextColor), () =>
             $"{KeyHint("Tab")} / {KeyHint("Esc")}  {UiText.Get("keys.close")}        " +
             $"{KeyHint("← →")}  {UiText.Get("keys.change_scene")}        {KeyHint("P")}  {UiText.Get("keys.toggle_person")}");
+        CloseSetting(footer);
 
         _panel.SetActive(false);
+    }
+
+    // En la fila de las teclas, a la izquierda: "Al cerrar la ventana: [Minimizar] [Salir]".
+    void CloseSetting(RectTransform footer)
+    {
+        var setting = new GameObject("Al cerrar", typeof(RectTransform)).GetComponent<RectTransform>();
+        setting.SetParent(footer, false);
+        setting.anchorMin = Vector2.zero;
+        setting.anchorMax = Vector2.one;
+        setting.offsetMin = setting.offsetMax = Vector2.zero;
+        var row = setting.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.spacing = 6f;
+        row.childAlignment = TextAnchor.MiddleLeft;
+        row.childControlWidth = row.childControlHeight = true;
+        row.childForceExpandWidth = false;
+        row.childForceExpandHeight = true;
+
+        Localized(Label(setting, "", 12, TextAnchor.MiddleLeft, TextColor), () => UiText.Get("close.label"));
+        foreach (bool minimize in new[] { true, false })
+        {
+            var box = Box(minimize ? "Minimizar" : "Salir", setting, Surface);
+            AddButton(box.gameObject, () =>
+            {
+                CloseToBackground.MinimizeOnClose = minimize;
+                RefreshCloseSetting();
+            });
+            var label = Localized(Label(box, "", 12, TextAnchor.MiddleCenter, TextColor),
+                () => UiText.Get(minimize ? "close.minimize" : "close.quit"));
+            var element = box.gameObject.AddComponent<LayoutElement>();
+            element.preferredWidth = label.preferredWidth + 24f;
+            _fitted.Add((element, label));
+            _closeButtons.Add((box.GetComponent<Image>(), label, minimize));
+        }
+        RefreshCloseSetting();
+    }
+
+    void RefreshCloseSetting()
+    {
+        bool minimize = CloseToBackground.MinimizeOnClose;
+        foreach (var (frame, label, option) in _closeButtons) Paint(frame, label, option == minimize);
     }
 
     // El nombre "Matte Studio" es un SVG (solo los contornos de las letras, sin la fuente). Unity lo
@@ -478,11 +499,11 @@ public sealed class ControlMenu : MonoBehaviour
         label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
     }
 
-    // El ancho del botón "Menu" sigue al texto, que cambia con el idioma.
-    void FitOpenButton()
+    // El ancho de los botones "Menú" y "Salir" sigue al texto, que cambia con el idioma.
+    static void FitToText(RectTransform box)
     {
-        var label = _openBox.GetComponentInChildren<Text>();
-        _openBox.sizeDelta = new Vector2(label.preferredWidth + 30f, _openBox.sizeDelta.y);
+        var label = box.GetComponentInChildren<Text>();
+        box.sizeDelta = new Vector2(label.preferredWidth + 30f, box.sizeDelta.y);
     }
 
     // El botón del editor va pegado al borde derecho del contenido; su ancho sigue al texto.

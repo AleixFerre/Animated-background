@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/images/banner.jpg" alt="Matte Studio - Step into the scene" width="960"></p>
 
 **Matte Studio** is a free Windows app that puts you inside a live, animated 3D scene in your video calls.
-NVIDIA Broadcast cuts you out of your webcam, Matte Studio relights you to match the scene, and the result
+Matte Studio cuts you out of your webcam on your own computer, relights you to match the scene, and the result
 appears as a webcam called **"Matte Studio Camera"** that you can pick in Teams, Zoom, Meet, Discord or OBS.
 
 ## Scenes
@@ -26,7 +26,7 @@ The menu (only in the Matte Studio window, never in your call):
 ## Requirements
 
 - Windows 10 or 11, 64-bit
-- An NVIDIA RTX graphics card with [NVIDIA Broadcast](https://www.nvidia.com/broadcast) installed
+- A graphics card with compute shaders: any recent NVIDIA, AMD or Intel GPU (integrated ones too)
 - A webcam (or use the built-in "Test person" to try it without one)
 
 ## Install
@@ -39,6 +39,12 @@ Download the latest version from [GitHub Releases](../../releases/latest)
 - **Portable zip** (`MatteStudio-<version>-portable.zip`): unzip it somewhere permanent, run `VirtualCamera\Install.bat` once (asks for
   administrator rights), then start `MatteStudio.exe`. To remove it, run `VirtualCamera\Uninstall.bat`
   and delete the folder.
+- **Linux, beta** (`MatteStudio-<version>-linux.tar.gz`, not yet tested on real hardware): extract it, run `sh VirtualCamera/install.sh` once
+  (creates the "Matte Studio Camera" with [v4l2loopback](https://github.com/umlaeute/v4l2loopback),
+  asks for your password), then start the `.x86_64` program in the folder.
+- **macOS**: not available yet. The code is in the repo, but the virtual camera needs the apps to be
+  signed and notarized with an Apple Developer ID
+  (see [Tools/VirtualCamera/macOS](Tools/VirtualCamera/macOS/README.md)).
 
 Then pick **"Matte Studio Camera"** as the camera in your video call app.
 
@@ -50,6 +56,11 @@ Then pick **"Matte Studio Camera"** as the camera in your video call app.
 
 Languages: English, Spanish, Portuguese (Brazil) and Simplified Chinese. Matte Studio starts in your
 Windows language if it's one of these (English otherwise); change it at the top right of the menu.
+
+Closing the window (X or Alt+F4) only minimizes Matte Studio, so your call keeps its camera. To quit,
+use **Quit** at the top right of the menu or the Matte Studio icon in the notification area (click:
+show; right-click: Quit Matte Studio). To make the X quit instead, change "When the window is closed"
+at the bottom of the menu.
 
 ### Verify your download
 
@@ -66,24 +77,24 @@ and itch.io ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
 ## How it works
 
 ```
- webcam ──> NVIDIA Broadcast ──> "Camera (NVIDIA Broadcast)"
-            (background set to       │  you, on pure green
-             pure green by Matte Studio) │
-                                      v
-            Matte Studio (Unity): animated 3D scene + remove green + relight you
+ webcam ──> Matte Studio (Unity, all on the GPU):
+              person segmentation (small neural network, 256x144)
+              + edge refinement with the full-resolution image
+              + animated 3D scene + relight you
                                       │  shared memory
                                       v
             "Matte Studio Camera" virtual camera (DirectShow filter) ──> Teams / Zoom / Meet / ...
 ```
 
-Matte Studio talks to NVIDIA Broadcast through Broadcast's local server on `127.0.0.1:18100` to list
-cameras, choose one and set the green background.
+The cut-out is [MediaPipe Selfie Segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter)
+(Google, Apache 2.0), run with Unity's Inference Engine on your graphics card. It only runs while
+the scene is being drawn, once per new camera frame, and your video never leaves your computer.
 
 ## Privacy & security
 
 - Your video never leaves your PC except through the virtual camera, to the app you choose.
-- No accounts, no ads, no analytics in Matte Studio's code. The only network traffic Matte Studio itself
-  makes is to NVIDIA Broadcast on `127.0.0.1` (your own machine).
+- No accounts, no ads, no analytics in Matte Studio's code, and Matte Studio itself makes no network
+  connections: cutting you out of the webcam happens on your computer.
 - Unity's analytics, crash reporting and performance reporting services are off. One note on the
   Unity engine itself is in [SECURITY.md](SECURITY.md#the-unity-engine).
 - Everything it touches on your system, and how to report a problem: [SECURITY.md](SECURITY.md).
@@ -103,10 +114,11 @@ Studio with C++). See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
 
 ## Credits
 
-Matte Studio uses CC0 and CC-BY 3.0 3D models and textures, the Inter and Noto Sans SC fonts and Unity Capture.
+Matte Studio uses CC0 and CC-BY 3.0 3D models and textures, the Inter and Noto Sans SC fonts, Unity Capture
+and Google's MediaPipe Selfie Segmentation model.
 Full list of authors, sources and licenses: [CREDITS.md](CREDITS.md).
 
 ## License
 
 The code is [MIT](LICENSE) licensed. Third-party assets keep their own licenses (CC0, CC-BY 3.0,
-SIL OFL 1.1, MIT), as listed in [CREDITS.md](CREDITS.md).
+SIL OFL 1.1, MIT, Apache 2.0), as listed in [CREDITS.md](CREDITS.md).

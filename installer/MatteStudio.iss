@@ -97,16 +97,3 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags
 [UninstallRun]
 ; Unregister the camera before its DLL is deleted.
 Filename: "{sys}\regsvr32.exe"; Parameters: "/s /u ""{#CameraDll}"""; RunOnceId: "UnregisterCamera"; Flags: runhidden waituntilterminated
-
-[Code]
-// Matte Studio needs NVIDIA Broadcast to cut the person out of the webcam. Warn (without blocking)
-// if it is not at its standard install path.
-function InitializeSetup(): Boolean;
-begin
-  Result := True;
-  if not FileExists(ExpandConstant('{commonpf64}\NVIDIA Corporation\NVIDIA Broadcast\NVIDIA Broadcast.exe')) then
-    Result := SuppressibleMsgBox(
-      'Matte Studio needs NVIDIA Broadcast (NVIDIA RTX graphics card) to cut you out of your webcam, ' +
-      'and it is not installed. You can get it from https://www.nvidia.com/broadcast' + #13#10#13#10 +
-      'Install Matte Studio anyway?', mbConfirmation, MB_YESNO, IDYES) = IDYES;
-end;

@@ -1,6 +1,6 @@
 """Renders Assets/Shared/Resources/TestPerson.png: a realistic person framed like a webcam, on pure
-green, the way NVIDIA Broadcast delivers it with a green background image. It lets the Editor test
-the cut-out and lighting without the real camera.
+green (Matte Studio takes the alpha from the green, so it is also the reference for the numeric test of
+the cut-out). It lets the Editor test the cut-out and lighting without the real camera.
 
 The person is built from MakeHuman's CC0 assets (base mesh, targets, skin, hair, eyebrows,
 eyelashes, eyes and clothes) read straight from their files; no add-on is needed. See README.md.
@@ -288,7 +288,7 @@ def main():
     scene.render.filepath = raw
     bpy.ops.render.render(write_still=True)
 
-    # Over pure green like NVIDIA Broadcast, with a little sensor noise.
+    # Over pure green, with a little sensor noise.
     img = bpy.data.images.load(raw)
     px = np.array(img.pixels[:], np.float32).reshape(H, W, 4)[::-1]
     rgb, a = px[..., :3], px[..., 3:4]

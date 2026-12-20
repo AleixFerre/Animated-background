@@ -2,8 +2,10 @@
 
 `Assets/Shared/Resources/TestPerson.png` es la "Persona de prueba" del menú del programa, una
 opción más junto a las cámaras (ver `PersonCompositor`): una persona realista encuadrada como una
-webcam, sobre verde puro, como la entrega NVIDIA Broadcast. En el Editor, Play empieza siempre con
-ella.
+webcam, sobre verde puro. El programa saca su alfa del verde, la pone delante de una pared (con ruido
+de sensor) y la pasa por el mismo recorte que la webcam (`PersonSegmenter`). En el Editor, Play
+empieza siempre con ella. Con el alfa del verde como referencia, Tools › Animated Background ›
+Prueba numérica del recorte mide la calidad del recorte sobre varios fondos (`PersonSegmentationTest`).
 
 Se genera con `render_test_person.py` en Blender (sin interfaz), a partir de los assets CC0 de
 MakeHuman (malla base, targets, piel, pelo, cejas, pestañas, ojos y ropa), leídos directamente

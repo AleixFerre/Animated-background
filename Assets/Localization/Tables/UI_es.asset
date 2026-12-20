@@ -30,28 +30,16 @@ MonoBehaviour:
     m_Localized: "C\xE1mara"
     m_Metadata:
       m_Items: []
-  - m_Id: 2595217410
-    m_Localized: "Buscando c\xE1maras en NVIDIA Broadcast\u2026"
-    m_Metadata:
-      m_Items: []
   - m_Id: 2599411712
-    m_Localized: "NVIDIA Broadcast no responde. \xC1brelo y vuelve a abrir este men\xFA para elegir una c\xE1mara."
+    m_Localized: "No se encuentra ninguna c\xE1mara. Conecta una y vuelve a abrir este men\xFA."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411713
-    m_Localized: "NVIDIA Broadcast te recorta de la c\xE1mara elegida."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2599411714
-    m_Localized: NVIDIA Broadcast no ha aceptado el fondo verde.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2599411715
-    m_Localized: "Cambiando a {0}\u2026"
+    m_Localized: "Matte Studio te recorta de la c\xE1mara elegida, en este ordenador."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411716
-    m_Localized: NVIDIA Broadcast no ha podido cambiar a {0}.
+    m_Localized: "{0} no da imagen. Cierra otros programas que la usen o elige otra c\xE1mara."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411717
@@ -72,10 +60,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2599411721
     m_Localized: "men\xFA"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2599411722
-    m_Localized: "NVIDIA Broadcast no responde. \xC1brelo para salir en la escena."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411723
@@ -106,6 +90,32 @@ MonoBehaviour:
     m_Localized: "Espa\xF1ol"
     m_Metadata:
       m_Items: []
+  - m_Id: 180388626432
+    m_Localized: "Al cerrar la ventana:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626433
+    m_Localized: Minimizar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626434
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626435
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626436
+    m_Localized: Mostrar Matte Studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626437
+    m_Localized: Salir de Matte Studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626438
+    m_Localized: "Matte Studio sigue funcionando. Para cerrarlo, abre el men\xFA (Tab) y elige Salir."
   - m_Id: 235015999840256
     m_Localized: Editor de escenas
     m_Metadata:

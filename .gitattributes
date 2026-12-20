@@ -164,6 +164,9 @@ Packages/packages-lock.json linguist-generated
 *.reason                lfs
 *.rns                   lfs
 
+# Neural network models (Inference Engine)
+*.onnx                  lfs
+
 # Spine export file for Unity
 *.skel.bytes            lfs
 
