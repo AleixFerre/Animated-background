@@ -268,6 +268,19 @@
       }
     },
     {
+      "file": "good/anim-light.matte",
+      "expect": "ok",
+      "reason": "anim_light",
+      "description": "A campfire with the Light animation (point light: intensity, range, warmth in kelvin, flicker).",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 1,
+        "anims": 1,
+        "sceneFormat": 2,
+        "environment": "env/sunset"
+      }
+    },
+    {
       "file": "good/format2-without-anims.matte",
       "expect": "ok",
       "reason": "format2_without_anims",

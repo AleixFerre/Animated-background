@@ -1346,6 +1346,32 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 302800503300287
     m_Key: workshop.error
+  - m_Id: 319002407591936
+    m_Key: editor.catalog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319002453729280
+    m_Key: editor.keys
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480025571328
+    m_Key: anim.anim/light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480033959936
+    m_Key: anim.param.intensity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480033959937
+    m_Key: anim.param.range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480033959938
+    m_Key: anim.param.temperature
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319480033959939
+    m_Key: anim.param.flicker
     m_Metadata:
       m_Items: []
   m_Metadata:
