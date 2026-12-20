@@ -304,7 +304,8 @@ public sealed partial class ControlMenu
         var area = new Vector2(ContentWidth, 2f * CellHeight + 12f);
         (_galleryView, _galleryContent) = ScrollGrid(page, "Galería", new Vector2(0f, -76f), area);
         var (mineView, mineContent) = ScrollGrid(page, "Mis publicaciones", new Vector2(0f, -76f), area);
-        Destroy(mineContent.GetComponent<GridLayoutGroup>());
+        // Ya, no al final del frame: con la rejilla aún puesta, AddComponent de otro LayoutGroup daría null.
+        DestroyImmediate(mineContent.GetComponent<GridLayoutGroup>());
         var list = mineContent.gameObject.AddComponent<VerticalLayoutGroup>();
         list.spacing = 6f;
         list.childControlWidth = list.childControlHeight = true;
