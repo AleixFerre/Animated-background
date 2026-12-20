@@ -42,8 +42,8 @@ The commit message (for a merge, the merge commit) or the merged branch name cho
 
 | Keyword | Where | Effect |
 |---|---|---|
-| *(none)* | | **Beta**: `X.Y.Z-beta.N`, GitHub prerelease, itch.io channels `windows-beta`, `linux-beta`, `mac-beta` |
-| `[release]` | commit message | **Stable**: `X.Y.Z`, normal GitHub Release, itch.io channels `windows`, `linux`, `mac` |
+| *(none)* | | **Beta**: `X.Y.Z-beta.N`, GitHub prerelease, itch.io channels `windows-beta`, `linux-beta` |
+| `[release]` | commit message | **Stable**: `X.Y.Z`, normal GitHub Release, itch.io channel `windows` (Linux stays on `linux-beta`) |
 | `release/...` | branch name, e.g. `release/new-scenes` | **Stable** |
 | `[minor]` | commit message, or branch like `feature/minor-...` | Bump the minor version (1.2.3 → 1.3.0) |
 | `[major]` | commit message, or branch like `release/major-...` | Bump the major version (1.2.3 → 2.0.0) |
@@ -54,7 +54,7 @@ The commit message (for a merge, the merge commit) or the merged branch name cho
 - Betas of the same version count up: `1.2.4-beta.1`, `1.2.4-beta.2`, … until `1.2.4` ships.
 - The workflow creates the tag (`v1.2.4-beta.2`, `v1.2.4`) together with the GitHub Release.
 - The version is the same everywhere: installer, file names
-  (`MatteStudio-1.2.4-beta.2-setup.exe`, `-portable.zip`; Linux and macOS: `MatteStudio-<version>-linux.tar.gz`, `-mac.zip`), release title and
+  (`MatteStudio-1.2.4-beta.2-setup.exe`, `-portable.zip`; Linux: `MatteStudio-<version>-linux.tar.gz`), release title and
   butler's `--userversion`. For a beta, Windows shows the installed version as 1.2.4.
 - Only one release runs at a time, so two quick pushes can't take the same version number.
 
@@ -67,11 +67,11 @@ git commit -m "Version 1.3 [release]"             # 1.3.0
 git commit -m "Typo in a comment [skip release]"  # nothing
 ```
 
-**itch.io:** stable builds go to `aleixferre/matte-studio:windows`, `:linux` and `:mac`, and betas to
-`:windows-beta`, `:linux-beta` and `:mac-beta`. Each channel shows up as an upload on the game page
-after its first push; itch.io detects the platform from the channel name. To keep the beta uploads
-out of sight, edit the game on itch.io, go to Uploads and hide them in their options. Butler keeps
-updating them either way.
+**itch.io:** stable builds go to `aleixferre/matte-studio:windows` and betas to `:windows-beta`.
+Linux always goes to `:linux-beta` (beta until it is tested on real hardware). Each channel shows up
+as an upload on the game page after its first push; itch.io detects the platform from the channel
+name. To keep beta uploads out of sight, edit the game on itch.io, go to Uploads and hide them in
+their options. Butler keeps updating them either way.
 
 **Cost:** builds run on GitHub-hosted runners. In a public repo they don't use your Actions minutes;
 in a private repo they do, and a Unity build takes a while. Add `[skip release]` to commits that
@@ -88,9 +88,9 @@ git tag v1.0.1 && git push origin v1.0.1
 Every release then:
 
 1. compiles the virtual camera DLL from `Tools/VirtualCamera/Source` and builds the Unity players
-   for Windows, Linux and macOS;
-2. packages the Windows installer and portable zip, the Linux tar.gz, and (on a macOS runner) the
-   camera extension and the macOS zip, plus one `SHA256SUMS.txt` for all of them;
+   for Windows and Linux (macOS is ready in the workflow but off until there is an Apple Developer ID);
+2. packages the Windows installer and portable zip and the Linux tar.gz, plus one `SHA256SUMS.txt`
+   for all of them;
 3. optionally scans the files with VirusTotal;
 4. publishes a GitHub Release with the files, their SHA-256 in the notes, how to check them and
    the scan links;

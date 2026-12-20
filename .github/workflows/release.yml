@@ -3,7 +3,7 @@
 #
 # What starts a release:
 #   - Every push or merge to main. Beta by default (1.2.3-beta.N, itch.io channels windows-beta,
-#     linux-beta, mac-beta). Stable (1.2.3, channels windows, linux, mac) if the commit message has
+#     linux-beta). Stable (1.2.3, channel windows; Linux stays on linux-beta) if the commit message has
 #     [release] or the merged branch
 #     starts with release/. [minor] / [major] (or a branch like feature/minor-... or
 #     release/major-...) choose the bump; patch otherwise. [skip release], [skip ci] or
@@ -12,10 +12,12 @@
 #   - A manual run (Actions > Release > Run workflow): only builds and packages, as run
 #     artifacts; nothing is published.
 #
-# Jobs: plan -> player (Unity: Windows, Linux, macOS) + camera-dll (MSVC)
-#       -> package (Windows installer and zip) + package-mac (camera extension, .app zip; the Linux
-#          tar.gz is packaged in its player job) -> release (optional VirusTotal, GitHub Release +
+# Jobs: plan -> player (Unity: Windows, Linux) + camera-dll (MSVC)
+#       -> package (Windows installer and zip; the Linux tar.gz is packaged in its player job) -> release (optional VirusTotal, GitHub Release +
 #          tag, one SHA256SUMS.txt for all files) -> itch (butler push, one channel per platform)
+# macOS is built by package-mac but not published yet: its camera needs an Apple Developer ID
+# (signing and notarization). To turn it on, add StandaloneOSX to the player matrix, remove
+# `if: false` from package-mac and add it back to release's needs and to the itch matrix.
 # The version (installer, file names, release, itch.io --userversion) comes from plan.
 #
 # Without the secrets (see SECRETS.md) every run ends cleanly as a no-op with a notice.
@@ -157,7 +159,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        targetPlatform: [StandaloneWindows64, StandaloneLinux64, StandaloneOSX]
+        targetPlatform: [StandaloneWindows64, StandaloneLinux64] # + StandaloneOSX when macOS ships (see the top)
     # A first build without the Library cache can be slow, but never let a stuck one run the
     # default 6 hours.
     timeout-minutes: 90
@@ -272,6 +274,7 @@ jobs:
   # MatteStudio.app, signs ad hoc and zips both apps. No secrets: without an Apple Developer ID
   # nothing is signed for real or notarized (see Tools/VirtualCamera/macOS/README.md).
   package-mac:
+    if: false # macOS not published yet (see the top)
     needs: [plan, player]
     runs-on: macos-latest
     permissions:
@@ -305,7 +308,7 @@ jobs:
   # VT_API_KEY is set, VirusTotal scan links. Creates the tag if it doesn't exist yet. A tag made
   # with the workflow's own token doesn't start this workflow again.
   release:
-    needs: [plan, package, package-mac]
+    needs: [plan, package] # + package-mac when macOS ships
     if: needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment: release
@@ -316,7 +319,7 @@ jobs:
       TAG: ${{ needs.plan.outputs.tag }}
       PRERELEASE: ${{ needs.plan.outputs.prerelease }}
     steps:
-      # release-files (Windows), release-files-linux, release-files-mac, each in its own folder.
+      # release-files (Windows) and release-files-linux, each in its own folder.
       - uses: actions/download-artifact@v8
         with:
           pattern: release-files*
@@ -357,8 +360,7 @@ jobs:
             echo
             echo "- **MatteStudio-$VERSION-setup.exe**: Windows installer (recommended). Registers the \"Matte Studio Camera\" camera and adds an uninstaller."
             echo "- **MatteStudio-$VERSION-portable.zip**: Windows, no install. See README.txt inside."
-            echo "- **MatteStudio-$VERSION-linux.tar.gz**: Linux 64-bit. Run \`VirtualCamera/install.sh\` once to create the camera (v4l2loopback). See README.txt inside."
-            echo "- **MatteStudio-$VERSION-mac.zip**: macOS 12.3+ (Apple silicon and Intel). Not notarized yet: see README.txt inside."
+            echo "- **MatteStudio-$VERSION-linux.tar.gz**: Linux 64-bit, **beta** (not yet tested on real hardware). Run \`VirtualCamera/install.sh\` once to create the camera (v4l2loopback). See README.txt inside."
             echo
             echo "Requires a graphics card with compute shaders (any recent NVIDIA, AMD, Intel or Apple GPU). Windows: 10/11 64-bit."
             echo
@@ -393,7 +395,8 @@ jobs:
 
   # Pushes each platform's build to itch.io with butler (official download), after the GitHub
   # Release, so every itch.io build has a matching public release with checksums.
-  # Stable -> aleixferre/matte-studio:windows / linux / mac, beta -> windows-beta / linux-beta / mac-beta.
+  # Stable -> aleixferre/matte-studio:windows, beta -> windows-beta. Linux always goes to linux-beta
+  # (not yet tested on real hardware).
   itch:
     needs: [plan, release]
     if: needs.plan.outputs.publish == 'true' && needs.plan.outputs.itch == 'true'
@@ -407,8 +410,6 @@ jobs:
             artifact: release-files
           - platform: linux
             artifact: release-files-linux
-          - platform: mac
-            artifact: release-files-mac
     env:
       VERSION: ${{ needs.plan.outputs.version }}
       CHANNEL: ${{ needs.plan.outputs.channel }} # windows or windows-beta
@@ -425,7 +426,6 @@ jobs:
           case "$PLATFORM" in
             windows) unzip -q "dist/MatteStudio-$VERSION-portable.zip" -d itch ;;
             linux) tar -xzf "dist/MatteStudio-$VERSION-linux.tar.gz" -C itch ;;
-            mac) unzip -q "dist/MatteStudio-$VERSION-mac.zip" -d itch ;;
           esac
       - name: Install butler
         run: |
@@ -434,4 +434,7 @@ jobs:
       - name: Push to itch.io
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: butler/butler push "$(ls -d itch/*/ | head -n 1)" "aleixferre/matte-studio:${CHANNEL/windows/$PLATFORM}" --userversion "$VERSION"
+        run: |
+          channel="${CHANNEL/windows/$PLATFORM}"
+          [ "$PLATFORM" = linux ] && channel=linux-beta # Linux en beta hasta probarlo en un equipo real
+          butler/butler push "$(ls -d itch/*/ | head -n 1)" "aleixferre/matte-studio:$channel" --userversion "$VERSION"
