@@ -1,0 +1,41 @@
+# TEMPORARY: compile check of the merged branch for Linux and macOS. Delete before merging.
+name: TEMP compile check
+'on':
+  push:
+    branches: [feature/background-idle]
+permissions: {}
+concurrency:
+  group: temp-compile-check
+  cancel-in-progress: true
+jobs:
+  player:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        targetPlatform: [StandaloneLinux64, StandaloneOSX]
+    timeout-minutes: 90
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - name: Make room for the Unity image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          docker image prune --all --force > /dev/null
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - uses: actions/cache/restore@v6
+        with:
+          path: Library
+          key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: Library-${{ matrix.targetPlatform }}-
+      - uses: game-ci/unity-builder@v6
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: ${{ matrix.targetPlatform }}
+          buildName: MatteStudio
+          buildsPath: build
