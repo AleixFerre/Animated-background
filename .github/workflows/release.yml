@@ -61,7 +61,7 @@ jobs:
       prerelease: ${{ steps.version.outputs.prerelease }}
       channel: ${{ steps.version.outputs.channel }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # all tags, to compute the next version
       # Only true/false comes out of this step, never a value.
@@ -128,7 +128,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Only the camera's LFS files (idle.png is embedded in the DLL), not the whole project.
       - run: git lfs pull --include="Tools/VirtualCamera/**"
       - name: Build UnityCaptureFilter64.dll with MSVC
@@ -139,7 +139,7 @@ jobs:
         run: |
           Get-FileHash Tools/VirtualCamera/Source/obj/UnityCaptureFilter64.dll, Tools/VirtualCamera/UnityCaptureFilter64.dll -Algorithm SHA256 |
             Format-Table Hash, Path -AutoSize
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: camera-dll
           path: Tools/VirtualCamera/Source/obj/UnityCaptureFilter64.dll
@@ -158,16 +158,16 @@ jobs:
       - uses: jlumbroso/free-disk-space@v1.3.1
         with:
           tool-cache: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           lfs: true
       # Reuse Unity's import cache between runs.
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: Library
           key: Library-StandaloneWindows64-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: Library-StandaloneWindows64-
-      - uses: game-ci/unity-builder@v4
+      - uses: game-ci/unity-builder@v6
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -175,9 +175,10 @@ jobs:
         with:
           targetPlatform: StandaloneWindows64
           buildName: Vivistage # -> Vivistage.exe
+          buildsPath: build # -> build/StandaloneWindows64/
           versioning: Custom
           version: ${{ needs.plan.outputs.version }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: player
           path: |
@@ -193,12 +194,12 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: player
           path: payload/player
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: camera-dll
           path: payload/camera
@@ -213,7 +214,7 @@ jobs:
         run: |
           ./installer/package.ps1 -AppDir payload/player -CameraDll payload/camera/UnityCaptureFilter64.dll `
             -Version $env:VERSION -OutDir dist -RequireInstaller
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-files
           path: |
@@ -237,7 +238,7 @@ jobs:
       TAG: ${{ needs.plan.outputs.tag }}
       PRERELEASE: ${{ needs.plan.outputs.prerelease }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-files
           path: dist
@@ -252,7 +253,7 @@ jobs:
       - name: VirusTotal scan (optional)
         id: virustotal
         if: steps.vt.outputs.enabled == 'true'
-        uses: crazy-max/ghaction-virustotal@v4
+        uses: crazy-max/ghaction-virustotal@v5
         with:
           vt_api_key: ${{ secrets.VT_API_KEY }}
           files: |
@@ -316,7 +317,7 @@ jobs:
       VERSION: ${{ needs.plan.outputs.version }}
       CHANNEL: ${{ needs.plan.outputs.channel }}
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-files
           path: dist
