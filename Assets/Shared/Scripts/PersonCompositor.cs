@@ -20,10 +20,11 @@ using UnityEngine.SceneManagement;
 /// persona. Si no encuentra la cámara no hace nada. Lo llama <see cref="Supersampler"/> tras cada
 /// fotograma.
 ///
-/// En el Editor usa por defecto una persona de prueba sintética (Editor/TestPerson.png, una
-/// silueta sobre verde) en vez de la webcam, para poder probar y hacer capturas sin grabar a nadie.
-/// Se cambia en Tools › Animated Background › Persona de prueba en el Editor. El ejecutable usa
-/// siempre la cámara.
+/// En vez de la cámara puede usar la persona de prueba (Resources/TestPerson.png, una persona
+/// renderizada sobre verde): se elige en el menú (<see cref="ControlMenu"/>) y el ejecutable recuerda
+/// la elección. En el Editor, Play empieza siempre con la persona de prueba (para probar y hacer
+/// capturas sin grabar a nadie) salvo que se quite en Tools › Animated Background › Persona de
+/// prueba en el Editor, y lo que se elija en el menú no se guarda.
 /// </summary>
 // _instance lo pone y lo quita el propio componente (Awake / OnDisable).
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -33,15 +34,38 @@ public sealed class PersonCompositor : MonoBehaviour
     const int CameraWidth = 1920, CameraHeight = 1080, CameraFps = 30;
 
     public const string TestFeedPrefKey = "AnimatedBackground.PersonTestFeed";
-    const string TestPersonPath = "Assets/Shared/Editor/TestPerson.png";
+    const string SourcePrefKey = "AnimatedBackground.PersonSource"; // "test" o "camera" (solo el ejecutable)
 
     static PersonCompositor _instance;
 
-#if UNITY_EDITOR
-    // Sale la persona de prueba y no hay ninguna cámara abierta (lo comprueba PersonTestShot).
+    /// <summary>Sale la persona de prueba y no hay ninguna cámara abierta (lo comprueba PersonTestShot).</summary>
     public static bool ShowingTestPerson =>
         _instance != null && _instance._camera == null && _instance._source is Texture2D;
-#endif
+
+    /// <summary>Se ha elegido la persona de prueba en vez de la cámara.</summary>
+    public static bool UsingTestPerson => _instance != null && _instance._useTestPerson;
+
+    /// <summary>Persona visible (tecla P). Las miniaturas de las escenas se hacen sin ella.</summary>
+    public static bool Visible
+    {
+        get => _instance != null && _instance._visible;
+        set { if (_instance != null) _instance._visible = value; }
+    }
+
+    /// <summary>Usa la persona de prueba (true) o la cámara de NVIDIA Broadcast (false).</summary>
+    public static void UseTestPerson(bool testPerson)
+    {
+        if (_instance == null) return;
+        // Ya está, salvo que se pida la cámara y no se pudiera abrir (Broadcast estaba cerrado).
+        if (_instance._useTestPerson == testPerson && (testPerson || _instance._camera != null)) return;
+        _instance._useTestPerson = testPerson;
+        if (!Application.isEditor)
+        {
+            PlayerPrefs.SetString(SourcePrefKey, testPerson ? "test" : "camera");
+            PlayerPrefs.Save();
+        }
+        _instance.OpenSource();
+    }
 
     WebCamTexture _camera;
     Texture _source; // la webcam o la persona de prueba
@@ -51,6 +75,7 @@ public sealed class PersonCompositor : MonoBehaviour
     PersonLighting _defaults;
     Light _key;
     bool _visible = true;
+    bool _useTestPerson;
 
     static readonly int CamTexId = Shader.PropertyToID("_CamTex");
     static readonly int SceneBlurId = Shader.PropertyToID("_SceneBlur");
@@ -91,13 +116,24 @@ public sealed class PersonCompositor : MonoBehaviour
         _material.SetFloat(CamGammaId, QualitySettings.activeColorSpace == ColorSpace.Linear ? 1f : 0f);
 
 #if UNITY_EDITOR
-        if (UnityEditor.EditorPrefs.GetBool(TestFeedPrefKey, true))
+        _useTestPerson = UnityEditor.EditorPrefs.GetBool(TestFeedPrefKey, true);
+#else
+        _useTestPerson = PlayerPrefs.GetString(SourcePrefKey, "camera") == "test";
+#endif
+        OpenSource();
+    }
+
+    // Abre la fuente elegida y cierra la otra.
+    void OpenSource()
+    {
+        CloseCamera();
+        _source = null;
+        if (_useTestPerson)
         {
-            _source = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(TestPersonPath);
-            if (_source == null) Debug.LogWarning($"PersonCompositor: falta {TestPersonPath}");
+            _source = Resources.Load<Texture2D>("TestPerson");
+            if (_source == null) Debug.LogWarning("PersonCompositor: falta Resources/TestPerson.png");
             return;
         }
-#endif
         foreach (var device in WebCamTexture.devices)
         {
             if (device.name != DeviceName) continue;
@@ -109,11 +145,19 @@ public sealed class PersonCompositor : MonoBehaviour
         if (_camera == null) Debug.Log($"PersonCompositor: no hay \"{DeviceName}\"; el fondo sale sin persona.");
     }
 
+    void CloseCamera()
+    {
+        if (_camera == null) return;
+        _camera.Stop();
+        Destroy(_camera);
+        _camera = null;
+    }
+
     void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
         if (_instance == this) _instance = null;
-        if (_camera != null) { _camera.Stop(); Destroy(_camera); _camera = null; }
+        CloseCamera();
         _source = null;
         foreach (var rt in new[] { _scene, _sceneSmall, _sceneBlur, _sceneEnv, _matte, _matteSoft, _matteWide })
             if (rt != null) { rt.Release(); Destroy(rt); }

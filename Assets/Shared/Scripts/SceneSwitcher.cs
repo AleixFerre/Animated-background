@@ -17,18 +17,17 @@ using UnityEngine.SceneManagement;
 /// El cambio es un fundido rápido (0,35 s) hecho en la imagen que sale por
 /// Spout: ver <see cref="SceneTransition"/>.
 ///
-/// El aviso con el nombre de la escena se pinta con OnGUI en la ventana de Unity, no en la
-/// RenderTexture, así que no sale por Spout ni en la videollamada.
+/// Las escenas también se eligen con miniaturas en el menú (<see cref="ControlMenu"/>), que es
+/// quien enseña el aviso con el nombre: solo en la ventana, no en la videollamada.
 /// </summary>
+// _instance lo pone Install en cada arranque.
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public sealed class SceneSwitcher : MonoBehaviour
 {
     const string LastSceneKey = "AnimatedBackground.LastScene";
-    const float ToastSeconds = 2.5f;
 
+    static SceneSwitcher _instance;
     AsyncOperation loading;
-    float toastUntil;
-    string toastText;
-    GUIStyle toastStyle;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -36,14 +35,37 @@ public sealed class SceneSwitcher : MonoBehaviour
         if (FindAnyObjectByType<SceneSwitcher>() != null) return;
         var go = new GameObject(nameof(SceneSwitcher));
         DontDestroyOnLoad(go);
-        go.AddComponent<SceneSwitcher>();
+        _instance = go.AddComponent<SceneSwitcher>();
         SceneManager.sceneLoaded += (_, _) => SceneTransition.BeginBlend();
     }
 
-    static int SceneCount => SceneManager.sceneCountInBuildSettings;
+    public static int SceneCount => SceneManager.sceneCountInBuildSettings;
 
-    static string SceneName(int buildIndex) =>
+    /// <summary>Nombre del archivo de la escena (también el de su miniatura en Resources/Thumbnails).</summary>
+    public static string SceneName(int buildIndex) =>
         System.IO.Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(buildIndex));
+
+    /// <summary>Nombre para enseñar en el menú.</summary>
+    public static string DisplayName(int buildIndex)
+    {
+        string name = SceneName(buildIndex);
+        return name switch
+        {
+            "AuroraLake" => "Lago con aurora",
+            "FireflyForest" => "Bosque de luciérnagas",
+            "NeonCity" => "Ciudad de neón",
+            "FloatingIslands" => "Islas flotantes",
+            "Underwater" => "Fondo marino",
+            "CozyRoom" => "Habitación acogedora",
+            _ => name,
+        };
+    }
+
+    /// <summary>Carga la escena con ese índice de build (desde el menú).</summary>
+    public static void Select(int buildIndex)
+    {
+        if (_instance != null) _instance.Load(buildIndex);
+    }
 
     void Start()
     {
@@ -102,8 +124,7 @@ public sealed class SceneSwitcher : MonoBehaviour
         if (buildIndex < 0 || buildIndex >= SceneCount) return;
 
         string name = SceneName(buildIndex);
-        toastText = $"{buildIndex + 1}/{SceneCount}  {name}      ← →  cambiar";
-        toastUntil = Time.unscaledTime + ToastSeconds;
+        ControlMenu.Toast($"{DisplayName(buildIndex)}      ← →  cambiar      Tab  menú");
 
         if (buildIndex == SceneManager.GetActiveScene().buildIndex) return;
 
@@ -116,25 +137,5 @@ public sealed class SceneSwitcher : MonoBehaviour
         // fundirla sobre la nueva (SceneTransition).
         SceneTransition.BeginCapture();
         loading = SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Single);
-    }
-
-    void OnGUI()
-    {
-        if (Time.unscaledTime > toastUntil || string.IsNullOrEmpty(toastText)) return;
-
-        toastStyle ??= new GUIStyle(GUI.skin.box)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = Mathf.Max(12, Screen.height / 24),
-            padding = new RectOffset(12, 12, 6, 6),
-        };
-        var size = toastStyle.CalcSize(new GUIContent(toastText));
-        var rect = new Rect((Screen.width - size.x) * 0.5f, Screen.height - size.y - 12f, size.x, size.y);
-
-        // Se desvanece en el último medio segundo.
-        var color = GUI.color;
-        GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((toastUntil - Time.unscaledTime) / 0.5f));
-        GUI.Box(rect, toastText, toastStyle);
-        GUI.color = color;
     }
 }

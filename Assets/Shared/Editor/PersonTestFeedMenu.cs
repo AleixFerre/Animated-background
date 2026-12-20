@@ -1,6 +1,6 @@
 using UnityEditor;
 
-// Persona de prueba en el Editor (ver PersonCompositor): activada, Play usa Editor/TestPerson.png
+// Persona de prueba en el Editor (ver PersonCompositor): activada, Play empieza con Resources/TestPerson.png
 // en vez de la webcam. Se aplica al entrar en Play.
 static class PersonTestFeedMenu
 {

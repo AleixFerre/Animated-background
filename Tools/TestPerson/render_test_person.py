@@ -1,4 +1,4 @@
-"""Renders Assets/Shared/Editor/TestPerson.png: a realistic person framed like a webcam, on pure
+"""Renders Assets/Shared/Resources/TestPerson.png: a realistic person framed like a webcam, on pure
 green, the way NVIDIA Broadcast delivers it with a green background image. It lets the Editor test
 the cut-out and lighting without the real camera.
 

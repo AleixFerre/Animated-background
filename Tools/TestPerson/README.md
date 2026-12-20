@@ -1,8 +1,9 @@
 # Persona de prueba
 
-`Assets/Shared/Editor/TestPerson.png` es lo que usa el Editor en Play en vez de la cámara
-(ver `PersonCompositor`): una persona realista encuadrada como una webcam, sobre verde puro, como
-la entrega NVIDIA Broadcast. La build no la incluye; siempre usa la cámara.
+`Assets/Shared/Resources/TestPerson.png` es la "Persona de prueba" del menú del programa, una
+opción más junto a las cámaras (ver `PersonCompositor`): una persona realista encuadrada como una
+webcam, sobre verde puro, como la entrega NVIDIA Broadcast. En el Editor, Play empieza siempre con
+ella.
 
 Se genera con `render_test_person.py` en Blender (sin interfaz), a partir de los assets CC0 de
 MakeHuman (malla base, targets, piel, pelo, cejas, pestañas, ojos y ropa), leídos directamente
