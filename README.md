@@ -39,6 +39,13 @@ Download the latest version from [GitHub Releases](../../releases/latest)
 - **Portable zip** (`Vivistage-<version>-portable.zip`): unzip it somewhere permanent, run `VirtualCamera\Install.bat` once (asks for
   administrator rights), then start `Vivistage.exe`. To remove it, run `VirtualCamera\Uninstall.bat`
   and delete the folder.
+- **Linux** (`Vivistage-<version>-linux.tar.gz`): extract it, run `sh VirtualCamera/install.sh` once
+  (creates the camera with [v4l2loopback](https://github.com/umlaeute/v4l2loopback), asks for your
+  password), then start `./Vivistage.x86_64`.
+- **macOS 12.3+** (`Vivistage-<version>-mac.zip`): move both apps to Applications, open
+  "Vivistage Camera" and click "Install camera". Until the apps are signed and notarized with an
+  Apple Developer ID, macOS won't activate the camera on a normal Mac
+  (see [Tools/VirtualCamera/macOS](Tools/VirtualCamera/macOS/README.md)).
 
 Then pick **"Vivistage Camera"** as the camera in your video call app.
 

@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -14,19 +15,22 @@ using UnityEngine.Rendering;
 ///
 /// HasConsumer: v4l2loopback 0.13 o más nuevo avisa con un evento cuando una aplicación empieza
 /// o deja de leer en streaming (STREAMON/STREAMOFF, lo que hacen Chrome, Firefox, Zoom, OBS…).
-/// Con versiones viejas, o con lectores que usan read(), no se sabe y se devuelve siempre true.
+/// Con versiones anteriores (Ubuntu 24.04 trae la 0.12.7) se mira cada dos segundos, en otro
+/// hilo, si algún otro proceso del usuario tiene abierto el dispositivo (/proc/*/fd).
 /// </summary>
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 static class LinuxVirtualCamera
 {
     const string CardLabel = "Vivistage Camera";
-    const float RetryInterval = 1f, PollInterval = 0.25f;
+    const float RetryInterval = 1f, PollInterval = 0.25f, ScanInterval = 2f;
 
     static int _fd = -1;
     static string _device;
     static int _width, _height; // formato puesto en el dispositivo; 0 si aún no
     static bool _written, _events, _consumer, _pending, _hooked;
     static float _nextTry, _nextPoll;
+    static volatile bool _scanning, _scanFound = true;
+    static bool _loggedConsumer = true;
     static byte[] _frame;
     static readonly Action<AsyncGPUReadbackRequest> OnReadback = Write;
 
@@ -36,13 +40,27 @@ static class LinuxVirtualCamera
         {
             // Hasta escribir el primer fotograma el dispositivo no se anuncia como cámara
             // (exclusive_caps=1) y nadie podría elegirlo: hay que dibujar al menos uno.
-            if (_fd < 0 || !_written || !_events) return true;
-            if (Time.unscaledTime >= _nextPoll)
+            if (_fd < 0 || !_written) return true;
+            if (Time.unscaledTime < _nextPoll) return _consumer;
+            if (_events)
             {
                 _nextPoll = Time.unscaledTime + PollInterval;
                 var ev = new V4l2Event();
                 while (ioctl(_fd, VidiocDqevent, ref ev) == 0) // el último evento manda
                     if (ev.type == EventClientUsage) _consumer = ev.count != 0;
+            }
+            else if (!_scanning)
+            {
+                _nextPoll = Time.unscaledTime + ScanInterval;
+                _consumer = _scanFound;
+                _scanning = true;
+                string device = _device;
+                ThreadPool.QueueUserWorkItem(_ => { _scanFound = IsOpenByOthers(device); _scanning = false; });
+            }
+            if (_consumer != _loggedConsumer)
+            {
+                _loggedConsumer = _consumer;
+                Debug.Log(_consumer ? "Vivistage Camera: una aplicación está usando la cámara." : "Vivistage Camera: ninguna aplicación usa la cámara.");
             }
             return _consumer;
         }
@@ -65,7 +83,7 @@ static class LinuxVirtualCamera
         var data = request.GetData<byte>();
         if (_frame == null || _frame.Length != data.Length) _frame = new byte[data.Length];
         data.CopyTo(_frame);
-        if (write(_fd, _frame, (IntPtr)_frame.Length) >= 0) { _written = true; return; }
+        if ((long)write(_fd, _frame, (IntPtr)_frame.Length) >= 0) { _written = true; return; }
         int error = Marshal.GetLastWin32Error(); // errno
         if (error != EAgain && error != EBusy) Close(); // p. ej. el módulo se quitó: se vuelve a buscar
     }
@@ -92,6 +110,7 @@ static class LinuxVirtualCamera
         }
         var subscription = new V4l2EventSubscription { type = EventClientUsage, flags = EventSubFlSendInitial };
         _events = ioctl(_fd, VidiocSubscribeEvent, ref subscription) == 0;
+        Debug.Log($"Vivistage Camera: {_device}" + (_events ? "" : " (v4l2loopback < 0.13: se mira /proc para saber si se usa)"));
         _consumer = false;
         return true;
     }
@@ -111,6 +130,34 @@ static class LinuxVirtualCamera
             catch (UnauthorizedAccessException) { }
         }
         return null;
+    }
+
+    // Sin el evento: ¿algún otro proceso tiene abierto el dispositivo? Solo se pueden mirar los
+    // procesos del mismo usuario, que es donde están Teams, Zoom o el navegador.
+    static readonly string OwnPid = System.Diagnostics.Process.GetCurrentProcess().Id.ToString();
+    static bool IsOpenByOthers(string device)
+    {
+        var target = new byte[256];
+        try
+        {
+            foreach (string process in Directory.EnumerateDirectories("/proc"))
+            {
+                string name = Path.GetFileName(process);
+                if (name.Length == 0 || !char.IsDigit(name[0]) || name == OwnPid) continue;
+                try
+                {
+                    foreach (string fd in Directory.EnumerateFileSystemEntries(process + "/fd"))
+                    {
+                        long length = (long)readlink(fd, target, (IntPtr)target.Length);
+                        if (length == device.Length && System.Text.Encoding.ASCII.GetString(target, 0, (int)length) == device)
+                            return true;
+                    }
+                }
+                catch (Exception) { } // proceso de otro usuario o que ya terminó
+            }
+        }
+        catch (Exception) { return true; } // si no se puede mirar, se dibuja
+        return false;
     }
 
     // YUYV del tamaño de la salida. Solo se cambia cuando cambia el tamaño.
@@ -145,6 +192,7 @@ static class LinuxVirtualCamera
         _fd = -1;
         _width = _height = 0;
         _written = _events = _consumer = _pending = false;
+        _scanFound = true;
         _nextTry = 0f;
     }
 
@@ -177,6 +225,7 @@ static class LinuxVirtualCamera
     [DllImport("libc", SetLastError = true)] static extern int open(string path, int flags);
     [DllImport("libc", SetLastError = true)] static extern int close(int fd);
     [DllImport("libc", SetLastError = true)] static extern IntPtr write(int fd, byte[] buffer, IntPtr count);
+    [DllImport("libc", SetLastError = true)] static extern IntPtr readlink(string path, byte[] buffer, IntPtr size);
     [DllImport("libc", SetLastError = true)] static extern int ioctl(int fd, UIntPtr request, ref V4l2Format format);
     [DllImport("libc", SetLastError = true)] static extern int ioctl(int fd, UIntPtr request, ref V4l2EventSubscription subscription);
     [DllImport("libc", SetLastError = true)] static extern int ioctl(int fd, UIntPtr request, ref V4l2Event ev);

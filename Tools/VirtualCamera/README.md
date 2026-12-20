@@ -1,7 +1,38 @@
 # Cámara virtual "Vivistage Camera"
 
-La imagen final de Unity (escena + persona) sale como una cámara web de Windows llamada
-**Vivistage Camera**, sin OBS. Se elige en Teams como cualquier otra cámara.
+La imagen final de Unity (escena + persona) sale como una cámara web llamada **Vivistage Camera**,
+sin OBS. Se elige en Teams como cualquier otra cámara. `Assets/Shared/Scripts/VirtualCamera.cs`
+elige la implementación según el sistema:
+
+| Sistema | Cámara | Código en Unity | Aquí |
+|---|---|---|---|
+| Windows | Filtro DirectShow de Unity Capture | `WindowsVirtualCamera.cs` (memoria compartida, RGBA) | esta carpeta |
+| Linux | Dispositivo v4l2loopback | `LinuxVirtualCamera.cs` (write() a /dev/videoN, YUYV) | `Linux/` |
+| macOS 12.3+ | Camera Extension de CoreMediaIO | `MacVirtualCamera.cs` + plugin `VivistageCamera.bundle` (UYVY) | `macOS/` ([README](macOS/README.md)) |
+
+En Linux y macOS la imagen se pasa a YUV 4:2:2 en la GPU (`YuvPacker.cs`, shader
+`Resources/PackYuv422.shader`): la lectura de la GPU ocupa la mitad y la CPU solo copia.
+`VirtualCamera.HasConsumer` dice si alguna aplicación está usando la cámara (ver cada sistema).
+
+## Linux
+
+- `Linux/install.sh`: instala v4l2loopback con el gestor de paquetes si falta y crea un dispositivo
+  "Vivistage Camera" (`exclusive_caps=1`, que piden Chrome, Firefox, Teams y Zoom) que vuelve tras
+  reiniciar (`/etc/modprobe.d/vivistage-camera.conf` y `/etc/modules-load.d/vivistage-camera.conf`).
+  `Linux/uninstall.sh` lo quita. El módulo (GPL) es del sistema del usuario; no va en la aplicación.
+- Unity busca el dispositivo por su nombre en `/sys/class/video4linux/*/name`, le pone formato YUYV
+  del tamaño de la salida (`VIDIOC_S_FMT`) y escribe cada fotograma con `write()`, todo con P/Invoke
+  a libc. Con `exclusive_caps=1` las aplicaciones solo ven la cámara después del primer fotograma y
+  mientras Vivistage la tiene abierta.
+- HasConsumer: v4l2loopback 0.13 o posterior manda un evento (`V4L2_EVENT_PRI_CLIENT_USAGE`) cuando
+  una aplicación empieza o deja de leer en streaming (STREAMON/STREAMOFF, lo que hacen los
+  navegadores, Zoom y OBS). Con versiones anteriores (Ubuntu 24.04 trae la 0.12.7) o con lectores
+  que usan `read()` no hay forma de saberlo y HasConsumer es siempre true. Si una aplicación se
+  cierra de golpe sin STREAMOFF, el módulo puede no avisar.
+- Si OBS (u otro programa) ya cargó v4l2loopback con otras opciones, `install.sh` pide cerrarlo para
+  recargar el módulo.
+
+## Windows
 
 - `UnityCaptureFilter64.dll`: filtro DirectShow de [Unity Capture](https://github.com/schellingb/UnityCapture)
   (Bernhard Schelling, licencia MIT, ver `LICENSE-UnityCapture.txt`), compilado desde `Source/` con un

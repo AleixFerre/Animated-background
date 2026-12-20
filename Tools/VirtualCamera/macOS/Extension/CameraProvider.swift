@@ -24,7 +24,7 @@ let idleAfterNanoseconds: UInt64 = 1_000_000_000
 // El nombre codifica selector 'vcon', ámbito global y elemento 0.
 let clientsProperty = CMIOExtensionProperty(rawValue: "4cc_vcon_glob_0000")
 
-let log = OSLog(subsystem: "com.aleixferre.vivistage.camera", category: "extension")
+let cameraLog = OSLog(subsystem: "com.aleixferre.vivistage.camera", category: "extension")
 
 func hostTimeNanoseconds() -> UInt64 {
     UInt64(CMClockGetTime(CMClockGetHostTimeClock()).seconds * Double(NSEC_PER_SEC))
@@ -176,7 +176,7 @@ class CameraDeviceSource: NSObject, CMIOExtensionDeviceSource {
         var pixelBuffer: CVPixelBuffer?
         let attributes: NSDictionary = [kCVPixelBufferIOSurfacePropertiesKey: [:]]
         guard CVPixelBufferCreate(kCFAllocatorDefault, Int(frameWidth), Int(frameHeight), kCVPixelFormatType_422YpCbCr8,
-                                  attributes, &pixelBuffer) == kCVReturnSuccess,
+                                  attributes as CFDictionary, &pixelBuffer) == kCVReturnSuccess,
               let buffer = pixelBuffer else { return nil }
         CVBufferSetAttachment(buffer, kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_601_4, .shouldPropagate)
         CVPixelBufferLockBaseAddress(buffer, [])
@@ -200,7 +200,7 @@ class CameraDeviceSource: NSObject, CMIOExtensionDeviceSource {
                                       bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
                                       bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Big.rawValue)
         else {
-            os_log(.error, log: log, "No se pudo cargar idle.png")
+            os_log(.error, log: cameraLog, "No se pudo cargar idle.png")
             return buffer
         }
         context.interpolationQuality = .high
@@ -218,7 +218,7 @@ class CameraDeviceSource: NSObject, CMIOExtensionDeviceSource {
                                                             vImage_Flags(kvImageNoFlags)) == kvImageNoError
         else { return buffer }
         let permuteMap: [UInt8] = [0, 1, 2, 3] // el contexto ya está en ARGB
-        vImageConvert_ARGB8888To422CbYpCrYp8(&argb, &uyvy, &conversion, permuteMap, vImage_Flags(kvImageNoFlags))
+        _ = vImageConvert_ARGB8888To422CbYpCrYp8(&argb, &uyvy, &conversion, permuteMap, vImage_Flags(kvImageNoFlags))
         return buffer
     }
 }
@@ -292,8 +292,7 @@ class SinkStream: NSObject, CMIOExtensionStreamSource {
     var formats: [CMIOExtensionStreamFormat] { [format] }
 
     var availableProperties: Set<CMIOExtensionProperty> {
-        [.streamActiveFormatIndex, .streamFrameDuration, .streamSinkBufferQueueSize,
-         .streamSinkBuffersRequiredForStartup, .streamSinkBufferUnderrunCount, .streamSinkEndOfData]
+        [.streamActiveFormatIndex, .streamFrameDuration, .streamSinkBufferQueueSize, .streamSinkBuffersRequiredForStartup]
     }
 
     func streamProperties(forProperties properties: Set<CMIOExtensionProperty>) throws -> CMIOExtensionStreamProperties {
