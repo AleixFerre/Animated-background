@@ -39,6 +39,13 @@ Download the latest version from [GitHub Releases](../../releases/latest)
 - **Portable zip** (`MatteStudio-<version>-portable.zip`): unzip it somewhere permanent, run `VirtualCamera\Install.bat` once (asks for
   administrator rights), then start `MatteStudio.exe`. To remove it, run `VirtualCamera\Uninstall.bat`
   and delete the folder.
+- **Linux** (`MatteStudio-<version>-linux.tar.gz`): extract it, run `sh VirtualCamera/install.sh` once
+  (creates the "Matte Studio Camera" with [v4l2loopback](https://github.com/umlaeute/v4l2loopback),
+  asks for your password), then start the `.x86_64` program in the folder.
+- **macOS 12.3+** (`MatteStudio-<version>-mac.zip`): move both apps to Applications, open
+  "Matte Studio Camera" and click "Install camera". Until the apps are signed and notarized with an
+  Apple Developer ID, macOS won't activate the camera on a normal Mac
+  (see [Tools/VirtualCamera/macOS](Tools/VirtualCamera/macOS/README.md)).
 
 Then pick **"Matte Studio Camera"** as the camera in your video call app.
 
