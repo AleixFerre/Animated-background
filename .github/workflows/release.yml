@@ -7,7 +7,8 @@
 #     [release] or the merged branch
 #     starts with release/. [minor] / [major] (or a branch like feature/minor-... or
 #     release/major-...) choose the bump; patch otherwise. [skip release], [skip ci] or
-#     [no release] skip it. Changes that only touch docs don't start it.
+#     [no release] skip it. Changes that only touch docs or the Workshop website (web/, published by
+#     web.yml) don't start it.
 #   - Pushing a tag by hand: git tag v1.2.3 && git push origin v1.2.3 (or v1.2.3-beta.4).
 #   - A manual run (Actions > Release > Run workflow): only builds and packages, as run
 #     artifacts; nothing is published.
@@ -31,7 +32,7 @@ on:
   push:
     branches: [main]
     tags: ['v*'] # GitHub ignores paths-ignore for tag pushes
-    paths-ignore: ['**/*.md', 'docs/**', '.github/SECRETS.md']
+    paths-ignore: ['**/*.md', 'docs/**', '.github/SECRETS.md', 'web/**', '.github/workflows/web.yml']
   workflow_dispatch:
     inputs:
       version:
