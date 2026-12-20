@@ -52,7 +52,7 @@ ext="$out/tmp/$ext_id.systemextension"
 mkdir -p "$ext/Contents/MacOS" "$ext/Contents/Resources"
 fill "$here/Extension/Info.plist" "$ext/Contents/Info.plist"
 swift_universal "$ext/Contents/MacOS/$ext_id" "$here/Extension/main.swift" "$here/Extension/CameraProvider.swift"
-if [ -f "$idle" ] && head -c 4 "$idle" | grep -q PNG; then
+if [ -f "$idle" ] && [ "$(wc -c < "$idle")" -gt 1000 ]; then # no el puntero de LFS
     cp "$idle" "$ext/Contents/Resources/idle.png"
 else
     echo "warning: no idle.png (git lfs pull); the camera will show a plain screen while Matte Studio is closed" >&2
