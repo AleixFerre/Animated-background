@@ -150,6 +150,9 @@ jobs:
     needs: plan
     if: needs.plan.outputs.run == 'true'
     runs-on: ubuntu-latest
+    # A first build without the Library cache can be slow, but never let a stuck one run the
+    # default 6 hours.
+    timeout-minutes: 90
     environment: release
     permissions:
       contents: read
