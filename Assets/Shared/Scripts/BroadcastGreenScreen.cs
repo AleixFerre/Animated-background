@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>
 /// Pone en NVIDIA Broadcast la "Sustitución de fondo" por verde puro, que es lo que quita
 /// <see cref="PersonCompositor"/>. Broadcast solo acepta la ruta de una imagen: va incluida en la
-/// build (Assets/StreamingAssets/green-screen.png, 1×1 de verde 0,255,0, que Broadcast estira) y se
+/// build (Assets/StreamingAssets/green-screen.png, 16×9 de verde 0,255,0: Broadcast la estira; tiene que ser 16:9, con 1×1 no recorta) y se
 /// la da a través del servidor local de Broadcast (get_broadcast_state y set_effects, como
 /// <see cref="BroadcastCameras"/>). Si ya la tiene puesta no cambia nada.
 /// </summary>
