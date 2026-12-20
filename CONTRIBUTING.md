@@ -2,7 +2,7 @@
 
 Thanks for helping! Issues and pull requests are welcome.
 
-- **Bugs and ideas**: open an issue. Say your Windows version, GPU and NVIDIA Broadcast version.
+- **Bugs and ideas**: open an issue. Say your operating system, GPU and webcam.
   Never attach images or video of a real person, only the built-in "Test person".
 - **Security issues**: don't open an issue, see [SECURITY.md](SECURITY.md).
 - **Pull requests**: keep them small and focused, one change per PR.
@@ -14,10 +14,11 @@ In the Editor, Play starts with the test person, so you don't need a camera.
 
 ## Rules
 
-- **Assets**: only CC0, CC-BY, SIL OFL or MIT assets that may be redistributed in a repository.
+- **Assets**: only CC0, CC-BY, SIL OFL, MIT or Apache 2.0 assets (models included) that may be
+  redistributed in a repository.
   Add each one to [CREDITS.md](CREDITS.md) (author, source link, license) in the same PR.
 - **Fonts**: only fonts whose license allows putting the font file in a public repository.
-- **Privacy**: no new network calls besides NVIDIA Broadcast on `127.0.0.1`, no analytics,
+- **Privacy**: no network calls (the person is cut out on the user's computer), no analytics,
   and update [SECURITY.md](SECURITY.md) if the app starts touching anything new on the system.
 - Before you commit, the Unity console should show no errors or warnings, and `git status`
   should only list files you meant to change.
@@ -41,7 +42,7 @@ Portuguese - Brazil (`pt-BR`) and Simplified Chinese (`zh-Hans`). Code reads the
   `VivistageLocaleSelector.cs`. If its script isn't covered by Inter (Latin, Greek, Cyrillic), add an
   OFL font for it as a fallback of Inter (font import settings > Fallback Font References).
 - **Don't translate**: the name Vivistage, the virtual camera name "Vivistage Camera" (users have to
-  find that exact name in their call app), "NVIDIA Broadcast", and key names such as Tab, Esc or P.
+  find that exact name in their call app) and key names such as Tab, Esc or P.
 - **Chinese characters**: the Chinese font is a subset of Noto Sans SC (about 4,000 common
   characters). If a new Chinese text shows a blank where a character should be, rebuild the subset
   with `python Tools/Fonts/subset_noto_sc.py <NotoSansSC-Regular.otf>` (see the script).

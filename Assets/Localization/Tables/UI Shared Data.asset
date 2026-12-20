@@ -30,13 +30,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 3304097755887042843
-  - m_Id: 2595217410
-    m_Key: camera.searching
-    m_Metadata:
-      m_Items:
-      - rid: 3304097755887042844
   - m_Id: 2599411712
-    m_Key: camera.not_responding
+    m_Key: camera.none
     m_Metadata:
       m_Items:
       - rid: 3304097755887042845
@@ -45,18 +40,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 3304097755887042846
-  - m_Id: 2599411714
-    m_Key: camera.green_rejected
-    m_Metadata:
-      m_Items:
-      - rid: 3304097755887042847
-  - m_Id: 2599411715
-    m_Key: camera.switching
-    m_Metadata:
-      m_Items:
-      - rid: 3304097755887042848
   - m_Id: 2599411716
-    m_Key: camera.switch_failed
+    m_Key: camera.open_failed
     m_Metadata:
       m_Items:
       - rid: 3304097755887042849
@@ -85,11 +70,6 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 3304097755887042854
-  - m_Id: 2599411722
-    m_Key: toast.broadcast_not_responding
-    m_Metadata:
-      m_Items:
-      - rid: 3304097755887042855
   - m_Id: 2599411723
     m_Key: scene.AuroraLake
     m_Metadata:
@@ -183,30 +163,18 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: Section heading over the camera buttons (shown in capitals).
-    - rid: 3304097755887042844
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: Status line while the camera list is loaded.
     - rid: 3304097755887042845
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: Status line when NVIDIA Broadcast is closed.
+        m_CommentText: Status line when the computer has no camera.
     - rid: 3304097755887042846
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: 'Status line when the cameras are listed: Broadcast removes the background around the user.'
-    - rid: 3304097755887042847
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: Status line when Broadcast refuses the green background image.
-    - rid: 3304097755887042848
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: '{0} is the camera''s device name.'
+        m_CommentText: 'Status line when the cameras are listed: Vivistage cuts the user out of the camera image, on this computer.'
     - rid: 3304097755887042849
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: '{0} is the camera''s device name.'
+        m_CommentText: "{0} is the camera's device name. Status line and notice when the chosen camera gives no image (used by another app, unplugged or no permission)."
     - rid: 3304097755887042850
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
@@ -227,10 +195,6 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: Key hint after Tab, in the scene-change notice.
-    - rid: 3304097755887042855
-      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
-      data:
-        m_CommentText: Notice when NVIDIA Broadcast is closed and the real camera is chosen.
     - rid: 3304097755887042856
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:

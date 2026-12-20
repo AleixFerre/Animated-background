@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Menú del programa, solo en su ventana (no sale en la videollamada): el fondo, con una miniatura
-/// por escena, y la cámara, con las cámaras de NVIDIA Broadcast y la persona de prueba. Abajo, qué
+/// por escena, y la cámara, con las webcams del ordenador y la persona de prueba. Abajo, qué
 /// hace la X de la ventana (minimizar o salir, <see cref="CloseToBackground"/>) y arriba a la
 /// derecha, "Salir", que cierra Vivistage de verdad.
 ///
@@ -39,8 +39,6 @@ public sealed class ControlMenu : MonoBehaviour
     const float ReferenceWidth = 960f, ReferenceHeight = 540f;
     const float MinWindowWidth = 1280f, MinWindowHeight = 720f;
     const float ToastSeconds = 2.5f;
-    // Nuestra cámara virtual (y su nombre antiguo, por si sigue registrada así): elegirla sería un bucle.
-    static readonly string[] OwnCameraNames = { "Vivistage Camera", "Fondo animado" };
 
     // Colores de la marca.
     static readonly Color Background = new Color32(0x14, 0x16, 0x1B, 0xFF);
@@ -63,10 +61,9 @@ public sealed class ControlMenu : MonoBehaviour
     Text _toastText;
     CanvasGroup _toastGroup;
     float _toastUntil;
-    bool _busy;
-    BroadcastCameras.Device[] _cameras;
+    string[] _cameras = Array.Empty<string>();
     readonly List<(Image frame, Text label)> _sceneCells = new();
-    readonly List<(Image frame, Text label, BroadcastCameras.Device device)> _cameraButtons = new();
+    readonly List<(Image frame, Text label, string name)> _cameraButtons = new(); // name null: persona de prueba
     readonly List<(Image frame, Text label, Locale locale)> _languageButtons = new();
     readonly List<(Image frame, Text label, bool minimize)> _closeButtons = new();
     // Botones cuyo ancho sigue a su texto, que cambia con el idioma.
@@ -213,25 +210,19 @@ public sealed class ControlMenu : MonoBehaviour
 
     // ---------- cámaras ----------
 
+    // Las webcams del ordenador (las da Unity al momento) y la persona de prueba.
     void RefreshCameras()
     {
-        if (_busy) return;
-        _busy = true;
-        SetStatus("camera.searching");
-        BroadcastCameras.List(cameras =>
-        {
-            _busy = false;
-            if (this == null) return;
-            _cameras = cameras;
-            SetStatus(cameras == null ? "camera.not_responding" : "camera.ready");
-            RebuildCameraButtons();
-            // Por si Broadcast aún no respondía al arrancar: se vuelve a poner el fondo verde.
-            if (cameras != null && !PersonCompositor.UsingTestPerson)
-                BroadcastGreenScreen.Apply(ok =>
-                {
-                    if (!ok && this != null) SetStatus("camera.green_rejected");
-                });
-        });
+        _cameras = PersonCompositor.Cameras();
+        RefreshCameraStatus();
+        RebuildCameraButtons();
+    }
+
+    void RefreshCameraStatus()
+    {
+        if (_cameras.Length == 0) SetStatus("camera.none");
+        else if (PersonCompositor.CameraFailed && !PersonCompositor.UsingTestPerson) SetStatus("camera.open_failed", PersonCompositor.CameraName);
+        else SetStatus("camera.ready");
     }
 
     void RebuildCameraButtons()
@@ -239,14 +230,12 @@ public sealed class ControlMenu : MonoBehaviour
         foreach (Transform child in _cameraRow) Destroy(child.gameObject);
         _cameraButtons.Clear();
 
-        if (_cameras != null)
-            foreach (var device in _cameras)
-            {
-                if (System.Array.Exists(OwnCameraNames, own => device.name.Contains(own))) continue;
-                var captured = device;
-                var (frame, label) = CameraButton(device.name, () => PickCamera(captured));
-                _cameraButtons.Add((frame, label, device));
-            }
+        foreach (var name in _cameras)
+        {
+            var captured = name;
+            var (frame, label) = CameraButton(name, () => PickCamera(captured));
+            _cameraButtons.Add((frame, label, name));
+        }
         var (testFrame, testLabel) = CameraButton(UiText.Get("camera.test_person"), PickTestPerson);
         _cameraButtons.Add((testFrame, testLabel, null));
         RefreshCameraSelection();
@@ -255,40 +244,23 @@ public sealed class ControlMenu : MonoBehaviour
     void RefreshCameraSelection()
     {
         bool test = PersonCompositor.UsingTestPerson;
-        foreach (var (frame, label, device) in _cameraButtons)
-            Paint(frame, label, device == null ? test : !test && device.active);
+        string current = PersonCompositor.CameraName;
+        foreach (var (frame, label, name) in _cameraButtons)
+            Paint(frame, label, name == null ? test : !test && name == current);
     }
 
     void PickTestPerson()
     {
         PersonCompositor.UseTestPerson(true);
+        RefreshCameraStatus();
         RefreshCameraSelection();
     }
 
-    void PickCamera(BroadcastCameras.Device device)
+    void PickCamera(string name)
     {
-        if (_busy) return;
-        if (device.active)
-        {
-            PersonCompositor.UseTestPerson(false);
-            RefreshCameraSelection();
-            return;
-        }
-        _busy = true;
-        SetStatus("camera.switching", device.name);
-        BroadcastCameras.Activate(device, ok =>
-        {
-            _busy = false;
-            if (this == null) return;
-            if (ok)
-            {
-                foreach (var other in _cameras) other.active = other == device;
-                PersonCompositor.UseTestPerson(false);
-                SetStatus("camera.ready");
-            }
-            else SetStatus("camera.switch_failed", device.name);
-            RefreshCameraSelection();
-        });
+        PersonCompositor.UseCamera(name);
+        RefreshCameraStatus();
+        RefreshCameraSelection();
     }
 
     // ---------- construcción de la interfaz ----------

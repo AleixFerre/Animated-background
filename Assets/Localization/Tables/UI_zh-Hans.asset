@@ -30,28 +30,16 @@ MonoBehaviour:
     m_Localized: "\u6444\u50CF\u5934"
     m_Metadata:
       m_Items: []
-  - m_Id: 2595217410
-    m_Localized: "\u6B63\u5728 NVIDIA Broadcast \u4E2D\u67E5\u627E\u6444\u50CF\u5934\u2026"
-    m_Metadata:
-      m_Items: []
   - m_Id: 2599411712
-    m_Localized: "NVIDIA Broadcast \u6CA1\u6709\u54CD\u5E94\u3002\u8BF7\u5148\u6253\u5F00\u5B83\uFF0C\u518D\u91CD\u65B0\u6253\u5F00\u6B64\u83DC\u5355\u6765\u9009\u62E9\u6444\u50CF\u5934\u3002"
+    m_Localized: "\u672A\u627E\u5230\u6444\u50CF\u5934\u3002\u8BF7\u8FDE\u63A5\u4E00\u4E2A\u6444\u50CF\u5934\uFF0C\u7136\u540E\u91CD\u65B0\u6253\u5F00\u6B64\u83DC\u5355\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 2599411713
-    m_Localized: "NVIDIA Broadcast \u4F1A\u4ECE\u6240\u9009\u6444\u50CF\u5934\u4E2D\u62A0\u51FA\u4F60\u7684\u4EBA\u50CF\u3002"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2599411714
-    m_Localized: "NVIDIA Broadcast \u672A\u63A5\u53D7\u7EFF\u8272\u80CC\u666F\u3002"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2599411715
-    m_Localized: "\u6B63\u5728\u5207\u6362\u5230 {0}\u2026"
+    m_Localized: "Vivistage \u5728\u8FD9\u53F0\u7535\u8111\u4E0A\u4ECE\u6240\u9009\u6444\u50CF\u5934\u4E2D\u62A0\u51FA\u4F60\u7684\u4EBA\u50CF\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 2599411716
-    m_Localized: "NVIDIA Broadcast \u65E0\u6CD5\u5207\u6362\u5230 {0}\u3002"
+    m_Localized: "{0} \u6CA1\u6709\u753B\u9762\u3002\u8BF7\u5173\u95ED\u6B63\u5728\u4F7F\u7528\u5B83\u7684\u5176\u4ED6\u7A0B\u5E8F\uFF0C\u6216\u9009\u62E9\u5176\u4ED6\u6444\u50CF\u5934\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 2599411717
@@ -72,10 +60,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2599411721
     m_Localized: "\u83DC\u5355"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2599411722
-    m_Localized: "NVIDIA Broadcast \u6CA1\u6709\u54CD\u5E94\u3002\u8BF7\u6253\u5F00\u5B83\uFF0C\u8BA9\u4F60\u51FA\u73B0\u5728\u573A\u666F\u4E2D\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 2599411723
