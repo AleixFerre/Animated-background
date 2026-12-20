@@ -19,6 +19,11 @@ using UnityEngine.SceneManagement;
 /// Se crea solo al arrancar (como <see cref="SceneSwitcher"/>). Tecla P: mostrar u ocultar a la
 /// persona. Si no encuentra la cámara no hace nada. Lo llama <see cref="Supersampler"/> tras cada
 /// fotograma.
+///
+/// En el Editor usa por defecto una persona de prueba sintética (Editor/TestPerson.png, una
+/// silueta sobre verde) en vez de la webcam, para poder probar y hacer capturas sin grabar a nadie.
+/// Se cambia en Tools › Animated Background › Persona de prueba en el Editor. El ejecutable usa
+/// siempre la cámara.
 /// </summary>
 // _instance lo pone y lo quita el propio componente (Awake / OnDisable).
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -27,9 +32,17 @@ public sealed class PersonCompositor : MonoBehaviour
     const string DeviceName = "Camera (NVIDIA Broadcast)";
     const int CameraWidth = 1920, CameraHeight = 1080, CameraFps = 30;
 
+    public const string TestFeedPrefKey = "AnimatedBackground.PersonTestFeed";
+    const string TestPersonPath = "Assets/Shared/Editor/TestPerson.png";
+
     static PersonCompositor _instance;
 
+    // Sale la persona de prueba y no hay ninguna cámara abierta (lo comprueba PersonTestShot).
+    public static bool ShowingTestPerson =>
+        _instance != null && _instance._camera == null && _instance._source is Texture2D;
+
     WebCamTexture _camera;
+    Texture _source; // la webcam o la persona de prueba
     Material _material;
     RenderTexture _scene, _sceneSmall, _sceneBlur, _matte, _matteSoft, _matteWide;
     PersonLighting _settings;
@@ -74,11 +87,20 @@ public sealed class PersonCompositor : MonoBehaviour
         _material = new Material(shader) { hideFlags = HideFlags.DontSave };
         _material.SetFloat(CamGammaId, QualitySettings.activeColorSpace == ColorSpace.Linear ? 1f : 0f);
 
+#if UNITY_EDITOR
+        if (UnityEditor.EditorPrefs.GetBool(TestFeedPrefKey, true))
+        {
+            _source = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>(TestPersonPath);
+            if (_source == null) Debug.LogWarning($"PersonCompositor: falta {TestPersonPath}");
+            return;
+        }
+#endif
         foreach (var device in WebCamTexture.devices)
         {
             if (device.name != DeviceName) continue;
             _camera = new WebCamTexture(device.name, CameraWidth, CameraHeight, CameraFps);
             _camera.Play();
+            _source = _camera;
             break;
         }
         if (_camera == null) Debug.Log($"PersonCompositor: no hay \"{DeviceName}\"; el fondo sale sin persona.");
@@ -89,6 +111,7 @@ public sealed class PersonCompositor : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
         if (_instance == this) _instance = null;
         if (_camera != null) { _camera.Stop(); Destroy(_camera); _camera = null; }
+        _source = null;
         foreach (var rt in new[] { _scene, _sceneSmall, _sceneBlur, _matte, _matteSoft, _matteWide })
             if (rt != null) { rt.Release(); Destroy(rt); }
         if (_material != null) Destroy(_material);
@@ -125,7 +148,7 @@ public sealed class PersonCompositor : MonoBehaviour
 
     void Composite(CommandBuffer command, RenderTexture output, Camera view)
     {
-        if (!_visible || _material == null || _camera == null || _camera.width < 100) return;
+        if (!_visible || _material == null || _source == null || _source.width < 100) return;
         Ensure(ref _scene, output.width, output.height, RenderTextureFormat.ARGBHalf);
         Ensure(ref _sceneSmall, output.width / 4, output.height / 4, RenderTextureFormat.ARGBHalf);
         Ensure(ref _sceneBlur, output.width / 16, output.height / 16, RenderTextureFormat.ARGBHalf);
@@ -144,7 +167,7 @@ public sealed class PersonCompositor : MonoBehaviour
             float luma = Mathf.Max(0.05f, 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b);
             keyColor = c / luma;
         }
-        _material.SetTexture(CamTexId, _camera);
+        _material.SetTexture(CamTexId, _source);
         _material.SetVector(KeyDirId, keyDir);
         _material.SetColor(KeyColorId, keyColor);
         _material.SetVector(ParamsAId, new Vector4(s.whiteBalance, s.exposure, s.exposureReference, s.keyShading));
@@ -158,7 +181,7 @@ public sealed class PersonCompositor : MonoBehaviour
         command.Blit(_sceneSmall, _sceneBlur, _material, 1);
 
         // Recorte a media resolución y dos desenfoques: fino (contorno) y ancho (volumen).
-        command.Blit(_camera, _matte, _material, 0);
+        command.Blit(_source, _matte, _material, 0);
         command.SetGlobalVector(BlurTexelId, new Vector4(1f / _matte.width, 1f / _matte.height));
         command.Blit(_matte, _matteSoft, _material, 1);
         command.SetGlobalVector(BlurTexelId, new Vector4(4f / _matteSoft.width, 4f / _matteSoft.height));
