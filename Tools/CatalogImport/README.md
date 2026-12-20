@@ -9,7 +9,8 @@ escalan a su tamaño real.
   nombres de las categorías nuevas.
 - `download.py <carpeta>`: baja el GLB de cada pieza (despacio: Poly Pizza corta si se le piden muchas seguidas).
 - `convert.py`: en Blender, siempre headless, pasa cada GLB a `Assets/SceneEditor/Art/<Categoría>/<Nombre>.fbx`:
-  esqueletos en reposo y sin animación, una sola malla, base en el origen. No cambia la forma.
+  esqueletos en reposo y sin animación, una sola malla, base en el origen y media vuelta para que mire a la cámara
+  (los GLB miran hacia +Z, que en Unity es de espaldas al editor). No cambia la forma.
 - `emit.py`: escribe las piezas en `SceneEditorSceneBuilder.cs` y sus textos en `SceneEditorStrings.cs` (entre las
   marcas `BEGIN/END Tools/CatalogImport`) y los créditos en `Assets/SceneEditor/Art/CREDITS.md` y `CREDITS.md`.
 

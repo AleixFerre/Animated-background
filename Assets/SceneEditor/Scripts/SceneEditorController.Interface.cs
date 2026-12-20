@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // El panel del editor de escenas, el recuadro de la pieza elegida y el paso de puntos de la escena al lienzo.
@@ -26,7 +27,10 @@ public sealed partial class SceneEditorController
     static readonly Color MutedText = new(TextColor.r, TextColor.g, TextColor.b, 0.6f);
 
     Font _font, _fontStrong;
-    RectTransform _canvas, _selection, _pieceGrid, _help;
+    RectTransform _canvas, _selection, _pieceGrid, _help, _catalogPanel, _tip, _sceneMenu, _sceneBlocker, _moreButton;
+    RawImage _catalogIcon;
+    Text _tipText;
+    int _capacityPercent;
     Image _capacityFill;
     Text _capacityText, _fovText, _deleteLabel;
     Slider _fovSlider;
@@ -37,7 +41,8 @@ public sealed partial class SceneEditorController
     string _category;
     readonly List<(Text label, Func<string> text)> _texts = new();
     // Botones que se pintan en menta mientras su opción está activa.
-    readonly List<(Image frame, Text label, Func<bool> on)> _toggles = new();
+    // label: texto o icono; off: el fondo cuando no está activa.
+    readonly List<(Image frame, Graphic label, Func<bool> on, Color off)> _toggles = new();
     // Textos de botón que se encogen para caber en su ancho (se vuelven a medir al cambiar de idioma).
     readonly List<(Text label, float width, int size)> _shrunk = new();
 
@@ -100,7 +105,8 @@ public sealed partial class SceneEditorController
         float used = Mathf.Clamp01((float)_doc.SizeBytes / SceneDoc.MaxBytes);
         _capacityFill.rectTransform.anchorMax = new Vector2(used, 1f);
         _capacityFill.color = used >= 0.95f ? FullColor : Accent;
-        _capacityText.text = UiText.Get("editor.capacity", Mathf.CeilToInt(used * 100f));
+        _capacityPercent = Mathf.CeilToInt(used * 100f);
+        _capacityText.text = $"{_capacityPercent} %";
     }
 
     void RefreshFov()
@@ -112,14 +118,14 @@ public sealed partial class SceneEditorController
 
     void RefreshToggles()
     {
-        foreach (var (frame, label, on) in _toggles)
+        foreach (var (frame, label, on, off) in _toggles)
         {
             bool active = on();
-            frame.color = active ? Accent : Surface;
+            frame.color = active ? Accent : off;
             label.color = active ? Background : TextColor;
         }
         string delete = UiText.Get(DeleteArmed ? "editor.confirm" : "editor.delete");
-        if (_deleteLabel.text != delete) _deleteLabel.text = delete;
+        if (_deleteLabel != null && _deleteLabel.text != delete) _deleteLabel.text = delete; // null hasta abrir el menú
     }
 
     void RefreshName()
@@ -230,39 +236,24 @@ public sealed partial class SceneEditorController
         }
         _selection.gameObject.SetActive(false);
 
-        // Panel a la izquierda, de arriba abajo.
-        var panel = NewRect("Panel", _canvas);
+        // Arriba, una barra fina con todo lo que no es el catálogo: la escena a la izquierda, mover / girar / escalar
+        // en el centro y la cámara a la derecha (sin llegar al botón del menú, que va en la esquina).
+        BuildTip();
+        TopBar();
+
+        // A la izquierda, solo el catálogo: pestañas por categoría (solo texto, con una raya bajo la elegida) y la
+        // lista de piezas de la elegida, con miniatura. Se pliega (botón de la barra o C) para ver la escena entera.
+        _catalogPanel = NewRect("Catálogo", _canvas);
+        var panel = _catalogPanel;
         panel.anchorMin = Vector2.zero;
         panel.anchorMax = new Vector2(0f, 1f);
         panel.pivot = new Vector2(0f, 0.5f);
         panel.offsetMin = Vector2.zero;
-        panel.offsetMax = new Vector2(PanelWidth, 0f);
+        panel.offsetMax = new Vector2(PanelWidth, -TopBarHeight);
         panel.gameObject.AddComponent<Image>().color = PanelColor;
+        panel.SetAsFirstSibling(); // debajo de la barra, de su aviso y del menú de la escena
 
         float y = -Pad;
-        // El nombre de la escena (se cambia escribiendo) y la ayuda.
-        var title = Row(panel, ref y, 24f);
-        _nameField = NameField(title);
-        var helpButton = NewRect("Ayuda", title);
-        helpButton.anchorMin = helpButton.anchorMax = helpButton.pivot = new Vector2(1f, 0.5f);
-        helpButton.sizeDelta = new Vector2(22f, 22f);
-        Toggle(helpButton, () => "?", () => _help.gameObject.SetActive(!_help.gameObject.activeSelf), () => _help.gameObject.activeSelf);
-
-        // Barra de capacidad.
-        _capacityText = Label(Row(panel, ref y, 16f), "", 12, TextAnchor.MiddleLeft, TextColor);
-        var bar = Row(panel, ref y, 6f);
-        bar.gameObject.AddComponent<Image>().color = Surface;
-        var fill = NewRect("Lleno", bar);
-        fill.anchorMin = Vector2.zero;
-        fill.anchorMax = new Vector2(0f, 1f);
-        fill.offsetMin = fill.offsetMax = Vector2.zero;
-        _capacityFill = fill.gameObject.AddComponent<Image>();
-        _capacityFill.raycastTarget = false;
-
-        // Piezas: pestañas por categoría (solo texto, con una raya bajo la elegida) y, debajo, la lista de piezas
-        // de la elegida, con miniatura; ocupa todo el alto que dejan libre la cámara y la escena, que van abajo.
-        y -= 6f;
-        Heading(panel, ref y, () => UiText.Get("editor.pieces"));
         if (catalog != null && catalog.categories.Length > 0)
         {
             var tabs = Grid(panel, ref y, catalog.categories.Length, 4, 20f);
@@ -272,88 +263,282 @@ public sealed partial class SceneEditorController
             line.gameObject.AddComponent<Image>().color = Surface;
             foreach (var category in catalog.categories) CategoryTab(tabs, category);
         }
-        float listTop = y - 2f;
-
-        var bottom = NewRect("Abajo", panel);
-        bottom.anchorMin = Vector2.zero;
-        bottom.anchorMax = new Vector2(1f, 0f);
-        bottom.pivot = new Vector2(0.5f, 0f);
-        float by = 0f;
-
-        // Cámara: campo de visión, volver al encuadre de siempre, la persona y animar.
-        Heading(bottom, ref by, () => UiText.Get("editor.camera"));
-        var fovRow = Row(bottom, ref by, 18f);
-        var fovLabel = NewRect("Campo de visión", fovRow);
-        fovLabel.anchorMin = Vector2.zero;
-        fovLabel.anchorMax = new Vector2(0.34f, 1f);
-        fovLabel.offsetMin = fovLabel.offsetMax = Vector2.zero;
-        _fovText = Label(fovLabel, "", 12, TextAnchor.MiddleLeft, TextColor);
-        _fovSlider = Slider(fovRow, SceneCamera.MinFov, SceneCamera.MaxFov, SetFov);
-        var cameraRow = Grid(bottom, ref by, 3, 3, RowHeight);
-        Button(cameraRow, () => UiText.Get("editor.reset_view"), ResetCamera);
-        Toggle(cameraRow, () => UiText.Get("editor.person") + "  <b>P</b>", () => PersonCompositor.Visible = !PersonCompositor.Visible,
-            () => PersonCompositor.Visible);
-        Toggle(cameraRow, () => UiText.Get("editor.animate"), () => PieceAnimator.Paused = !PieceAnimator.Paused,
-            () => !PieceAnimator.Paused);
-
-        // La escena: deshacer, guardar, nueva, copia, borrar, archivos .matte y salir. (Duplicar y borrar una
-        // pieza están en el panel de la derecha, el de la pieza elegida.)
-        by -= 6f;
-        Heading(bottom, ref by, () => UiText.Get("editor.scene"));
-        var actions = Grid(bottom, ref by, 9, 3, RowHeight);
-        Button(actions, () => UiText.Get("editor.undo"), Undo);
-        Button(actions, () => UiText.Get("editor.redo"), Redo);
-        Button(actions, () => UiText.Get("editor.save"), Save);
-        Button(actions, () => UiText.Get("editor.new"), NewScene);
-        Button(actions, () => UiText.Get("editor.copy"), CopyScene);
-        _deleteLabel = Button(actions, () => UiText.Get("editor.delete"), DeleteScene).label;
-        Button(actions, () => UiText.Get("editor.import"), Import);
-        Button(actions, () => UiText.Get("editor.export"), Export);
-        Button(actions, () => UiText.Get("editor.exit"), Exit);
-        float bottomHeight = -by - Gap + Pad;
-        bottom.sizeDelta = new Vector2(0f, bottomHeight);
-
-        PieceList(panel, listTop, bottomHeight + 8f);
+        PieceList(panel, y - 2f, Pad);
         _thumbnails = catalog != null ? PieceThumbnails.Create(transform, catalog) : null;
         if (catalog != null && catalog.categories.Length > 0) ShowCategory(catalog.categories[0]);
 
-        Toolbar();
         BuildInspector();
 
-        // Ayuda: las teclas, al lado del panel, con el botón "?".
+        // Ayuda: las teclas, al lado del catálogo, con el botón "?" de la barra.
         _help = NewRect("Teclas", _canvas);
         _help.anchorMin = _help.anchorMax = _help.pivot = new Vector2(0f, 1f);
-        _help.anchoredPosition = new Vector2(PanelWidth + 8f, -52f); // bajo la barra de mover / girar / escalar
-        _help.sizeDelta = new Vector2(300f, 178f);
+        _help.anchoredPosition = new Vector2(PanelWidth + 8f, -TopBarHeight - 8f);
+        _help.sizeDelta = new Vector2(300f, 190f);
         _help.gameObject.AddComponent<Image>().color = PanelColor;
         var helpText = Localized(Label(_help, "", 11, TextAnchor.UpperLeft, TextColor), () => UiText.Get("editor.controls"));
         helpText.rectTransform.offsetMin = new Vector2(Pad, Pad);
         helpText.rectTransform.offsetMax = new Vector2(-Pad, -Pad);
         helpText.lineSpacing = 1.15f;
         _help.gameObject.SetActive(false);
+        _tip.SetAsLastSibling();
     }
 
-    // Mover / Girar / Escalar (W E R): arriba en el centro de la ventana, fuera del panel. El elegido, en menta.
-    void Toolbar()
+    // ---------- la barra de arriba ----------
+
+    const float TopBarHeight = 34f, IconSize = 28f, MenuButtonRoom = 122f;
+    static readonly Color Clear = new(0f, 0f, 0f, 0f);
+
+    void TopBar()
     {
-        const float width = 96f;
-        var bar = NewRect("Mover girar escalar", _canvas);
-        bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0.5f, 1f);
-        bar.anchoredPosition = new Vector2(0f, -10f);
-        bar.sizeDelta = new Vector2(3f * width + 2f * Gap + 8f, RowHeight + 8f);
+        var bar = NewRect("Barra", _canvas);
+        bar.anchorMin = new Vector2(0f, 1f);
+        bar.anchorMax = Vector2.one;
+        bar.pivot = new Vector2(0.5f, 1f);
+        bar.offsetMin = new Vector2(0f, -TopBarHeight);
+        bar.offsetMax = Vector2.zero;
         bar.gameObject.AddComponent<Image>().color = PanelColor;
-        var grid = bar.gameObject.AddComponent<GridLayoutGroup>();
-        grid.padding = new RectOffset(4, 4, 4, 4);
-        grid.cellSize = new Vector2(width, RowHeight);
-        grid.spacing = new Vector2(Gap, 0f);
-        grid.constraint = GridLayoutGroup.Constraint.FixedRowCount;
-        grid.constraintCount = 1;
-        Toggle(bar, () => UiText.Get("editor.move") + "  <b>W</b>", () => SetMode(SceneEditorGizmo.Mode.Move),
-            () => _gizmo.CurrentMode == SceneEditorGizmo.Mode.Move);
-        Toggle(bar, () => UiText.Get("editor.rotate") + "  <b>E</b>", () => SetMode(SceneEditorGizmo.Mode.Rotate),
-            () => _gizmo.CurrentMode == SceneEditorGizmo.Mode.Rotate);
-        Toggle(bar, () => UiText.Get("editor.scale") + "  <b>R</b>", () => SetMode(SceneEditorGizmo.Mode.Scale),
-            () => _gizmo.CurrentMode == SceneEditorGizmo.Mode.Scale);
+
+        // La escena: plegar el catálogo, el nombre (se cambia escribiendo), la capacidad, deshacer, rehacer, guardar
+        // y "…" con el resto (nueva, copia, borrar, archivos .matte y salir).
+        var scene = Group(bar, 0f, 6f);
+        _catalogIcon = IconButton(scene, "Icons/PanelClose", () => $"{UiText.Get("editor.catalog")}  <b>C</b>", ToggleCatalog).icon;
+        Separator(scene);
+        var name = Slot(scene, 150f, 24f);
+        _nameField = NameField(name);
+        ((RectTransform)_nameField.transform).offsetMax = Vector2.zero;
+        var capacity = Slot(scene, 40f, 24f);
+        _capacityText = Label(capacity, "", 11, TextAnchor.UpperCenter, TextColor);
+        var track = NewRect("Capacidad", capacity);
+        track.anchorMin = new Vector2(0f, 0f);
+        track.anchorMax = new Vector2(1f, 0f);
+        track.pivot = new Vector2(0.5f, 0f);
+        track.offsetMin = new Vector2(4f, 3f);
+        track.offsetMax = new Vector2(-4f, 6f);
+        track.gameObject.AddComponent<Image>().color = Surface;
+        var fill = NewRect("Lleno", track);
+        fill.anchorMin = Vector2.zero;
+        fill.anchorMax = new Vector2(0f, 1f);
+        fill.offsetMin = fill.offsetMax = Vector2.zero;
+        _capacityFill = fill.gameObject.AddComponent<Image>();
+        _capacityFill.raycastTarget = false;
+        capacity.gameObject.AddComponent<Image>().color = Clear; // para el aviso
+        Tip(capacity, () => UiText.Get("editor.capacity", _capacityPercent));
+        Separator(scene);
+        IconButton(scene, "Icons/Undo", () => $"{UiText.Get("editor.undo")}  <b>Ctrl+Z</b>", Undo);
+        IconButton(scene, "Icons/Redo", () => $"{UiText.Get("editor.redo")}  <b>Ctrl+Y</b>", Redo);
+        IconButton(scene, "Icons/Save", () => $"{UiText.Get("editor.save")}  <b>Ctrl+S</b>", Save);
+        var more = IconButton(scene, "Icons/More", () => UiText.Get("editor.scene"), OpenSceneMenu,
+            () => _sceneMenu != null && _sceneMenu.gameObject.activeSelf);
+        _moreButton = more.frame.rectTransform;
+
+        // Mover / Girar / Escalar (W E R), en el centro. El elegido, en menta.
+        var tools = Group(bar, 0.5f, 0f);
+        Tool(tools, "Icons/Move3d", "editor.move", "W", SceneEditorGizmo.Mode.Move);
+        Tool(tools, "Icons/Rotate3d", "editor.rotate", "E", SceneEditorGizmo.Mode.Rotate);
+        Tool(tools, "Icons/Scale3d", "editor.scale", "R", SceneEditorGizmo.Mode.Scale);
+
+        // La cámara: campo de visión, volver al encuadre de siempre, la persona y animar; y la ayuda.
+        var view = Group(bar, 1f, -MenuButtonRoom);
+        var fov = Slot(view, 150f, 24f);
+        var fovLabel = NewRect("Campo de visión", fov);
+        fovLabel.anchorMin = Vector2.zero;
+        fovLabel.anchorMax = new Vector2(0.42f, 1f);
+        fovLabel.offsetMin = fovLabel.offsetMax = Vector2.zero;
+        _fovText = Label(fovLabel, "", 11, TextAnchor.MiddleLeft, TextColor);
+        _fovSlider = Slider(fov, SceneCamera.MinFov, SceneCamera.MaxFov, SetFov, split: 0.44f);
+        IconButton(view, "Icons/ResetView", () => UiText.Get("editor.reset_view"), ResetCamera);
+        IconButton(view, "Icons/Person", () => $"{UiText.Get("editor.person")}  <b>P</b>",
+            () => PersonCompositor.Visible = !PersonCompositor.Visible, () => PersonCompositor.Visible);
+        IconButton(view, "Icons/Animate", () => UiText.Get("editor.animate"),
+            () => PieceAnimator.Paused = !PieceAnimator.Paused, () => !PieceAnimator.Paused);
+        Separator(view);
+        IconButton(view, "Icons/Help", () => UiText.Get("editor.keys"),
+            () => _help.gameObject.SetActive(!_help.gameObject.activeSelf), () => _help != null && _help.gameObject.activeSelf);
+    }
+
+    // Una fila de botones de la barra, a la izquierda (0), en el centro (0.5) o a la derecha (1).
+    RectTransform Group(RectTransform bar, float side, float x)
+    {
+        var group = NewRect("Grupo", bar);
+        group.anchorMin = group.anchorMax = group.pivot = new Vector2(side, 0.5f);
+        group.anchoredPosition = new Vector2(x, 0f);
+        group.sizeDelta = new Vector2(0f, IconSize);
+        var layout = group.gameObject.AddComponent<HorizontalLayoutGroup>();
+        layout.spacing = 2f;
+        layout.childAlignment = TextAnchor.MiddleCenter;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = layout.childForceExpandHeight = false;
+        group.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        return group;
+    }
+
+    RectTransform Slot(RectTransform group, float width, float height)
+    {
+        var slot = NewRect("Hueco", group);
+        var size = slot.gameObject.AddComponent<LayoutElement>();
+        size.preferredWidth = size.minWidth = width;
+        size.preferredHeight = size.minHeight = height;
+        return slot;
+    }
+
+    void Separator(RectTransform group)
+    {
+        var line = NewRect("Raya", Slot(group, 9f, 18f));
+        line.anchorMin = new Vector2(0.5f, 0f);
+        line.anchorMax = new Vector2(0.5f, 1f);
+        line.sizeDelta = new Vector2(1f, 0f);
+        line.gameObject.AddComponent<Image>().color = Surface;
+    }
+
+    // Un botón cuadrado con un icono (Lucide, en Shared/Resources/Icons). Su nombre sale debajo al pasar el ratón.
+    // Con `on`, se pinta en menta mientras su opción está activa.
+    (Image frame, RawImage icon) IconButton(RectTransform group, string icon, Func<string> tip, Action onClick, Func<bool> on = null)
+    {
+        var (frame, _) = Button(group, () => "", onClick, localized: false);
+        frame.color = Clear;
+        var size = frame.gameObject.AddComponent<LayoutElement>();
+        size.preferredWidth = size.preferredHeight = IconSize;
+        var picture = NewRect("Icono", frame.rectTransform);
+        picture.anchorMin = picture.anchorMax = picture.pivot = new Vector2(0.5f, 0.5f);
+        picture.sizeDelta = new Vector2(18f, 18f);
+        var image = picture.gameObject.AddComponent<RawImage>();
+        image.texture = Resources.Load<Texture2D>(icon);
+        image.raycastTarget = false;
+        if (on != null) _toggles.Add((frame, image, on, Clear));
+        Tip(frame.rectTransform, tip);
+        return (frame, image);
+    }
+
+    void Tool(RectTransform group, string icon, string name, string key, SceneEditorGizmo.Mode mode) =>
+        IconButton(group, icon, () => $"{UiText.Get(name)}  <b>{key}</b>", () => SetMode(mode), () => _gizmo.CurrentMode == mode);
+
+    void ToggleCatalog()
+    {
+        bool show = !_catalogPanel.gameObject.activeSelf;
+        _catalogPanel.gameObject.SetActive(show);
+        _catalogIcon.texture = Resources.Load<Texture2D>(show ? "Icons/PanelClose" : "Icons/PanelOpen");
+        _help.anchoredPosition = new Vector2(show ? PanelWidth + 8f : 8f, _help.anchoredPosition.y);
+    }
+
+    // ---------- el menú "…" de la escena ----------
+
+    void OpenSceneMenu()
+    {
+        if (_sceneMenu == null) BuildSceneMenu();
+        bool open = !_sceneMenu.gameObject.activeSelf;
+        _sceneBlocker.gameObject.SetActive(open);
+        _sceneMenu.gameObject.SetActive(open);
+        if (!open) return;
+        var corners = new Vector3[4];
+        _moreButton.GetWorldCorners(corners);
+        Vector2 local = _canvas.InverseTransformPoint(corners[0]);
+        _sceneMenu.anchoredPosition = local + new Vector2(0f, -4f);
+        _sceneBlocker.SetAsLastSibling();
+        _sceneMenu.SetAsLastSibling();
+        LayoutRebuilder.ForceRebuildLayoutImmediate(_sceneMenu); // si no, la primera vez mide 0 de alto un rato
+        _tip.gameObject.SetActive(false);
+    }
+
+    void CloseSceneMenu()
+    {
+        if (_sceneMenu == null) return;
+        _sceneMenu.gameObject.SetActive(false);
+        _sceneBlocker.gameObject.SetActive(false);
+    }
+
+    void BuildSceneMenu()
+    {
+        // Un clic fuera del menú lo cierra.
+        _sceneBlocker = NewRect("Fuera del menú", _canvas);
+        _sceneBlocker.anchorMin = Vector2.zero;
+        _sceneBlocker.anchorMax = Vector2.one;
+        _sceneBlocker.offsetMin = _sceneBlocker.offsetMax = Vector2.zero;
+        _sceneBlocker.gameObject.AddComponent<Image>().color = Clear;
+        _sceneBlocker.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(CloseSceneMenu);
+
+        _sceneMenu = NewRect("Menú de la escena", _canvas);
+        _sceneMenu.anchorMin = _sceneMenu.anchorMax = new Vector2(0.5f, 0.5f);
+        _sceneMenu.pivot = new Vector2(0f, 1f);
+        _sceneMenu.sizeDelta = new Vector2(176f, 0f);
+        _sceneMenu.gameObject.AddComponent<Image>().color = PanelColor;
+        var layout = _sceneMenu.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(4, 4, 4, 4);
+        layout.spacing = 1f;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+        _sceneMenu.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        MenuItem("Icons/New", () => UiText.Get("editor.new"), NewScene);
+        MenuItem("Icons/Copy", () => UiText.Get("editor.copy"), CopyScene);
+        // Borrar pide confirmación: el primer clic deja el menú abierto con "¿Seguro?".
+        _deleteLabel = MenuItem("Icons/Delete", () => UiText.Get("editor.delete"), DeleteScene, () => DeleteArmed);
+        MenuItem("Icons/Import", () => UiText.Get("editor.import"), Import);
+        MenuItem("Icons/Export", () => UiText.Get("editor.export"), Export);
+        MenuItem("Icons/Exit", () => UiText.Get("editor.exit"), Exit);
+    }
+
+    Text MenuItem(string icon, Func<string> text, Action onClick, Func<bool> keepOpen = null)
+    {
+        var (frame, label) = Button(_sceneMenu, text, () =>
+        {
+            onClick();
+            if (keepOpen == null || !keepOpen()) CloseSceneMenu();
+        });
+        frame.color = Clear;
+        frame.gameObject.AddComponent<LayoutElement>().preferredHeight = 26f;
+        label.alignment = TextAnchor.MiddleLeft;
+        label.rectTransform.offsetMin = new Vector2(30f, 0f);
+        var picture = NewRect("Icono", frame.rectTransform);
+        picture.anchorMin = picture.anchorMax = picture.pivot = new Vector2(0f, 0.5f);
+        picture.anchoredPosition = new Vector2(8f, 0f);
+        picture.sizeDelta = new Vector2(16f, 16f);
+        var image = picture.gameObject.AddComponent<RawImage>();
+        image.texture = Resources.Load<Texture2D>(icon);
+        image.raycastTarget = false;
+        return label;
+    }
+
+    // ---------- el aviso con el nombre de un botón ----------
+
+    void BuildTip()
+    {
+        _tip = NewRect("Aviso", _canvas);
+        _tip.anchorMin = _tip.anchorMax = new Vector2(0.5f, 0.5f);
+        _tip.pivot = new Vector2(0.5f, 1f);
+        _tip.gameObject.AddComponent<Image>().color = new Color(Background.r, Background.g, Background.b, 0.96f);
+        _tipText = Label(_tip, "", 11, TextAnchor.MiddleCenter, TextColor);
+        _tipText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        foreach (var graphic in _tip.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
+        _tip.gameObject.SetActive(false);
+    }
+
+    void Tip(RectTransform target, Func<string> text)
+    {
+        var hover = target.gameObject.AddComponent<PointerHover>();
+        hover.entered = () =>
+        {
+            _tipText.text = text();
+            float width = _tipText.preferredWidth + 16f;
+            _tip.sizeDelta = new Vector2(width, 20f);
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            Vector2 local = _canvas.InverseTransformPoint((corners[0] + corners[3]) * 0.5f);
+            float half = _canvas.rect.width * 0.5f - width * 0.5f - 4f;
+            _tip.anchoredPosition = new Vector2(Mathf.Clamp(local.x, -half, half), local.y - 4f);
+            _tip.gameObject.SetActive(true);
+            _tip.SetAsLastSibling();
+        };
+        hover.exited = () => _tip.gameObject.SetActive(false);
+    }
+
+    // Avisa cuando el ratón entra en un elemento de la interfaz o sale de él.
+    sealed class PointerHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        public Action entered, exited;
+        public void OnPointerEnter(PointerEventData eventData) => entered?.Invoke();
+        public void OnPointerExit(PointerEventData eventData) => exited?.Invoke();
+        void OnDisable() => exited?.Invoke(); // si el botón se esconde con el ratón encima
     }
 
     // Una pestaña de categoría: solo el texto, sin recuadro (así no se confunde con las piezas), y una raya menta
@@ -462,13 +647,6 @@ public sealed partial class SceneEditorController
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         grid.constraintCount = columns;
         return rect;
-    }
-
-    // Un botón que se pinta en menta mientras `on` diga que su opción está activa.
-    void Toggle(RectTransform parent, Func<string> text, Action onClick, Func<bool> on, int size = 12)
-    {
-        var (frame, label) = Button(parent, text, onClick, size: size);
-        _toggles.Add((frame, label, on));
     }
 
     (Image frame, Text label) Button(RectTransform parent, Func<string> text, Action onClick, bool localized = true, int size = 12)

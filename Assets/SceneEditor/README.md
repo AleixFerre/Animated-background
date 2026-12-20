@@ -18,8 +18,11 @@ título y las fechas); el id es un GUID sin guiones. En el menú, la pestaña **
 enseña con su miniatura: clic para usarla de fondo, **Editar** para abrirla en el editor y **+ Nueva escena**. Con las
 flechas van detrás de los fondos de Matte Studio, y el programa recuerda también si la última elegida era una de estas.
 
-En el editor, el nombre se cambia arriba del panel, y en **Escena**: deshacer, rehacer, guardar, **Nueva**, **Copiar**,
-**Borrar** (pide un segundo clic: "¿Seguro?"), importar, exportar y salir. **Importar** no pisa la escena abierta: el
+En el editor, a la izquierda solo está el **catálogo**, que se pliega (botón de arriba a la izquierda o C) para ver la
+escena entera. Todo lo demás va en una barra fina arriba, con iconos (Lucide) y su nombre y tecla al pasar el ratón: a la
+izquierda el nombre de la escena (se cambia escribiendo), la capacidad, deshacer, rehacer, guardar y **…** con **Nueva**,
+**Copiar**, **Borrar** (pide un segundo clic: "¿Seguro?"), importar, exportar y salir; en el centro mover / girar /
+escalar; a la derecha la cámara (campo de visión, reencuadrar, persona, animar) y la ayuda con las teclas. **Importar** no pisa la escena abierta: el
 archivo pasa a ser una escena nueva de la lista, con su título. La miniatura se hace al guardar (cada 10 s si hay
 cambios, al salir, con Ctrl+S).
 
@@ -52,11 +55,11 @@ nueva sale al azar y se guarda, así dos piezas iguales no se mueven a la vez.
 - **Piezas**: clic para elegir una (la caja de sus mallas más cercana bajo el ratón), arrastrar para moverla a la misma
   distancia, rueda para acercarla o alejarla, Mayús + rueda para el tamaño, Supr para borrarla, Ctrl+D duplicar.
 - **Controles en pantalla** (`Scripts/SceneEditorGizmo.cs`, dibujados con `GizmoLines`): W flechas para mover por un eje,
-  E aros para girar, R tirador para escalar. También con la barra Mover / Girar / Escalar de arriba en el centro de la
-  ventana, que deja marcado el modo elegido.
+  E aros para girar, R tirador para escalar. También con los tres iconos del centro de la barra de arriba, que dejan
+  marcado el modo elegido.
 - **Cámara**: es parte de la escena (`SceneDoc.camera`: posición, giro y campo de visión). Botón derecho para mirar y,
   con él pulsado, W A S D / Q E para volar (Mayús más rápido); botón central para desplazarla; rueda sin pieza elegida
-  para avanzar. Campo de visión (15–90°) y **Reencuadrar** en el panel.
+  para avanzar. Campo de visión (15–90°) y **Reencuadrar** a la derecha de la barra de arriba.
 - **Persona**: oculta mientras se edita; el botón **Persona** (o P) la muestra. Al salir vuelve como estaba.
 - Ctrl+Z / Ctrl+Y deshacer y rehacer (100 pasos, también los cambios de cámara), Ctrl+S guardar.
 - La escena es un `SceneDoc` (`Scripts/SceneDoc.cs`): solo ids del catálogo con posición, giro, tamaño y animaciones, y la
@@ -65,7 +68,7 @@ nueva sale al azar y se guarda, así dos piezas iguales no se mueven a la vez.
 
 ## Archivo .matte
 
-**Exportar** / **Importar** en el panel (`Scripts/SceneEditorController.Files.cs`). Es un zip con exactamente tres partes
+**Exportar** / **Importar** en el menú **…** de la barra (`Scripts/SceneEditorController.Files.cs`). Es un zip con exactamente tres partes
 (`Scripts/MattePackage.cs`):
 
 | Parte | Qué es |
@@ -89,7 +92,7 @@ hilo propio en Windows, `osascript` en macOS, `zenity` o `kdialog` en Linux. Emp
 `Catalog/PieceCatalog.asset`, que hace el builder copiando objetos de las escenas de los fondos (sin los scripts que los
 desplazan; los que solo los animan en su sitio se quedan). **Los ids no se cambian ni se borran nunca**: las escenas
 guardadas los usan. La categoría es lo que va antes de la `/` y sale como pestaña (solo texto, subrayada la elegida) en
-el panel; debajo, las piezas de la categoría en una lista de dos columnas con barra de desplazamiento, cada una con su
+el catálogo; debajo, las piezas de la categoría en una lista de dos columnas con barra de desplazamiento, cada una con su
 miniatura y el nombre. Los nombres traducidos son las claves `piece.<id>` y `category.<categoría>` de la tabla UI
 (`Editor/SceneEditorStrings.cs` añade las que falten).
 

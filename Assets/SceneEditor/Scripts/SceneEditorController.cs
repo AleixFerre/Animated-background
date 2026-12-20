@@ -255,6 +255,7 @@ public sealed partial class SceneEditorController : MonoBehaviour
         else if (!ctrl && keyboard.wKey.wasPressedThisFrame) SetMode(SceneEditorGizmo.Mode.Move);
         else if (!ctrl && keyboard.eKey.wasPressedThisFrame) SetMode(SceneEditorGizmo.Mode.Rotate);
         else if (!ctrl && keyboard.rKey.wasPressedThisFrame) SetMode(SceneEditorGizmo.Mode.Scale);
+        else if (!ctrl && keyboard.cKey.wasPressedThisFrame) ToggleCatalog();
     }
 
     void SetMode(SceneEditorGizmo.Mode mode)

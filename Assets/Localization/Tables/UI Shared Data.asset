@@ -1040,6 +1040,14 @@ MonoBehaviour:
     m_Key: piece.animals/fox
     m_Metadata:
       m_Items: []
+  - m_Id: 319002407591936
+    m_Key: editor.catalog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319002453729280
+    m_Key: editor.keys
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -1036,6 +1036,14 @@ MonoBehaviour:
     m_Localized: Fox
     m_Metadata:
       m_Items: []
+  - m_Id: 319002407591936
+    m_Localized: Catalog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319002453729280
+    m_Localized: Keys
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1018,6 +1018,14 @@ MonoBehaviour:
     m_Localized: Raposa
     m_Metadata:
       m_Items: []
+  - m_Id: 319002407591936
+    m_Localized: "Cat\xE1logo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 319002453729280
+    m_Localized: Teclas
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
