@@ -480,7 +480,7 @@ TEST_SEED = hashlib.sha256(b"Matte Studio matte-corpus TEST signing key. Not sec
 OTHER_SEED = hashlib.sha256(b"Matte Studio matte-corpus OTHER test key, not in the trusted list.").digest()
 
 
-def signed(seed=TEST_SEED, signature_edit=None, manifest_edit_after=None):
+def signed(seed=TEST_SEED, signature_edit=None, manifest_edit_after=None, scene_edit_after=None):
     scene_bytes = encode_scene(TYPICAL)
     man = manifest(scene_bytes, THUMB, "Islands at sunset", id="3f6c1e2a-8a51-4c1b-9d7e-2b0c5f1a9e44", version=1,
                    author="a_TEST0001", remixable=True)
@@ -490,6 +490,8 @@ def signed(seed=TEST_SEED, signature_edit=None, manifest_edit_after=None):
         signature = signature_edit(signature)
     if manifest_edit_after:
         man_bytes = manifest_edit_after(man_bytes)
+    if scene_edit_after:
+        scene_bytes = scene_edit_after(scene_bytes)
     entries = [Entry("manifest.json", man_bytes), Entry("scene.json", scene_bytes),
                Entry("thumbnail.png", THUMB, STORED), Entry("signature", signature, STORED)]
     return build_zip(entries)
@@ -500,12 +502,14 @@ def signed(seed=TEST_SEED, signature_edit=None, manifest_edit_after=None):
 CASES = []
 
 
-def case(path, expect, reason, description, data, facts=None, note=None, also=None, pending=False):
+def case(path, expect, reason, description, data, facts=None, note=None, also=None, pending=False, trusted_keys=None):
     entry = {"file": path, "expect": expect, "reason": reason, "description": description}
     if also:
         entry["alsoAccepted"] = also
     if pending:
         entry["pending"] = True
+    if trusted_keys:
+        entry["trustedKeys"] = trusted_keys
     if facts:
         entry["facts"] = facts
     if note:
@@ -835,18 +839,21 @@ def build_cases():
          "A thumbnail with a valid PNG signature and IHDR (480x270) followed by garbage: only the header is checked.",
          matte(thumb=header_only), facts(pieces=4, cameraFov=48), note=q)
 
-    # ----- signed: Workshop signatures (design only; the app doesn't check them yet) -----
-    sp = "Pending: signatures are not implemented in the app yet. Trusted key: signed/test-keys.json (TEST ONLY)."
+    # ----- signed: Workshop signatures, checked trusting only the TEST keys of signed/test-keys.json -----
+    sk = "signed/test-keys.json"
     case("signed/signed.matte", "ok", "signed", "Four parts: the three of today plus signature (Ed25519 over the manifest.json bytes).",
-         signed(), facts("Islands at sunset", 4, cameraFov=48), note=sp, pending=True)
+         signed(), facts("Islands at sunset", 4, cameraFov=48), trusted_keys=sk)
     case("signed/bad-signature.matte", "invalid", "bad_signature", "The signature has one bit flipped.",
-         signed(signature_edit=lambda s: s[:40] + bytes([s[40] ^ 1]) + s[41:]), note=sp, pending=True)
+         signed(signature_edit=lambda s: s[:40] + bytes([s[40] ^ 1]) + s[41:]), trusted_keys=sk)
     case("signed/untrusted-key.matte", "invalid", "untrusted_key", "Signed with a key that is not in the trusted list.",
-         signed(seed=OTHER_SEED), note=sp, pending=True)
+         signed(seed=OTHER_SEED), trusted_keys=sk)
     case("signed/manifest-changed.matte", "invalid", "signature_mismatch", "The manifest title was changed after signing.",
-         signed(manifest_edit_after=lambda m: replace_once(m, b"Islands at sunset", b"Islands at sunrise")), note=sp, pending=True)
+         signed(manifest_edit_after=lambda m: replace_once(m, b"Islands at sunset", b"Islands at sunrise")), trusted_keys=sk)
     case("signed/signature-wrong-length.matte", "invalid", "signature_length", "The signature is 63 bytes instead of 64.",
-         signed(signature_edit=lambda s: s[:63]), note=sp, pending=True)
+         signed(signature_edit=lambda s: s[:63]), trusted_keys=sk)
+    case("signed/scene-changed.matte", "invalid", "hash_mismatch",
+         "The signature and manifest are intact but scene.json was changed after signing: its hash no longer matches.",
+         signed(scene_edit_after=lambda b: replace_once(b, b'"fov":48', b'"fov":49')), trusted_keys=sk)
 
 
 def test_keys():
@@ -865,6 +872,7 @@ def expected():
         "corpus": 1,
         "about": "One entry per file. expect: ok, or the error code (MattePackage.Problem in snake_case). "
                  "alsoAccepted: other codes that are also right. pending: not checked yet (feature not implemented). "
+                 "trustedKeys: a signed file, loaded trusting only the 'trusted' keys of that file (TEST keys). "
                  "facts: what a good file must read as. See README.md.",
         "codes": {
             "ok": "The file is accepted.",

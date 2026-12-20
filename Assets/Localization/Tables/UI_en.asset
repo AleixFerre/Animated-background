@@ -1036,6 +1036,314 @@ MonoBehaviour:
     m_Localized: Fox
     m_Metadata:
       m_Items: []
+  - m_Id: 302800503300211
+    m_Localized: Community
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300212
+    m_Localized: Explore the Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300213
+    m_Localized: Publish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300214
+    m_Localized: Update
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300215
+    m_Localized: Remove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300216
+    m_Localized: Update
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300217
+    m_Localized: Removed from this computer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300218
+    m_Localized: "Updated \u201C{0}\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300219
+    m_Localized: 'The Workshop isn''t set up in this build of Matte Studio.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300220
+    m_Localized: My publications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300221
+    m_Localized: Explore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300222
+    m_Localized: "Search scenes\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300223
+    m_Localized: Search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300224
+    m_Localized: 'Every scene is reviewed before it appears, and downloads are checked against the Workshop''s signature.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300225
+    m_Localized: Signed in as {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300226
+    m_Localized: Sign out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300227
+    m_Localized: Signed out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300228
+    m_Localized: Delete account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300229
+    m_Localized: Sign in with Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300230
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300231
+    m_Localized: "Loading\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300232
+    m_Localized: No scenes match that search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300233
+    m_Localized: There are no scenes in the Workshop yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300234
+    m_Localized: "Page {0} of {1} \xB7 {2} scenes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300235
+    m_Localized: deleted account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300236
+    m_Localized: Install
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300237
+    m_Localized: Installed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300238
+    m_Localized: Report
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300239
+    m_Localized: "Installing \u201C{0}\u201D\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300240
+    m_Localized: "Installed \u201C{0}\u201D: it's in Community"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300241
+    m_Localized: Sign in to see your publications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300242
+    m_Localized: 'Sign-in isn''t set up in this build of Matte Studio.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300243
+    m_Localized: 'You haven''t published anything yet. Use Publish on a scene in My scenes.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300244
+    m_Localized: New versions are reviewed before they replace the published one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300245
+    m_Localized: "Published (version {0}) \xB7 version {1} waiting for review"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300246
+    m_Localized: Published (version {0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300247
+    m_Localized: Version {0} waiting for review
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300248
+    m_Localized: Withdraw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300249
+    m_Localized: Withdrawn from the Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300250
+    m_Localized: "Finish signing in in your browser\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300251
+    m_Localized: "Update \u201C{0}\u201D in the Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300252
+    m_Localized: "Publish \u201C{0}\u201D to the Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300253
+    m_Localized: Description (optional)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300254
+    m_Localized: Others can remix it
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300255
+    m_Localized: Yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300256
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300257
+    m_Localized: 'By publishing, you confirm the scene is your own work and let anyone download it to use in Matte Studio. It''s reviewed before it appears.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300258
+    m_Localized: Send update
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300259
+    m_Localized: Send for review
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300260
+    m_Localized: "Uploading\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300261
+    m_Localized: 'Sent: version {0} is waiting for review'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300262
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300263
+    m_Localized: Not in the Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300264
+    m_Localized: "Report \u201C{0}\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300265
+    m_Localized: 'What''s wrong with this scene?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300266
+    m_Localized: Sign in to report a scene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300267
+    m_Localized: Send report
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300268
+    m_Localized: 'Write what''s wrong first'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300269
+    m_Localized: 'Thanks: we''ll take a look'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300270
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300271
+    m_Localized: Delete your Workshop account?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300272
+    m_Localized: 'Scenes waiting for review are deleted. Published scenes stay, without your name. Your scenes on this computer aren''t touched.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300273
+    m_Localized: Delete account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300274
+    m_Localized: Account deleted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300275
+    m_Localized: 'You''re signed in. You can close this tab and go back to Matte Studio.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300276
+    m_Localized: 'Sign-in didn''t finish. You can close this tab.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300277
+    m_Localized: Open and save the scene in the editor first, so it has a thumbnail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300278
+    m_Localized: Sign-in cancelled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300279
+    m_Localized: 'Couldn''t sign in with Google'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300280
+    m_Localized: 'The Workshop''s list couldn''t be verified'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300281
+    m_Localized: 'The download doesn''t match the Workshop: it wasn''t installed'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300282
+    m_Localized: 'Can''t reach the Workshop. Check your connection.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300283
+    m_Localized: The Workshop is waking up. Try again in a moment.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300284
+    m_Localized: 'The original scene doesn''t allow remixes'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300285
+    m_Localized: Too many tries. Wait a bit and try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300286
+    m_Localized: 'That scene isn''t in the Workshop any more'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300287
+    m_Localized: Something went wrong with the Workshop
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

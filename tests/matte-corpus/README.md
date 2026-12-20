@@ -16,6 +16,10 @@ For every entry of [`expected.json`](expected.json) whose `pending` is not `true
 | `too_big` | Over a size limit. | `MattePackage.Problem.TooBig` |
 | `newer` | Made with a newer version: unknown format, piece, animation, parameter or environment. | `MattePackage.Problem.Newer` |
 
+An entry with `trustedKeys` (all of `signed/`) is a signed file: load it trusting only the `trusted` public keys
+of that file (TEST keys, see [Signed files](#signed-files-signed)), never the real ones. A signed `ok` must also come
+out as signed (with its id and version), and the same file must be `invalid` for a loader with the real keys.
+
 The codes are the `MattePackage.Problem` values in snake_case. A crash, a hang, or any other exception is a failure.
 Every bad file has exactly one thing wrong, so the expected code doesn't depend on the order of the checks.
 
@@ -38,7 +42,7 @@ names and logs, not part of the contract) and a one-line `description`. `facts` 
 | `good/` | Valid files: minimal, typical, animated, every limit at its exact maximum (300 pieces, 3 animations a piece, scene.json 65536 bytes, manifest.json 4096, thumbnail 524288 bytes and 1920×1080, package 1048576 bytes), remix, titles to clean, JSON forms. | yes |
 | `bad/` | One fault each: not a zip, truncated, too big, wrong number of entries, repeated entry, `../` and absolute paths, zip bombs (honest and lying sizes), unsupported compression, manifest and hash problems, fake or giant thumbnails, JSON syntax (NaN, Infinity, 1e400, duplicate keys, depth, BOM, invalid UTF-8...) and every scene rule. | yes |
 | `quirks/` | What the C# code does today where that looks debatable (see [Known quirks](#known-quirks)). Implementations must match them until the rule changes, here and in both implementations at once. | yes |
-| `signed/` | Workshop signatures, from the design: not implemented yet. | no (`pending`) |
+| `signed/` | Workshop signatures: a good signed file, a flipped bit, an untrusted key, the manifest or scene.json changed after signing, a 63-byte signature. | yes (`trustedKeys`) |
 
 `generate.py` writes every file and `expected.json`; the `.matte` files are committed so other repositories can pin
 the corpus to a commit. Two files are 1 MiB (the package size limit and one byte over it); they are almost all zeros
@@ -55,7 +59,8 @@ Unity -batchmode -quit -projectPath . -executeMethod MatteCorpusCheck.RunFromCom
 ```
 
 **API:** `bun test` reads `expected.json` from a copy of this folder pinned to a commit of this repository, loads each
-file through the same validation as `POST /scenes`, maps the error to one of the codes above and compares. Piece,
+file through the same validation as `POST /scenes` (the `trustedKeys` ones through its signed-package check, trusting
+that file's keys), maps the error to one of the codes above and compares. Piece,
 animation and environment ids come from [`catalog/catalog.json`](../../catalog/catalog.json).
 
 ## Regenerating
@@ -77,7 +82,8 @@ in `generate.py` (a case for it, and its expected code) and, right after, in the
 From `MattePackage.Unpack` and `SceneDoc.Read(json, strict: true, ...)`:
 
 - Package at most 1 MiB. A zip with exactly three entries, named exactly `manifest.json`, `scene.json` and
-  `thumbnail.png` (no folders, no other names, no repeats). Stored or deflate only.
+  `thumbnail.png` (no folders, no other names, no repeats), or four with `signature` (see below). Stored or deflate
+  only.
 - Each part read counting real bytes, not trusting the sizes the zip declares: manifest ≤ 4096, scene ≤ 65536,
   thumbnail ≤ 524288 bytes (`too_big`).
 - Text is strict UTF-8 (a BOM is not skipped).
@@ -121,14 +127,22 @@ whose hash doesn't match (`invalid`). Both are safe.
 
 ## Signed files (`signed/`)
 
-From the Workshop design: a published `.matte` carries a fourth entry, `signature`, with the 64-byte Ed25519
-signature (RFC 8032) of the exact bytes of `manifest.json`, made by the API when a scene is accepted. Neither the app nor
-the format code has this yet, so these cases are `pending` and today's loader rejects them all as `invalid` (four
-entries). Their `expect` is what a loader that trusts the key in [`signed/test-keys.json`](signed/test-keys.json) must
-say.
+A scene published in the Workshop carries a fourth entry, `signature`: the 64-byte Ed25519 signature (RFC 8032) of
+the exact bytes of `manifest.json`, made by the API when the scene is accepted. The manifest lists the other two
+parts with their SHA-256, so the signature covers the whole scene. The rules (`MattePackage.Unpack` with a list of
+trusted keys):
+
+- `signature` is at most 1024 bytes when read, and must be exactly 64. It is checked against every trusted key
+  before `manifest.json` is parsed; a signature no trusted key made, a wrong length or a changed manifest is
+  `invalid`. Then the file is checked like an unsigned one (hashes, thumbnail, scene).
+- Only a signed file reads the Workshop fields of the manifest (`id`, `version`, `author`, `remixable`, `remixOf`,
+  `published`, `description`); in an unsigned file they mean nothing.
+- With no trusted keys (the repository's `WorkshopKeys.PublicKeys` is empty until the real key is pasted in), every
+  signed file is `invalid`.
 
 **`signed/test-keys.json` holds TEST keys**, derived from public strings in `generate.py`: anyone can sign with them.
-They exist only so the corpus is reproducible. Never put them in a real build or in the API's configuration.
+They exist only so the corpus is reproducible: `MatteCorpusCheck` loads the `signed/` files with them and also
+checks that the app's own keys reject them. Never put them in a real build or in the API's configuration.
 
 ## catalog.json
 

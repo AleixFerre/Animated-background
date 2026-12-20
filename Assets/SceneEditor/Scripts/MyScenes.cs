@@ -11,7 +11,8 @@ using UnityEngine;
 /// Cada una en su carpeta, persistentDataPath/Scenes/&lt;id&gt;/:
 ///   scene.json      el <see cref="SceneDoc"/>
 ///   thumbnail.png   la miniatura (la de la cámara de la escena, sin la persona), si ya la tiene
-///   info.json       título y fechas
+///   info.json       título y fechas, y lo del Workshop: su id allí si se ha publicado, la descripción y si se
+///                   puede remezclar (lo que se puso al publicarla, para la próxima versión)
 /// El id es un GUID sin guiones: solo letras y números, así no se puede salir de la carpeta.
 ///
 /// El borrador único de la versión anterior (Drafts/draft.json) pasa a ser la primera escena.
@@ -25,6 +26,11 @@ public static class MyScenes
         public string id;
         public string title;
         public DateTime created, modified;
+        /// <summary>Id de la escena en el Workshop si ya se ha subido (las siguientes subidas son versiones nuevas
+        /// de esa), o null.</summary>
+        public string workshopId;
+        public string description = "";
+        public bool remixable = true;
     }
 
     /// <summary>Alguna escena se ha creado, cambiado de nombre, guardado o borrado.</summary>
@@ -129,6 +135,18 @@ public static class MyScenes
         Changed?.Invoke();
     }
 
+    /// <summary>Lo del Workshop de esa escena: su id allí (null: se olvida) y lo que se puso al publicarla.</summary>
+    public static void SetWorkshop(string id, string workshopId, string description, bool remixable)
+    {
+        var entry = Find(id);
+        if (entry == null) return;
+        entry.workshopId = string.IsNullOrEmpty(workshopId) ? null : workshopId;
+        entry.description = MattePackage.CleanText(description, MattePackage.MaxDescriptionLength);
+        entry.remixable = remixable;
+        WriteInfo(entry);
+        Changed?.Invoke();
+    }
+
     public static void Rename(string id, string title)
     {
         var entry = Find(id);
@@ -189,6 +207,9 @@ public static class MyScenes
             entry.title = MattePackage.CleanTitle(info?.title);
             entry.created = Date(info?.created, fallback);
             entry.modified = Date(info?.modified, fallback);
+            entry.workshopId = WorkshopIndex.IsSceneId(info?.workshopId) ? info.workshopId : null;
+            entry.description = MattePackage.CleanText(info?.description, MattePackage.MaxDescriptionLength);
+            entry.remixable = info == null || !info.notRemixable;
         }
         catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException)
         {
@@ -203,6 +224,9 @@ public static class MyScenes
         title = entry.title,
         created = entry.created.ToString("o"),
         modified = entry.modified.ToString("o"),
+        workshopId = entry.workshopId ?? "",
+        description = entry.description ?? "",
+        notRemixable = !entry.remixable,
     }, true));
 
     static DateTime Date(string text, DateTime fallback) =>
@@ -247,5 +271,9 @@ public static class MyScenes
         public string title;
         public string created;
         public string modified;
+        public string workshopId;
+        public string description;
+        // Al revés, para que las escenas de antes (sin el campo) salgan remezclables.
+        public bool notRemixable;
     }
 }

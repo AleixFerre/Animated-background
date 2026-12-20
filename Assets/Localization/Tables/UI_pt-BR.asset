@@ -1018,6 +1018,314 @@ MonoBehaviour:
     m_Localized: Raposa
     m_Metadata:
       m_Items: []
+  - m_Id: 302800503300211
+    m_Localized: Comunidade
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300212
+    m_Localized: Explorar o Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300213
+    m_Localized: Publicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300214
+    m_Localized: Atualizar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300215
+    m_Localized: Remover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300216
+    m_Localized: Atualizar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300217
+    m_Localized: Removida deste computador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300218
+    m_Localized: "Atualizada \u201C{0}\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300219
+    m_Localized: "O Workshop n\xE3o est\xE1 configurado nesta vers\xE3o do Matte Studio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300220
+    m_Localized: "Minhas publica\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300221
+    m_Localized: Explorar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300222
+    m_Localized: "Buscar cenas\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300223
+    m_Localized: Buscar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300224
+    m_Localized: "Cada cena \xE9 revisada antes de aparecer, e os downloads s\xE3o verificados com a assinatura do Workshop."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300225
+    m_Localized: Conectado como {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300226
+    m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300227
+    m_Localized: "Voc\xEA saiu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300228
+    m_Localized: Excluir conta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300229
+    m_Localized: Entrar com o Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300230
+    m_Localized: Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300231
+    m_Localized: "Carregando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300232
+    m_Localized: "Nenhuma cena corresponde \xE0 busca"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300233
+    m_Localized: "Ainda n\xE3o h\xE1 cenas no Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300234
+    m_Localized: "P\xE1gina {0} de {1} \xB7 {2} cenas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300235
+    m_Localized: "conta exclu\xEDda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300236
+    m_Localized: Instalar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300237
+    m_Localized: Instalada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300238
+    m_Localized: Denunciar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300239
+    m_Localized: "Instalando \u201C{0}\u201D\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300240
+    m_Localized: "Instalada \u201C{0}\u201D: est\xE1 em Comunidade"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300241
+    m_Localized: "Entre para ver suas publica\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300242
+    m_Localized: "O login n\xE3o est\xE1 configurado nesta vers\xE3o do Matte Studio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300243
+    m_Localized: "Voc\xEA ainda n\xE3o publicou nada. Use Publicar em uma cena de Minhas cenas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300244
+    m_Localized: "As novas vers\xF5es s\xE3o revisadas antes de substituir a publicada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300245
+    m_Localized: "Publicada (vers\xE3o {0}) \xB7 vers\xE3o {1} aguardando revis\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300246
+    m_Localized: "Publicada (vers\xE3o {0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300247
+    m_Localized: "Vers\xE3o {0} aguardando revis\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300248
+    m_Localized: Retirar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300249
+    m_Localized: Retirada do Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300250
+    m_Localized: "Termine de entrar no navegador\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300251
+    m_Localized: "Atualizar \u201C{0}\u201D no Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300252
+    m_Localized: "Publicar \u201C{0}\u201D no Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300253
+    m_Localized: "Descri\xE7\xE3o (opcional)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300254
+    m_Localized: "Outros podem remix\xE1-la"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300255
+    m_Localized: Sim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300256
+    m_Localized: "N\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300257
+    m_Localized: "Ao publicar, voc\xEA confirma que a cena \xE9 obra sua e permite que qualquer pessoa a baixe para usar no Matte Studio. Ela \xE9 revisada antes de aparecer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300258
+    m_Localized: "Enviar atualiza\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300259
+    m_Localized: "Enviar para revis\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300260
+    m_Localized: "Enviando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300261
+    m_Localized: "Enviada: a vers\xE3o {0} est\xE1 aguardando revis\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300262
+    m_Localized: Fechar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300263
+    m_Localized: "N\xE3o est\xE1 no Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300264
+    m_Localized: "Denunciar \u201C{0}\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300265
+    m_Localized: "Qual \xE9 o problema desta cena?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300266
+    m_Localized: Entre para denunciar uma cena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300267
+    m_Localized: "Enviar den\xFAncia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300268
+    m_Localized: "Escreva primeiro qual \xE9 o problema"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300269
+    m_Localized: 'Obrigado: vamos dar uma olhada'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300270
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300271
+    m_Localized: Excluir sua conta do Workshop?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300272
+    m_Localized: "As cenas aguardando revis\xE3o s\xE3o exclu\xEDdas. As publicadas continuam, sem o seu nome. Suas cenas neste computador n\xE3o s\xE3o afetadas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300273
+    m_Localized: Excluir conta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300274
+    m_Localized: "Conta exclu\xEDda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300275
+    m_Localized: "Voc\xEA entrou. Pode fechar esta aba e voltar ao Matte Studio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300276
+    m_Localized: "O login n\xE3o foi conclu\xEDdo. Pode fechar esta aba."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300277
+    m_Localized: Abra e salve a cena no editor primeiro, para que ela tenha miniatura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300278
+    m_Localized: Login cancelado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300279
+    m_Localized: "N\xE3o foi poss\xEDvel entrar com o Google"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300280
+    m_Localized: "N\xE3o foi poss\xEDvel verificar a lista do Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300281
+    m_Localized: "O download n\xE3o corresponde ao Workshop: n\xE3o foi instalado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300282
+    m_Localized: "N\xE3o foi poss\xEDvel acessar o Workshop. Verifique sua conex\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300283
+    m_Localized: "O Workshop est\xE1 acordando. Tente de novo em instantes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300284
+    m_Localized: "A cena original n\xE3o permite remixes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300285
+    m_Localized: Tentativas demais. Espere um pouco e tente de novo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300286
+    m_Localized: "Essa cena n\xE3o est\xE1 mais no Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300287
+    m_Localized: Algo deu errado com o Workshop
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1,6 +1,6 @@
 {
   "corpus": 1,
-  "about": "One entry per file. expect: ok, or the error code (MattePackage.Problem in snake_case). alsoAccepted: other codes that are also right. pending: not checked yet (feature not implemented). facts: what a good file must read as. See README.md.",
+  "about": "One entry per file. expect: ok, or the error code (MattePackage.Problem in snake_case). alsoAccepted: other codes that are also right. pending: not checked yet (feature not implemented). trustedKeys: a signed file, loaded trusting only the 'trusted' keys of that file (TEST keys). facts: what a good file must read as. See README.md.",
   "codes": {
     "ok": "The file is accepted.",
     "invalid": "Not a .matte, or broken or tampered with (MattePackage.Problem.Invalid).",
@@ -983,7 +983,7 @@
       "expect": "ok",
       "reason": "signed",
       "description": "Four parts: the three of today plus signature (Ed25519 over the manifest.json bytes).",
-      "pending": true,
+      "trustedKeys": "signed/test-keys.json",
       "facts": {
         "title": "Islands at sunset",
         "pieces": 4,
@@ -991,40 +991,42 @@
         "sceneFormat": 1,
         "environment": "env/sunset",
         "cameraFov": 48
-      },
-      "note": "Pending: signatures are not implemented in the app yet. Trusted key: signed/test-keys.json (TEST ONLY)."
+      }
     },
     {
       "file": "signed/bad-signature.matte",
       "expect": "invalid",
       "reason": "bad_signature",
       "description": "The signature has one bit flipped.",
-      "pending": true,
-      "note": "Pending: signatures are not implemented in the app yet. Trusted key: signed/test-keys.json (TEST ONLY)."
+      "trustedKeys": "signed/test-keys.json"
     },
     {
       "file": "signed/untrusted-key.matte",
       "expect": "invalid",
       "reason": "untrusted_key",
       "description": "Signed with a key that is not in the trusted list.",
-      "pending": true,
-      "note": "Pending: signatures are not implemented in the app yet. Trusted key: signed/test-keys.json (TEST ONLY)."
+      "trustedKeys": "signed/test-keys.json"
     },
     {
       "file": "signed/manifest-changed.matte",
       "expect": "invalid",
       "reason": "signature_mismatch",
       "description": "The manifest title was changed after signing.",
-      "pending": true,
-      "note": "Pending: signatures are not implemented in the app yet. Trusted key: signed/test-keys.json (TEST ONLY)."
+      "trustedKeys": "signed/test-keys.json"
     },
     {
       "file": "signed/signature-wrong-length.matte",
       "expect": "invalid",
       "reason": "signature_length",
       "description": "The signature is 63 bytes instead of 64.",
-      "pending": true,
-      "note": "Pending: signatures are not implemented in the app yet. Trusted key: signed/test-keys.json (TEST ONLY)."
+      "trustedKeys": "signed/test-keys.json"
+    },
+    {
+      "file": "signed/scene-changed.matte",
+      "expect": "invalid",
+      "reason": "hash_mismatch",
+      "description": "The signature and manifest are intact but scene.json was changed after signing: its hash no longer matches.",
+      "trustedKeys": "signed/test-keys.json"
     }
   ]
 }

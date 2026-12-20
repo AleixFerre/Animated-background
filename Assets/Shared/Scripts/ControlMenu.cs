@@ -11,8 +11,9 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Menú del programa, solo en su ventana (no sale en la videollamada): el fondo, con una miniatura
-/// por escena (dos pestañas: los fondos de Matte Studio y "Mis escenas", las del editor,
-/// <see cref="MyScenes"/>), y la cámara, con las webcams del ordenador y la persona de prueba. Abajo, qué
+/// por escena (tres pestañas: los fondos de Matte Studio, "Mis escenas", las del editor,
+/// <see cref="MyScenes"/>, y "Comunidad", las bajadas del Workshop, <see cref="CommunityScenes"/>; el Workshop
+/// y publicar están en ControlMenu.Workshop.cs), y la cámara, con las webcams del ordenador y la persona de prueba. Abajo, qué
 /// hace la X de la ventana (minimizar o salir, <see cref="CloseToBackground"/>) y arriba a la
 /// derecha, "Salir", que cierra Matte Studio de verdad.
 ///
@@ -35,7 +36,7 @@ using UnityEngine.UI;
 /// </summary>
 // _instance lo pone Install y lo quita OnDestroy.
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
-public sealed class ControlMenu : MonoBehaviour
+public sealed partial class ControlMenu : MonoBehaviour
 {
     const float ReferenceWidth = 960f, ReferenceHeight = 540f;
     const float MinWindowWidth = 1280f, MinWindowHeight = 720f;
@@ -59,7 +60,9 @@ public sealed class ControlMenu : MonoBehaviour
     RectTransform _editorBox;
     GameObject _officialGrid, _mineScroll;
     RectTransform _mineContent;
-    bool _showMine;
+    // La pestaña de escenas: los fondos de Matte Studio, "Mis escenas" o "Comunidad".
+    const int OfficialTab = 0, MineTab = 1, CommunityTab = 2;
+    int _tab;
     RectTransform _cameraRow;
     RectTransform _toastBox;
     Text _cameraStatus;
@@ -69,7 +72,7 @@ public sealed class ControlMenu : MonoBehaviour
     string[] _cameras = Array.Empty<string>();
     readonly List<(Image frame, Text label)> _sceneCells = new();
     readonly List<(Image frame, Text label, string id)> _mineCells = new();
-    readonly List<(Image frame, Text label, bool mine)> _tabButtons = new();
+    readonly List<(Image frame, Text label, int tab)> _tabButtons = new();
     // Miniaturas de "Mis escenas", leídas del disco: se vuelven a leer si el archivo cambia.
     readonly Dictionary<string, (DateTime stamp, Texture2D texture)> _mineThumbnails = new();
     readonly List<(Image frame, Text label, string name)> _cameraButtons = new(); // name null: persona de prueba
@@ -133,6 +136,8 @@ public sealed class ControlMenu : MonoBehaviour
         Build();
         SceneManager.sceneLoaded += OnSceneLoaded;
         MyScenes.Changed += OnMyScenesChanged;
+        CommunityScenes.Changed += OnCommunityChanged;
+        Workshop.SessionChanged += OnSessionChanged;
         if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged += OnLanguageChanged;
     }
 
@@ -145,8 +150,11 @@ public sealed class ControlMenu : MonoBehaviour
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
         MyScenes.Changed -= OnMyScenesChanged;
+        CommunityScenes.Changed -= OnCommunityChanged;
+        Workshop.SessionChanged -= OnSessionChanged;
         if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged -= OnLanguageChanged;
         foreach (var (_, texture) in _mineThumbnails.Values) Destroy(texture);
+        DestroyWorkshop();
         if (_instance == this) _instance = null;
     }
 
@@ -162,6 +170,8 @@ public sealed class ControlMenu : MonoBehaviour
         SetStatus(_statusKey, _statusArg);
         RebuildCameraButtons();
         if (_panel.activeSelf) RebuildMine();
+        if (_panel.activeSelf) RebuildCommunity();
+        WorkshopLanguageChanged();
         RefreshLanguages();
         _toastUntil = 0f; // un aviso que quedara a medias estaría en el idioma de antes
     }
@@ -195,7 +205,7 @@ public sealed class ControlMenu : MonoBehaviour
         if (keyboard != null)
         {
             if (keyboard.tabKey.wasPressedThisFrame && !Typing) SetOpen(!_panel.activeSelf);
-            else if (keyboard.escapeKey.wasPressedThisFrame && !Typing) SetOpen(false);
+            else if (keyboard.escapeKey.wasPressedThisFrame && !Typing && !CloseWorkshopLayer()) SetOpen(false);
         }
 
         float alpha = _panel.activeSelf ? 0f : Mathf.Clamp01((_toastUntil - Time.unscaledTime) / 0.5f);
@@ -208,12 +218,18 @@ public sealed class ControlMenu : MonoBehaviour
         if (_panel.activeSelf == open) return;
         _panel.SetActive(open);
         _openButton.SetActive(!open); // con el menú abierto queda tapado y no se puede pulsar
-        if (!open) return;
+        if (!open)
+        {
+            CloseWorkshop();
+            return;
+        }
         // Se abre en la pestaña de la escena que se está viendo.
-        if (SceneSwitcher.PlayingUserScene || SceneSwitcher.InEditor) _showMine = true;
-        else if (SceneManager.GetActiveScene().buildIndex < SceneSwitcher.SceneCount) _showMine = false;
+        if (SceneSwitcher.InEditor) _tab = MineTab;
+        else if (SceneSwitcher.PlayingUserScene) _tab = CommunityScenes.IsCommunityId(SceneSwitcher.UserScene) ? CommunityTab : MineTab;
+        else if (SceneManager.GetActiveScene().buildIndex < SceneSwitcher.SceneCount && _tab != CommunityTab) _tab = OfficialTab;
         RebuildMine();
-        ShowTab(_showMine);
+        RebuildCommunity();
+        ShowTab(_tab);
         RefreshCameras();
     }
 
@@ -233,15 +249,18 @@ public sealed class ControlMenu : MonoBehaviour
             Paint(_sceneCells[i].frame, _sceneCells[i].label, i == current);
         string mine = SceneSwitcher.PlayingUserScene || SceneSwitcher.InEditor ? SceneSwitcher.UserScene : null;
         foreach (var (frame, label, id) in _mineCells) Paint(frame, label, id != null && id == mine);
-        foreach (var (frame, label, isMine) in _tabButtons) Paint(frame, label, isMine == _showMine);
+        foreach (var (frame, label, id) in _communityCells) Paint(frame, label, id != null && id == mine);
+        foreach (var (frame, label, tab) in _tabButtons) Paint(frame, label, tab == _tab);
     }
 
-    void ShowTab(bool mine)
+    void ShowTab(int tab)
     {
-        _showMine = mine;
-        _officialGrid.SetActive(!mine);
-        _mineScroll.SetActive(mine);
+        _tab = tab;
+        _officialGrid.SetActive(tab == OfficialTab);
+        _mineScroll.SetActive(tab == MineTab);
+        _communityScroll.SetActive(tab == CommunityTab);
         RefreshScenes();
+        if (tab == CommunityTab) SyncCommunity();
     }
 
     void OpenEditor(string userScene = null)
@@ -464,7 +483,8 @@ public sealed class ControlMenu : MonoBehaviour
         for (int i = 0; i < SceneSwitcher.SceneCount; i++) _sceneCells.Add(SceneCell(grid, i));
         _officialGrid = grid.gameObject;
         MineGrid(panel);
-        ShowTab(false);
+        CommunityGrid(panel);
+        ShowTab(OfficialTab);
 
         Heading(panel, "Cámara", () => UiText.Get("heading.camera"), -396f);
         _cameraRow = new GameObject("Cámaras", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -512,49 +532,60 @@ public sealed class ControlMenu : MonoBehaviour
         headingBox.preferredWidth = heading.preferredWidth + 24f;
         _fitted.Add((headingBox, heading));
 
-        foreach (bool mine in new[] { false, true })
+        foreach (int tab in new[] { OfficialTab, MineTab, CommunityTab })
         {
-            var box = Box(mine ? "Mis escenas" : "Matte Studio", row, Surface);
-            AddButton(box.gameObject, () => ShowTab(mine));
-            var label = Localized(Label(box, "", 12, TextAnchor.MiddleCenter, TextColor),
-                () => mine ? UiText.Get("menu.my_scenes") : "Matte Studio");
+            var box = Box(tab switch { MineTab => "Mis escenas", CommunityTab => "Comunidad", _ => "Matte Studio" }, row, Surface);
+            AddButton(box.gameObject, () => ShowTab(tab));
+            var label = Localized(Label(box, "", 12, TextAnchor.MiddleCenter, TextColor), () => tab switch
+            {
+                MineTab => UiText.Get("menu.my_scenes"),
+                CommunityTab => UiText.Get("menu.community"),
+                _ => "Matte Studio",
+            });
             var element = box.gameObject.AddComponent<LayoutElement>();
             element.preferredWidth = label.preferredWidth + 24f;
             _fitted.Add((element, label));
-            _tabButtons.Add((box.GetComponent<Image>(), label, mine));
+            _tabButtons.Add((box.GetComponent<Image>(), label, tab));
         }
     }
 
     // "Mis escenas": la misma rejilla que los fondos, pero pueden ser muchas y se desplaza con la rueda.
     void MineGrid(RectTransform panel)
     {
-        var view = new GameObject("Mis escenas", typeof(RectTransform)).GetComponent<RectTransform>();
-        view.SetParent(panel, false);
-        Place(view, new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(ContentWidth, 2f * CellHeight + 12f));
+        (_mineScroll, _mineContent) = ScrollGrid(panel, "Mis escenas", new Vector2(0f, -72f), new Vector2(ContentWidth, 2f * CellHeight + 12f));
+    }
+
+    // Una rejilla de celdas como las de los fondos (3 columnas) que se desplaza con la rueda. Devuelve la vista y
+    // el contenido, donde van las celdas.
+    static (GameObject view, RectTransform content) ScrollGrid(RectTransform parent, string name, Vector2 position, Vector2 size)
+    {
+        var view = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+        view.SetParent(parent, false);
+        Place(view, new Vector2(0.5f, 1f), position, size);
         view.gameObject.AddComponent<RectMask2D>();
         view.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0f); // para recibir la rueda
 
-        _mineContent = new GameObject("Contenido", typeof(RectTransform)).GetComponent<RectTransform>();
-        _mineContent.SetParent(view, false);
-        _mineContent.anchorMin = new Vector2(0f, 1f);
-        _mineContent.anchorMax = new Vector2(1f, 1f);
-        _mineContent.pivot = new Vector2(0.5f, 1f);
-        _mineContent.offsetMin = _mineContent.offsetMax = Vector2.zero;
-        var layout = _mineContent.gameObject.AddComponent<GridLayoutGroup>();
+        var content = new GameObject("Contenido", typeof(RectTransform)).GetComponent<RectTransform>();
+        content.SetParent(view, false);
+        content.anchorMin = new Vector2(0f, 1f);
+        content.anchorMax = new Vector2(1f, 1f);
+        content.pivot = new Vector2(0.5f, 1f);
+        content.offsetMin = content.offsetMax = Vector2.zero;
+        var layout = content.gameObject.AddComponent<GridLayoutGroup>();
         layout.cellSize = new Vector2(CellWidth, CellHeight);
         layout.spacing = new Vector2(16f, 12f);
         layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         layout.constraintCount = 3;
         layout.childAlignment = TextAnchor.UpperLeft;
-        _mineContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         var scroll = view.gameObject.AddComponent<ScrollRect>();
         scroll.viewport = view;
-        scroll.content = _mineContent;
+        scroll.content = content;
         scroll.horizontal = false;
         scroll.movementType = ScrollRect.MovementType.Clamped;
         scroll.scrollSensitivity = 40f;
-        _mineScroll = view.gameObject;
+        return (view.gameObject, content);
     }
 
     void NewSceneCell()
@@ -588,6 +619,14 @@ public sealed class ControlMenu : MonoBehaviour
         FitToText(edit);
         AccentBar(edit);
         AddButton(edit.gameObject, () => OpenEditor(id));
+
+        // "Publicar" (o "Actualizar" si ya se subió), arriba a la izquierda: al Workshop.
+        var publish = Box("Publicar", cell, FloatingColor);
+        Place(publish, new Vector2(0f, 1f), new Vector2(8f, -8f), new Vector2(0f, 22f));
+        Label(publish, UiText.Get(entry.workshopId != null ? "workshop.publish_update" : "workshop.publish"), 12, TextAnchor.MiddleCenter, TextColor);
+        FitToText(publish);
+        AccentBar(publish);
+        AddButton(publish.gameObject, () => OpenPublish(id));
         return (cell.GetComponent<Image>(), label, id);
     }
 

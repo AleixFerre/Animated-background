@@ -112,3 +112,7 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Workshop: the Google OAuth client of the build (see Assets/Community/Scripts/WorkshopConfig.cs). Never committed.
+/[Aa]ssets/Community/Resources/
+/[Aa]ssets/Community/Resources.meta
