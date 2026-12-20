@@ -22,12 +22,15 @@ public sealed partial class SceneEditorController
     Font _font, _fontStrong;
     RectTransform _canvas, _selection, _pieceGrid, _help;
     Image _capacityFill;
-    Text _capacityText, _fovText;
+    Text _capacityText, _fovText, _deleteLabel;
     Slider _fovSlider;
+    InputField _nameField;
     string _category;
     readonly List<(Text label, Func<string> text)> _texts = new();
     // Botones que se pintan en menta mientras su opción está activa.
     readonly List<(Image frame, Text label, Func<bool> on)> _toggles = new();
+    // Textos de botón que se encogen para caber en su ancho (se vuelven a medir al cambiar de idioma).
+    readonly List<(Text label, float width, int size)> _shrunk = new();
 
     // ---------- de la escena al lienzo ----------
 
@@ -106,6 +109,13 @@ public sealed partial class SceneEditorController
             frame.color = active ? Accent : Surface;
             label.color = active ? Background : TextColor;
         }
+        string delete = UiText.Get(DeleteArmed ? "editor.confirm" : "editor.delete");
+        if (_deleteLabel.text != delete) _deleteLabel.text = delete;
+    }
+
+    void RefreshName()
+    {
+        if (_nameField != null && !_nameField.isFocused) _nameField.SetTextWithoutNotify(Title);
     }
 
     void ShowCategory(string category)
@@ -167,8 +177,9 @@ public sealed partial class SceneEditorController
         panel.gameObject.AddComponent<Image>().color = PanelColor;
 
         float y = -Pad;
-        var title = Row(panel, ref y, 22f);
-        Localized(Label(title, "", 15, TextAnchor.MiddleLeft, Accent, strong: true), () => UiText.Get("menu.scene_editor"));
+        // El nombre de la escena (se cambia escribiendo) y la ayuda.
+        var title = Row(panel, ref y, 24f);
+        _nameField = NameField(title);
         var helpButton = NewRect("Ayuda", title);
         helpButton.anchorMin = helpButton.anchorMax = helpButton.pivot = new Vector2(1f, 0.5f);
         helpButton.sizeDelta = new Vector2(22f, 22f);
@@ -220,23 +231,29 @@ public sealed partial class SceneEditorController
         fovLabel.offsetMin = fovLabel.offsetMax = Vector2.zero;
         _fovText = Label(fovLabel, "", 12, TextAnchor.MiddleLeft, TextColor);
         _fovSlider = Slider(fovRow, SceneCamera.MinFov, SceneCamera.MaxFov, SetFov);
-        var cameraRow = Grid(panel, ref y, 2, 2, RowHeight);
+        var cameraRow = Grid(panel, ref y, 3, 3, RowHeight);
         Button(cameraRow, () => UiText.Get("editor.reset_camera"), ResetCamera);
         Toggle(cameraRow, () => UiText.Get("editor.person") + "  <b>P</b>", () => PersonCompositor.Visible = !PersonCompositor.Visible,
             () => PersonCompositor.Visible);
+        Toggle(cameraRow, () => UiText.Get("editor.animate"), () => PieceAnimator.Paused = !PieceAnimator.Paused,
+            () => !PieceAnimator.Paused);
 
-        // Acciones.
+        // La escena: deshacer, guardar, nueva, copia, borrar, archivos .matte y salir. (Duplicar y borrar una
+        // pieza están en el panel de la derecha, el de la pieza elegida.)
         y -= 6f;
-        var actions = Grid(panel, ref y, 6, 3, RowHeight);
+        Heading(panel, ref y, () => UiText.Get("editor.scene"));
+        var actions = Grid(panel, ref y, 9, 3, RowHeight);
         Button(actions, () => UiText.Get("editor.undo"), Undo);
         Button(actions, () => UiText.Get("editor.redo"), Redo);
-        Button(actions, () => UiText.Get("editor.duplicate"), Duplicate);
-        Button(actions, () => UiText.Get("editor.delete"), Delete);
+        Button(actions, () => UiText.Get("editor.save"), Save);
+        Button(actions, () => UiText.Get("editor.new"), NewScene);
+        Button(actions, () => UiText.Get("editor.copy"), CopyScene);
+        _deleteLabel = Button(actions, () => UiText.Get("editor.delete"), DeleteScene).label;
         Button(actions, () => UiText.Get("editor.import"), Import);
         Button(actions, () => UiText.Get("editor.export"), Export);
-        var leave = Grid(panel, ref y, 2, 2, RowHeight);
-        Button(leave, () => UiText.Get("editor.save"), Save);
-        Button(leave, () => UiText.Get("editor.exit"), Exit);
+        Button(actions, () => UiText.Get("editor.exit"), Exit);
+
+        BuildInspector();
 
         // Ayuda: las teclas, al lado del panel, con el botón "?".
         _help = NewRect("Teclas", _canvas);
@@ -312,11 +329,15 @@ public sealed partial class SceneEditorController
         var label = Label(box, "", size, TextAnchor.MiddleCenter, TextColor);
         if (localized) Localized(label, text);
         else label.text = text();
-        // Los nombres largos ("Flowering bush", según el idioma) se encogen en vez de partirse.
+        // Los nombres largos ("Flowering bush", "Encuadre inicial", según el idioma) se encogen en vez de partirse.
+        // (Best Fit no encoge un texto que desborda a lo ancho: se mide a mano.)
         label.horizontalOverflow = HorizontalWrapMode.Overflow;
-        label.resizeTextForBestFit = true;
-        label.resizeTextMinSize = 7;
-        label.resizeTextMaxSize = size;
+        if (parent.GetComponent<GridLayoutGroup>() is GridLayoutGroup grid)
+        {
+            float width = grid.cellSize.x - 8f;
+            ShrinkToFit(label, width, size);
+            if (localized) _shrunk.Add((label, width, size));
+        }
 
         var button = box.gameObject.AddComponent<UnityEngine.UI.Button>();
         button.targetGraphic = overlay;
@@ -331,11 +352,52 @@ public sealed partial class SceneEditorController
         return (frame, label);
     }
 
+    // El nombre de la escena: se guarda al terminar de escribir (Intro o clic fuera); Esc deja el de antes.
+    InputField NameField(RectTransform row)
+    {
+        var box = NewRect("Nombre", row);
+        box.anchorMin = Vector2.zero;
+        box.anchorMax = Vector2.one;
+        box.offsetMin = Vector2.zero;
+        box.offsetMax = new Vector2(-26f, 0f);
+        var frame = box.gameObject.AddComponent<Image>();
+        frame.color = Surface;
+
+        var text = Label(box, "", 14, TextAnchor.MiddleLeft, Accent, strong: true);
+        text.supportRichText = false;
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        text.rectTransform.offsetMin = new Vector2(6f, 0f);
+        text.rectTransform.offsetMax = new Vector2(-6f, 0f);
+        var hint = Localized(Label(box, "", 13, TextAnchor.MiddleLeft, new Color(TextColor.r, TextColor.g, TextColor.b, 0.4f)),
+            () => UiText.Get("editor.name_hint"));
+        hint.rectTransform.offsetMin = new Vector2(6f, 0f);
+        hint.rectTransform.offsetMax = new Vector2(-6f, 0f);
+
+        var field = box.gameObject.AddComponent<InputField>();
+        field.targetGraphic = frame;
+        field.textComponent = text;
+        field.placeholder = hint;
+        field.characterLimit = MattePackage.MaxTitleLength;
+        field.lineType = InputField.LineType.SingleLine;
+        field.customCaretColor = true;
+        field.caretColor = Accent;
+        field.selectionColor = new Color(Accent.r, Accent.g, Accent.b, 0.35f);
+        field.navigation = new Navigation { mode = Navigation.Mode.None };
+        var colors = field.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(1.15f, 1.15f, 1.15f, 1f);
+        colors.selectedColor = Color.white;
+        field.colors = colors;
+        field.onEndEdit.AddListener(Rename);
+        return field;
+    }
+
     // Barra deslizante en la parte derecha de la fila (la izquierda es para su texto).
-    Slider Slider(RectTransform row, float min, float max, Action<float> onChange)
+    // split: dónde empieza la barra (a la izquierda va su texto).
+    Slider Slider(RectTransform row, float min, float max, Action<float> onChange, bool wholeNumbers = true, float split = 0.36f)
     {
         var area = NewRect("Barra", row);
-        area.anchorMin = new Vector2(0.36f, 0.3f);
+        area.anchorMin = new Vector2(split, 0.3f);
         area.anchorMax = new Vector2(1f, 0.7f);
         area.offsetMin = new Vector2(0f, 0f);
         area.offsetMax = new Vector2(-6f, 0f);
@@ -367,10 +429,16 @@ public sealed partial class SceneEditorController
         slider.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
         slider.minValue = min;
         slider.maxValue = max;
-        slider.wholeNumbers = true;
+        slider.wholeNumbers = wholeNumbers;
         slider.navigation = new Navigation { mode = Navigation.Mode.None };
         slider.onValueChanged.AddListener(value => onChange(value));
         return slider;
+    }
+
+    static void ShrinkToFit(Text label, float width, int size)
+    {
+        label.fontSize = size;
+        while (label.fontSize > 7 && label.preferredWidth > width) label.fontSize--;
     }
 
     Text Localized(Text label, Func<string> text)

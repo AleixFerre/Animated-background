@@ -91,7 +91,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 180388626432
-    m_Localized: "Al cerrar la ventana:"
+    m_Localized: 'Al cerrar la ventana:'
     m_Metadata:
       m_Items: []
   - m_Id: 180388626433
@@ -116,6 +116,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 180388626438
     m_Localized: "Matte Studio sigue funcionando. Para cerrarlo, abre el men\xFA (Tab) y elige Salir."
+    m_Metadata:
+      m_Items: []
   - m_Id: 235015999840256
     m_Localized: Editor de escenas
     m_Metadata:
@@ -152,16 +154,8 @@ MonoBehaviour:
     m_Localized: Salir
     m_Metadata:
       m_Items: []
-  - m_Id: 235016050171912
-    m_Localized: Borrador guardado
-    m_Metadata:
-      m_Items: []
   - m_Id: 235016050171913
     m_Localized: "La escena est\xE1 llena"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 235016050171914
-    m_Localized: 'No se pudo leer el borrador: empiezas uno nuevo'
     m_Metadata:
       m_Items: []
   - m_Id: 235016050171916
@@ -408,10 +402,6 @@ MonoBehaviour:
     m_Localized: Guardado {0}
     m_Metadata:
       m_Items: []
-  - m_Id: 256070973906948
-    m_Localized: Escena abierta
-    m_Metadata:
-      m_Items: []
   - m_Id: 256070973906949
     m_Localized: "Ese archivo no es una escena v\xE1lida"
     m_Metadata:
@@ -434,6 +424,134 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 256070973906954
     m_Localized: No hay selector de archivos en este sistema
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258410278912
+    m_Localized: Escena guardada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221952
+    m_Localized: "No se pudo leer la escena: empieza vac\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221953
+    m_Localized: Escena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221954
+    m_Localized: Nombre de la escena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221955
+    m_Localized: Nueva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221956
+    m_Localized: Copiar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221957
+    m_Localized: (copia)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221958
+    m_Localized: "Copia creada: est\xE1s edit\xE1ndola"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221959
+    m_Localized: "\xBFSeguro?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221960
+    m_Localized: Escena borrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221961
+    m_Localized: Animar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221962
+    m_Localized: Animaciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221963
+    m_Localized: "A\xF1adir animaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221964
+    m_Localized: "Ninguna: a\xF1ade una abajo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221965
+    m_Localized: Mis escenas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221966
+    m_Localized: Nueva escena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221967
+    m_Localized: Editar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221968
+    m_Localized: Flotar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221969
+    m_Localized: Balancear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221970
+    m_Localized: Girar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221971
+    m_Localized: Latir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221972
+    m_Localized: Desplazar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221973
+    m_Localized: Altura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221974
+    m_Localized: Periodo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221975
+    m_Localized: Desfase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221976
+    m_Localized: "\xC1ngulo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221977
+    m_Localized: Velocidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221978
+    m_Localized: Cantidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221979
+    m_Localized: X
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221980
+    m_Localized: Y
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221981
+    m_Localized: Z
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221982
+    m_Localized: "Importada como \xAB{0}\xBB"
     m_Metadata:
       m_Items: []
   references:

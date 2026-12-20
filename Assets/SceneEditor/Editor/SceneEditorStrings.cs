@@ -19,13 +19,42 @@ public static class SceneEditorStrings
         new[] { "editor.delete", "Delete", "Borrar", "Excluir", "删除" },
         new[] { "editor.save", "Save", "Guardar", "Salvar", "保存" },
         new[] { "editor.exit", "Exit", "Salir", "Sair", "退出" },
-        new[] { "editor.saved", "Draft saved", "Borrador guardado", "Rascunho salvo", "草稿已保存" },
         new[] { "editor.full", "The scene is full", "La escena está llena", "A cena está cheia", "场景已满" },
+        new[] { "editor.scene_saved", "Scene saved", "Escena guardada", "Cena salva", "场景已保存" },
         new[]
         {
-            "editor.load_failed", "Couldn't read the draft: starting a new one", "No se pudo leer el borrador: empiezas uno nuevo",
-            "Não foi possível ler o rascunho: começando um novo", "无法读取草稿，已新建一个",
+            "editor.scene_load_failed", "Couldn't read the scene: it starts empty", "No se pudo leer la escena: empieza vacía",
+            "Não foi possível ler a cena: ela começa vazia", "无法读取场景，已从空白开始",
         },
+        new[] { "editor.scene", "Scene", "Escena", "Cena", "场景" },
+        new[] { "editor.name_hint", "Scene name", "Nombre de la escena", "Nome da cena", "场景名称" },
+        new[] { "editor.new", "New", "Nueva", "Nova", "新建" },
+        new[] { "editor.copy", "Copy", "Copiar", "Copiar", "复制" },
+        new[] { "editor.copy_suffix", "(copy)", "(copia)", "(cópia)", "（副本）" },
+        new[] { "editor.copied", "Copy created: you're editing it", "Copia creada: estás editándola", "Cópia criada: você está editando ela", "已创建副本，正在编辑副本" },
+        new[] { "editor.confirm", "Sure?", "¿Seguro?", "Certeza?", "确定？" },
+        new[] { "editor.deleted", "Scene deleted", "Escena borrada", "Cena excluída", "场景已删除" },
+        new[] { "editor.animate", "Animate", "Animar", "Animar", "动画" },
+        new[] { "editor.animations", "Animations", "Animaciones", "Animações", "动画" },
+        new[] { "editor.add_animation", "Add animation", "Añadir animación", "Adicionar animação", "添加动画" },
+        new[] { "editor.no_animations", "None yet: add one below", "Ninguna: añade una abajo", "Nenhuma: adicione uma abaixo", "暂无动画，可在下方添加" },
+        new[] { "menu.my_scenes", "My scenes", "Mis escenas", "Minhas cenas", "我的场景" },
+        new[] { "menu.new_scene", "New scene", "Nueva escena", "Nova cena", "新建场景" },
+        new[] { "menu.edit_scene", "Edit", "Editar", "Editar", "编辑" },
+        new[] { "anim.anim/float", "Float", "Flotar", "Flutuar", "漂浮" },
+        new[] { "anim.anim/sway", "Sway", "Balancear", "Balançar", "摇摆" },
+        new[] { "anim.anim/spin", "Spin", "Girar", "Girar", "旋转" },
+        new[] { "anim.anim/pulse", "Pulse", "Latir", "Pulsar", "脉动" },
+        new[] { "anim.anim/drift", "Drift", "Desplazar", "Deslizar", "漂移" },
+        new[] { "anim.param.height", "Height", "Altura", "Altura", "高度" },
+        new[] { "anim.param.period", "Period", "Periodo", "Período", "周期" },
+        new[] { "anim.param.phase", "Offset", "Desfase", "Defasagem", "相位" },
+        new[] { "anim.param.angle", "Angle", "Ángulo", "Ângulo", "角度" },
+        new[] { "anim.param.speed", "Speed", "Velocidad", "Velocidade", "速度" },
+        new[] { "anim.param.amount", "Amount", "Cantidad", "Intensidade", "幅度" },
+        new[] { "anim.param.x", "X", "X", "X", "X" },
+        new[] { "anim.param.y", "Y", "Y", "Y", "Y" },
+        new[] { "anim.param.z", "Z", "Z", "Z", "Z" },
         new[] { "editor.move", "Move", "Mover", "Mover", "移动" },
         new[] { "editor.rotate", "Rotate", "Girar", "Girar", "旋转" },
         new[] { "editor.scale", "Scale", "Escalar", "Escala", "缩放" },
@@ -46,7 +75,7 @@ public static class SceneEditorStrings
         new[] { "editor.default_name", "My scene", "Mi escena", "Minha cena", "我的场景" },
         new[] { "matte.file_type", "Matte Studio scene", "Escena de Matte Studio", "Cena do Matte Studio", "Matte Studio 场景" },
         new[] { "matte.exported", "Saved {0}", "Guardado {0}", "Salvo {0}", "已保存 {0}" },
-        new[] { "matte.imported", "Scene opened", "Escena abierta", "Cena aberta", "场景已打开" },
+        new[] { "matte.imported_as", "Imported as “{0}”", "Importada como «{0}»", "Importada como “{0}”", "已导入为“{0}”" },
         new[] { "matte.invalid", "That file isn't a valid scene", "Ese archivo no es una escena válida", "Esse arquivo não é uma cena válida", "该文件不是有效的场景" },
         new[] { "matte.too_big", "That file is too big", "Ese archivo es demasiado grande", "Esse arquivo é grande demais", "该文件太大" },
         new[]
@@ -108,7 +137,7 @@ public static class SceneEditorStrings
     };
 
     // Keys no longer used: removed from the table so it doesn't fill up with old texts.
-    static readonly string[] Obsolete = { "editor.help" };
+    static readonly string[] Obsolete = { "editor.help", "editor.saved", "editor.load_failed", "matte.imported" };
 
     static readonly string[] Languages = { "en", "es", "pt-BR", "zh-Hans" };
 

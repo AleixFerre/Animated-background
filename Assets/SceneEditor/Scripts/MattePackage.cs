@@ -10,7 +10,7 @@ using CompressionLevel = System.IO.Compression.CompressionLevel;
 /// <summary>
 /// El archivo .matte: una escena del editor para guardarla aparte, pasarla a otra persona o (más adelante)
 /// subirla al Workshop. Es un zip con exactamente tres archivos:
-///   manifest.json   formato, programa y versión, fecha, y el tamaño y SHA-256 de los otros dos
+///   manifest.json   formato, programa y versión, fecha, título, y el tamaño y SHA-256 de los otros dos
 ///   scene.json      el <see cref="SceneDoc"/>
 ///   thumbnail.png   la miniatura (<see cref="ThumbnailWidth"/>×<see cref="ThumbnailHeight"/>, sin la persona)
 ///
@@ -24,6 +24,7 @@ public static class MattePackage
     public const string Extension = ".matte";
     public const int Format = 1;
     public const int ThumbnailWidth = 480, ThumbnailHeight = 270;
+    public const int MaxTitleLength = 60;
 
     const string ManifestName = "manifest.json", SceneName = "scene.json", ThumbnailName = "thumbnail.png";
     const int MaxPackageBytes = 1024 * 1024, MaxManifestBytes = 4 * 1024, MaxThumbnailBytes = 512 * 1024;
@@ -54,7 +55,7 @@ public static class MattePackage
 
     // ---------- escribir ----------
 
-    public static byte[] Pack(SceneDoc doc, byte[] thumbnailPng)
+    public static byte[] Pack(SceneDoc doc, byte[] thumbnailPng, string title)
     {
         var scene = Encoding.UTF8.GetBytes(doc.ToJson());
         var manifest = new Manifest
@@ -63,6 +64,7 @@ public static class MattePackage
             app = "Matte Studio",
             appVersion = Application.version,
             created = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"),
+            title = CleanTitle(title),
             files = new List<FileEntry> { Entry(SceneName, scene), Entry(ThumbnailName, thumbnailPng) },
         };
 
@@ -97,11 +99,26 @@ public static class MattePackage
 
     // ---------- leer ----------
 
+    /// <summary>Lo que trae un .matte que se ha podido aceptar. <see cref="title"/> puede ser null (los de antes no lo llevan).</summary>
+    public readonly struct Contents
+    {
+        public readonly SceneDoc doc;
+        public readonly byte[] thumbnailPng;
+        public readonly string title;
+
+        public Contents(SceneDoc doc, byte[] thumbnailPng, string title)
+        {
+            this.doc = doc;
+            this.thumbnailPng = thumbnailPng;
+            this.title = title;
+        }
+    }
+
     /// <summary>
-    /// La escena y la miniatura de ese archivo. Lanza <see cref="LoadError"/> si no se puede aceptar.
+    /// La escena, la miniatura y el título de ese archivo. Lanza <see cref="LoadError"/> si no se puede aceptar.
     /// <paramref name="knownPiece"/> dice si un id es del catálogo de esta versión.
     /// </summary>
-    public static (SceneDoc doc, byte[] thumbnailPng) Load(string path, Func<string, bool> knownPiece)
+    public static Contents Load(string path, Func<string, bool> knownPiece)
     {
         var info = new FileInfo(path);
         if (!info.Exists) throw new LoadError(Problem.Invalid, "no existe");
@@ -109,7 +126,7 @@ public static class MattePackage
         return Unpack(File.ReadAllBytes(path), knownPiece);
     }
 
-    public static (SceneDoc doc, byte[] thumbnailPng) Unpack(byte[] package, Func<string, bool> knownPiece)
+    public static Contents Unpack(byte[] package, Func<string, bool> knownPiece)
     {
         if (package.Length > MaxPackageBytes) throw new LoadError(Problem.TooBig, $"{package.Length} bytes");
 
@@ -163,17 +180,30 @@ public static class MattePackage
         if (!IsPng(thumbnail, out int width, out int height) || width < 1 || height < 1 || width > 1920 || height > 1080)
             throw new LoadError(Problem.Invalid, "thumbnail.png no es un PNG válido");
 
-        // La escena: estricta, de este formato y con piezas que existen.
-        var json = Text(parts[SceneName]);
-        var format = FormatOf(json);
-        if (format > SceneDoc.CurrentFormat) throw new LoadError(Problem.Newer, $"escena de formato {format}");
-        var doc = SceneDoc.FromJson(json, strict: true) ?? throw new LoadError(Problem.Invalid, "scene.json no se puede leer");
+        // La escena: estricta, de un formato que entendemos y con piezas y animaciones que existen.
+        var doc = SceneDoc.Read(Text(parts[SceneName]), strict: true, out var newer);
+        if (newer != null) throw new LoadError(Problem.Newer, "scene.json: " + newer);
+        if (doc == null) throw new LoadError(Problem.Invalid, "scene.json no se puede leer");
         if (Array.IndexOf(SceneDoc.KnownEnvironments, doc.environment) < 0)
             throw new LoadError(Problem.Newer, $"entorno desconocido '{doc.environment}'");
         if (doc.pieces.Count > SceneDoc.MaxPieces) throw new LoadError(Problem.TooBig, $"{doc.pieces.Count} piezas");
         var unknown = doc.pieces.Find(p => !knownPiece(p.piece));
         if (unknown != null) throw new LoadError(Problem.Newer, $"pieza desconocida '{unknown.piece}'");
-        return (doc, thumbnail);
+        return new Contents(doc, thumbnail, string.IsNullOrEmpty(manifest.title) ? null : CleanTitle(manifest.title));
+    }
+
+    /// <summary>Un título que se puede enseñar: sin saltos ni caracteres de control, sin espacios de más y de
+    /// <see cref="MaxTitleLength"/> caracteres como mucho. Null o vacío: "".</summary>
+    public static string CleanTitle(string title)
+    {
+        if (string.IsNullOrWhiteSpace(title)) return "";
+        var text = new StringBuilder(title.Length);
+        foreach (char c in title) text.Append(char.IsControl(c) ? ' ' : c);
+        var clean = string.Join(" ", text.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        if (clean.Length > MaxTitleLength) clean = clean.Substring(0, MaxTitleLength).TrimEnd();
+        // No partir un emoji (par sustituto) por la mitad.
+        if (clean.Length > 0 && char.IsHighSurrogate(clean[^1])) clean = clean[..^1];
+        return clean;
     }
 
     // Lee la parte sin pasar del tope, diga lo que diga el zip de su tamaño (zip bomb).
@@ -198,18 +228,6 @@ public static class MattePackage
         catch (ArgumentException)
         {
             throw new LoadError(Problem.Invalid, "texto que no es UTF-8");
-        }
-    }
-
-    static int FormatOf(string json)
-    {
-        try
-        {
-            return JsonUtility.FromJson<FormatOnly>(json)?.format ?? 0;
-        }
-        catch (ArgumentException)
-        {
-            return 0;
         }
     }
 
@@ -245,6 +263,7 @@ public static class MattePackage
         public string app;
         public string appVersion;
         public string created;
+        public string title;
         public List<FileEntry> files;
     }
 
@@ -254,11 +273,5 @@ public static class MattePackage
         public string name;
         public int size;
         public string sha256;
-    }
-
-    [Serializable]
-    sealed class FormatOnly
-    {
-        public int format;
     }
 }

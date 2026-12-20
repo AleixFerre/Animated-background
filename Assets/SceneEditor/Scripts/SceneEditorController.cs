@@ -8,8 +8,13 @@ using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 
 /// <summary>
-/// Editor de escenas. Se abre desde el menú (Tab › "Editor de escenas") y edita la escena tal como sale por
-/// la cámara virtual: piezas del catálogo (<see cref="PieceCatalog"/>) y la cámara del fondo.
+/// Editor de escenas. Se abre desde el menú (Tab › "Editor de escenas", o "Editar" en una de "Mis escenas") y
+/// edita una escena de "Mis escenas" (<see cref="MyScenes"/>) tal como sale por la cámara virtual: piezas del
+/// catálogo (<see cref="PieceCatalog"/>) con sus animaciones (<see cref="PieceAnimations"/>, en el panel de la
+/// derecha al elegir una pieza) y la cámara del fondo.
+///
+/// La misma escena de Unity enseña una de "Mis escenas" como fondo (<see cref="SceneSwitcher.PlayUserScene"/>):
+/// entonces solo construye las piezas y pone la cámara; ni panel ni teclas.
 ///
 /// Piezas
 ///   Clic                 elegir una (clic en el vacío: ninguna)      Esc     no elegir ninguna
@@ -26,9 +31,8 @@ using UnityEngine.Localization.Settings;
 ///
 /// La persona sale oculta mientras se edita (botón "Persona" para verla); al salir vuelve como estaba.
 ///
-/// La escena es un <see cref="SceneDoc"/> (solo datos). Se guarda como borrador en
-/// persistentDataPath/Drafts/draft.json cada 10 s si ha cambiado, al salir y con Ctrl+S, y se vuelve a
-/// abrir al entrar. Deshacer guarda una copia del JSON antes de cada cambio (hasta 100).
+/// La escena es un <see cref="SceneDoc"/> (solo datos). Se guarda en "Mis escenas", con su miniatura, cada 10 s si
+/// ha cambiado, al salir y con Ctrl+S. Deshacer guarda una copia del JSON antes de cada cambio (hasta 100).
 /// La barra de capacidad es lo que ocupa ese JSON frente a <see cref="SceneDoc.MaxBytes"/>: llena, no
 /// deja añadir más piezas.
 /// </summary>
@@ -48,9 +52,10 @@ public sealed partial class SceneEditorController : MonoBehaviour
     // Cámara: grados por píxel al mirar, metros por píxel al desplazar, m/s al volar y metros por paso de rueda.
     const float LookSpeed = 0.15f, PanSpeed = 0.05f, FlySpeed = 15f, DollyStep = 3f, FastFactor = 4f;
 
-    static string DraftPath => Path.Combine(Application.persistentDataPath, "Drafts", "draft.json");
-
     SceneDoc _doc = new();
+    // La escena de "Mis escenas" que se edita o se enseña, y si se edita (con panel) o solo se enseña.
+    string _sceneId;
+    bool _editing;
     Transform _root;
     readonly List<Transform> _pieces = new();
     readonly List<string> _undo = new(), _redo = new();
@@ -76,6 +81,8 @@ public sealed partial class SceneEditorController : MonoBehaviour
     void Awake()
     {
         _root = new GameObject("Pieces").transform;
+        _editing = SceneSwitcher.Editing;
+        if (!_editing) return;
         BuildInterface();
         _gizmo = new SceneEditorGizmo(_canvas, ToCanvas);
         if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged += OnLanguageChanged;
@@ -83,38 +90,67 @@ public sealed partial class SceneEditorController : MonoBehaviour
 
     void Start()
     {
+        PieceAnimator.Paused = false;
+        if (!_editing)
+        {
+            // Solo enseñarla: las piezas se animan solas (PieceAnimator) y aquí no queda nada que hacer.
+            _sceneId = SceneSwitcher.UserScene;
+            _doc = LoadScene(_sceneId);
+            Rebuild();
+            ApplyCamera();
+            enabled = false;
+            return;
+        }
+
         // La persona tapa justo lo que se está colocando: oculta mientras se edita.
         _personWasVisible = PersonCompositor.Visible;
         PersonCompositor.Visible = false;
-        LoadDraft();
-        Rebuild();
-        ApplyCamera();
-        RefreshCapacity();
+        // Sin escena elegida (o ya borrada): la última que se guardó, o una nueva.
+        string id = SceneSwitcher.UserScene;
+        if (!MyScenes.Exists(id)) id = MyScenes.MostRecent?.id;
+        if (id == null)
+        {
+            try
+            {
+                id = MyScenes.Create(null, new SceneDoc());
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Debug.LogError($"SceneEditor: no se pudo crear la escena: {e.Message}");
+            }
+        }
+        SwitchTo(id);
     }
 
     void OnDestroy()
     {
+        if (!_editing) return;
         if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged -= OnLanguageChanged;
         PersonCompositor.Visible = _personWasVisible;
-        if (_dirty) SaveDraft();
+        PieceAnimator.Paused = false;
+        // Al salir por el menú (otra escena): sin miniatura, la cámara puede estar ya a medio deshacer.
+        if (_dirty) SaveScene(thumbnail: false);
     }
 
     void OnApplicationQuit()
     {
-        if (_dirty) SaveDraft();
+        if (_editing && _dirty) SaveScene(thumbnail: false);
     }
 
     void OnLanguageChanged(Locale locale)
     {
         foreach (var (label, text) in _texts) label.text = text();
+        foreach (var (label, width, size) in _shrunk) ShrinkToFit(label, width, size);
         RefreshCapacity();
+        RefreshName();
+        RebuildInspector();
     }
 
     // ---------- entrada ----------
 
     void Update()
     {
-        if (_dirty && Time.unscaledTime >= _autosaveAt) SaveDraft();
+        if (_dirty && Time.unscaledTime >= _autosaveAt) SaveScene(thumbnail: true);
         if (ControlMenu.IsOpen)
         {
             _dragging = false;
@@ -201,7 +237,7 @@ public sealed partial class SceneEditorController : MonoBehaviour
     void HandleKeys()
     {
         var keyboard = Keyboard.current;
-        if (keyboard == null) return;
+        if (keyboard == null || ControlMenu.Typing) return;
         // Con el botón derecho pulsado las letras mueven la cámara (HandleCamera).
         if (Mouse.current != null && Mouse.current.rightButton.isPressed) return;
         bool ctrl = keyboard.ctrlKey.isPressed;
@@ -232,7 +268,7 @@ public sealed partial class SceneEditorController : MonoBehaviour
     {
         var mouse = Mouse.current;
         var keyboard = Keyboard.current;
-        if (mouse == null || _dragging || _gizmo.Dragging) return;
+        if (mouse == null || _dragging || _gizmo.Dragging || ControlMenu.Typing) return;
         bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         bool inView = ViewportPoint(mouse.position.ReadValue(), out _);
         var delta = mouse.delta.ReadValue();
@@ -439,10 +475,9 @@ public sealed partial class SceneEditorController : MonoBehaviour
     {
         string before = _doc.ToJson();
         _doc.pieces.Add(data);
-        if (_doc.pieces.Count > SceneDoc.MaxPieces || _doc.SizeBytes > SceneDoc.MaxBytes)
+        if (_doc.pieces.Count > SceneDoc.MaxPieces || !Fits())
         {
             _doc.pieces.RemoveAt(_doc.pieces.Count - 1);
-            ControlMenu.Toast(UiText.Get("editor.full"));
             return;
         }
         Remember(before);
@@ -460,6 +495,14 @@ public sealed partial class SceneEditorController : MonoBehaviour
         _pieces.RemoveAt(_selected);
         Select(-1);
         Changed();
+    }
+
+    // ¿Cabe la escena en su tope? Si no, lo dice: el cambio que la llenó se deshace.
+    bool Fits()
+    {
+        if (_doc.SizeBytes <= SceneDoc.MaxBytes) return true;
+        ControlMenu.Toast(UiText.Get("editor.full"));
+        return false;
     }
 
     void Changed()
@@ -510,16 +553,20 @@ public sealed partial class SceneEditorController : MonoBehaviour
         Select(-1);
     }
 
-    // Cada pieza va en un objeto propio con la posición, el giro y el tamaño del documento; el prefab va
-    // dentro, en su sitio, así lo que se mueva solo (las islas flotan) se mueve alrededor de ese punto.
+    // Cada pieza va en un objeto propio con la posición, el giro y el tamaño del documento. Dentro, el que mueven
+    // sus animaciones (PieceAnimator) y, dentro de ese, el prefab en su sitio: lo que se mueva solo (las islas
+    // flotan) se mueve alrededor de ese punto.
     Transform Spawn(ScenePiece data)
     {
         var holder = new GameObject(data.piece).transform;
         holder.SetParent(_root, false);
+        var motion = new GameObject("Motion").transform;
+        motion.SetParent(holder, false);
+        motion.gameObject.AddComponent<PieceAnimator>().Show(data);
         var definition = catalog != null ? catalog.Find(data.piece) : null;
         if (definition?.prefab != null)
         {
-            var model = Instantiate(definition.prefab, holder, false).transform;
+            var model = Instantiate(definition.prefab, motion, false).transform;
             model.localPosition = Vector3.zero;
         }
         else Debug.LogWarning($"SceneEditor: pieza desconocida '{data.piece}'");
@@ -539,53 +586,153 @@ public sealed partial class SceneEditorController : MonoBehaviour
     {
         _selected = index >= 0 && index < _pieces.Count ? index : -1;
         _gesture = null;
+        if (_editing) RebuildInspector();
     }
 
-    // ---------- borrador ----------
+    // ---------- la escena de "Mis escenas" ----------
 
-    void LoadDraft()
+    // La escena de ese id, sin las piezas que este catálogo no tiene. Vacía si no está o no se puede leer.
+    SceneDoc LoadScene(string id)
     {
-        _doc = new SceneDoc();
-        if (!File.Exists(DraftPath)) return;
-        var doc = SceneDoc.FromJson(File.ReadAllText(DraftPath));
+        var doc = MyScenes.Load(id);
         if (doc == null)
         {
-            // No se pisa: se aparta para poder mirarlo y se empieza uno nuevo.
-            File.Copy(DraftPath, Path.ChangeExtension(DraftPath, ".unreadable.json"), true);
-            ControlMenu.Toast(UiText.Get("editor.load_failed"));
-            return;
+            if (MyScenes.Exists(id)) ControlMenu.Toast(UiText.Get("editor.scene_load_failed"));
+            return new SceneDoc();
         }
         if (catalog != null) doc.pieces.RemoveAll(p => catalog.Find(p.piece) == null);
-        _doc = doc;
+        return doc;
     }
 
-    void SaveDraft()
+    // Pasa a editar esa escena (al entrar, o con Nueva, Copiar o Importar). La de antes ya está guardada.
+    void SwitchTo(string id)
+    {
+        _sceneId = id;
+        SceneSwitcher.EditingScene(id);
+        _doc = LoadScene(id);
+        _undo.Clear();
+        _redo.Clear();
+        _dragging = false;
+        _gizmo.EndDrag();
+        _dirty = false;
+        Rebuild();
+        ApplyCamera();
+        RefreshCapacity();
+        RefreshName();
+    }
+
+    void SaveScene(bool thumbnail)
     {
         _dirty = false;
+        if (!MyScenes.Exists(_sceneId)) return;
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(DraftPath)!);
-            // Primero a un archivo aparte y luego se cambia: si se corta a medias, el borrador anterior sigue bien.
-            string temporary = DraftPath + ".tmp";
-            File.WriteAllText(temporary, _doc.ToJson());
-            if (File.Exists(DraftPath)) File.Replace(temporary, DraftPath, null);
-            else File.Move(temporary, DraftPath);
+            byte[] png = null;
+            if (thumbnail)
+            {
+                try
+                {
+                    png = Thumbnail();
+                }
+                catch (IOException e)
+                {
+                    Debug.LogWarning($"SceneEditor: sin miniatura: {e.Message}");
+                }
+            }
+            MyScenes.Save(_sceneId, _doc, png);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Debug.LogError($"SceneEditor: no se pudo guardar el borrador: {e.Message}");
+            Debug.LogError($"SceneEditor: no se pudo guardar la escena: {e.Message}");
+            ControlMenu.Toast(UiText.Get("matte.write_failed"));
         }
     }
 
     void Save()
     {
-        SaveDraft();
-        ControlMenu.Toast(UiText.Get("editor.saved"));
+        SaveScene(thumbnail: true);
+        ControlMenu.Toast(UiText.Get("editor.scene_saved"));
     }
 
     void Exit()
     {
-        SaveDraft();
+        SaveScene(thumbnail: true);
         SceneSwitcher.ExitEditor();
     }
+
+    void NewScene()
+    {
+        SaveScene(thumbnail: true);
+        try
+        {
+            SwitchTo(MyScenes.Create(null, new SceneDoc()));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Debug.LogError($"SceneEditor: no se pudo crear la escena: {e.Message}");
+            ControlMenu.Toast(UiText.Get("matte.write_failed"));
+        }
+    }
+
+    void CopyScene()
+    {
+        SaveScene(thumbnail: true);
+        try
+        {
+            string copy = MyScenes.Duplicate(_sceneId, UiText.Get("editor.copy_suffix"));
+            if (copy == null) return;
+            SwitchTo(copy);
+            ControlMenu.Toast(UiText.Get("editor.copied"));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Debug.LogError($"SceneEditor: no se pudo copiar la escena: {e.Message}");
+            ControlMenu.Toast(UiText.Get("matte.write_failed"));
+        }
+    }
+
+    // Borrar pide un segundo clic en unos segundos ("¿Seguro?"); luego sale del editor.
+    const float ConfirmSeconds = 3f;
+    float _deleteArmedUntil = -1f;
+
+    bool DeleteArmed => Time.unscaledTime < _deleteArmedUntil;
+
+    void DeleteScene()
+    {
+        if (!DeleteArmed)
+        {
+            _deleteArmedUntil = Time.unscaledTime + ConfirmSeconds;
+            return;
+        }
+        _deleteArmedUntil = -1f;
+        try
+        {
+            MyScenes.Delete(_sceneId);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Debug.LogError($"SceneEditor: no se pudo borrar la escena: {e.Message}");
+            ControlMenu.Toast(UiText.Get("matte.write_failed"));
+            return;
+        }
+        _dirty = false;
+        SceneSwitcher.EditingScene(null);
+        ControlMenu.Toast(UiText.Get("editor.deleted"));
+        SceneSwitcher.ExitEditor();
+    }
+
+    void Rename(string title)
+    {
+        try
+        {
+            MyScenes.Rename(_sceneId, title);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Debug.LogError($"SceneEditor: no se pudo cambiar el nombre: {e.Message}");
+        }
+        RefreshName();
+    }
+
+    string Title => MyScenes.Find(_sceneId)?.title ?? UiText.Get("editor.default_name");
 }

@@ -176,16 +176,8 @@ MonoBehaviour:
     m_Key: editor.exit
     m_Metadata:
       m_Items: []
-  - m_Id: 235016050171912
-    m_Key: editor.saved
-    m_Metadata:
-      m_Items: []
   - m_Id: 235016050171913
     m_Key: editor.full
-    m_Metadata:
-      m_Items: []
-  - m_Id: 235016050171914
-    m_Key: editor.load_failed
     m_Metadata:
       m_Items: []
   - m_Id: 235016050171916
@@ -432,10 +424,6 @@ MonoBehaviour:
     m_Key: matte.exported
     m_Metadata:
       m_Items: []
-  - m_Id: 256070973906948
-    m_Key: matte.imported
-    m_Metadata:
-      m_Items: []
   - m_Id: 256070973906949
     m_Key: matte.invalid
     m_Metadata:
@@ -458,6 +446,134 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 256070973906954
     m_Key: matte.no_dialog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258410278912
+    m_Key: editor.scene_saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221952
+    m_Key: editor.scene_load_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221953
+    m_Key: editor.scene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221954
+    m_Key: editor.name_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221955
+    m_Key: editor.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221956
+    m_Key: editor.copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221957
+    m_Key: editor.copy_suffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221958
+    m_Key: editor.copied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221959
+    m_Key: editor.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221960
+    m_Key: editor.deleted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221961
+    m_Key: editor.animate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221962
+    m_Key: editor.animations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221963
+    m_Key: editor.add_animation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221964
+    m_Key: editor.no_animations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221965
+    m_Key: menu.my_scenes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221966
+    m_Key: menu.new_scene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221967
+    m_Key: menu.edit_scene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221968
+    m_Key: anim.anim/float
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221969
+    m_Key: anim.anim/sway
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221970
+    m_Key: anim.anim/spin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221971
+    m_Key: anim.anim/pulse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221972
+    m_Key: anim.anim/drift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221973
+    m_Key: anim.param.height
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221974
+    m_Key: anim.param.period
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221975
+    m_Key: anim.param.phase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221976
+    m_Key: anim.param.angle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221977
+    m_Key: anim.param.speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221978
+    m_Key: anim.param.amount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221979
+    m_Key: anim.param.x
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221980
+    m_Key: anim.param.y
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221981
+    m_Key: anim.param.z
+    m_Metadata:
+      m_Items: []
+  - m_Id: 271258452221982
+    m_Key: matte.imported_as
     m_Metadata:
       m_Items: []
   m_Metadata:
@@ -494,7 +610,7 @@ MonoBehaviour:
     - rid: 3304097755887042849
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: "{0} is the camera's device name. Status line and notice when the chosen camera gives no image (used by another app, unplugged or no permission)."
+        m_CommentText: '{0} is the camera''s device name. Status line and notice when the chosen camera gives no image (used by another app, unplugged or no permission).'
     - rid: 3304097755887042850
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
@@ -546,7 +662,7 @@ MonoBehaviour:
     - rid: 3304097755887043201
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
-        m_CommentText: 'Label before the two buttons that choose what the window''s close button (X) does. Bottom left of the menu.'
+        m_CommentText: Label before the two buttons that choose what the window's close button (X) does. Bottom left of the menu.
     - rid: 3304097755887043202
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:

@@ -11,7 +11,8 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Menú del programa, solo en su ventana (no sale en la videollamada): el fondo, con una miniatura
-/// por escena, y la cámara, con las webcams del ordenador y la persona de prueba. Abajo, qué
+/// por escena (dos pestañas: los fondos de Matte Studio y "Mis escenas", las del editor,
+/// <see cref="MyScenes"/>), y la cámara, con las webcams del ordenador y la persona de prueba. Abajo, qué
 /// hace la X de la ventana (minimizar o salir, <see cref="CloseToBackground"/>) y arriba a la
 /// derecha, "Salir", que cierra Matte Studio de verdad.
 ///
@@ -56,6 +57,9 @@ public sealed class ControlMenu : MonoBehaviour
     RectTransform _openBox;
     RectTransform _quitBox;
     RectTransform _editorBox;
+    GameObject _officialGrid, _mineScroll;
+    RectTransform _mineContent;
+    bool _showMine;
     RectTransform _cameraRow;
     RectTransform _toastBox;
     Text _cameraStatus;
@@ -64,6 +68,10 @@ public sealed class ControlMenu : MonoBehaviour
     float _toastUntil;
     string[] _cameras = Array.Empty<string>();
     readonly List<(Image frame, Text label)> _sceneCells = new();
+    readonly List<(Image frame, Text label, string id)> _mineCells = new();
+    readonly List<(Image frame, Text label, bool mine)> _tabButtons = new();
+    // Miniaturas de "Mis escenas", leídas del disco: se vuelven a leer si el archivo cambia.
+    readonly Dictionary<string, (DateTime stamp, Texture2D texture)> _mineThumbnails = new();
     readonly List<(Image frame, Text label, string name)> _cameraButtons = new(); // name null: persona de prueba
     readonly List<(Image frame, Text label, Locale locale)> _languageButtons = new();
     readonly List<(Image frame, Text label, bool minimize)> _closeButtons = new();
@@ -107,6 +115,11 @@ public sealed class ControlMenu : MonoBehaviour
     /// <summary>El menú está abierto (tapa la ventana).</summary>
     public static bool IsOpen => _instance != null && _instance._panel.activeSelf;
 
+    /// <summary>Se está escribiendo en un campo de texto: las teclas son letras, no atajos.</summary>
+    public static bool Typing =>
+        EventSystem.current != null && EventSystem.current.currentSelectedGameObject is GameObject selected &&
+        selected.TryGetComponent<InputField>(out var field) && field.isFocused;
+
     /// <summary>Una tecla en negrita para los avisos y la línea de teclas (el texto va siempre en blanco).</summary>
     public static string KeyHint(string key) => $"<b>{key}</b>";
 
@@ -119,13 +132,21 @@ public sealed class ControlMenu : MonoBehaviour
         if (_fontStrong == null) _fontStrong = _font;
         Build();
         SceneManager.sceneLoaded += OnSceneLoaded;
+        MyScenes.Changed += OnMyScenesChanged;
         if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged += OnLanguageChanged;
+    }
+
+    void OnMyScenesChanged()
+    {
+        if (_panel.activeSelf) RebuildMine();
     }
 
     void OnDestroy()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
+        MyScenes.Changed -= OnMyScenesChanged;
         if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged -= OnLanguageChanged;
+        foreach (var (_, texture) in _mineThumbnails.Values) Destroy(texture);
         if (_instance == this) _instance = null;
     }
 
@@ -140,6 +161,7 @@ public sealed class ControlMenu : MonoBehaviour
         foreach (var (box, label) in _fitted) box.preferredWidth = label.preferredWidth + 24f;
         SetStatus(_statusKey, _statusArg);
         RebuildCameraButtons();
+        if (_panel.activeSelf) RebuildMine();
         RefreshLanguages();
         _toastUntil = 0f; // un aviso que quedara a medias estaría en el idioma de antes
     }
@@ -172,8 +194,8 @@ public sealed class ControlMenu : MonoBehaviour
         var keyboard = Keyboard.current;
         if (keyboard != null)
         {
-            if (keyboard.tabKey.wasPressedThisFrame) SetOpen(!_panel.activeSelf);
-            else if (keyboard.escapeKey.wasPressedThisFrame) SetOpen(false);
+            if (keyboard.tabKey.wasPressedThisFrame && !Typing) SetOpen(!_panel.activeSelf);
+            else if (keyboard.escapeKey.wasPressedThisFrame && !Typing) SetOpen(false);
         }
 
         float alpha = _panel.activeSelf ? 0f : Mathf.Clamp01((_toastUntil - Time.unscaledTime) / 0.5f);
@@ -187,7 +209,11 @@ public sealed class ControlMenu : MonoBehaviour
         _panel.SetActive(open);
         _openButton.SetActive(!open); // con el menú abierto queda tapado y no se puede pulsar
         if (!open) return;
-        RefreshScenes();
+        // Se abre en la pestaña de la escena que se está viendo.
+        if (SceneSwitcher.PlayingUserScene || SceneSwitcher.InEditor) _showMine = true;
+        else if (SceneManager.GetActiveScene().buildIndex < SceneSwitcher.SceneCount) _showMine = false;
+        RebuildMine();
+        ShowTab(_showMine);
         RefreshCameras();
     }
 
@@ -205,12 +231,91 @@ public sealed class ControlMenu : MonoBehaviour
         int current = SceneManager.GetActiveScene().buildIndex;
         for (int i = 0; i < _sceneCells.Count; i++)
             Paint(_sceneCells[i].frame, _sceneCells[i].label, i == current);
+        string mine = SceneSwitcher.PlayingUserScene || SceneSwitcher.InEditor ? SceneSwitcher.UserScene : null;
+        foreach (var (frame, label, id) in _mineCells) Paint(frame, label, id != null && id == mine);
+        foreach (var (frame, label, isMine) in _tabButtons) Paint(frame, label, isMine == _showMine);
     }
 
-    void OpenEditor()
+    void ShowTab(bool mine)
+    {
+        _showMine = mine;
+        _officialGrid.SetActive(!mine);
+        _mineScroll.SetActive(mine);
+        RefreshScenes();
+    }
+
+    void OpenEditor(string userScene = null)
     {
         SetOpen(false);
-        SceneSwitcher.OpenEditor();
+        SceneSwitcher.OpenEditor(userScene);
+    }
+
+    void NewScene()
+    {
+        try
+        {
+            OpenEditor(MyScenes.Create(null, new SceneDoc()));
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+        {
+            Debug.LogError($"ControlMenu: no se pudo crear la escena: {e.Message}");
+            Toast(UiText.Get("matte.write_failed"));
+        }
+    }
+
+    void PickMine(string id)
+    {
+        SceneSwitcher.PlayUserScene(id);
+        SetOpen(false);
+    }
+
+    // Las celdas de "Mis escenas": la de "Nueva escena" y una por escena, con su miniatura del disco.
+    void RebuildMine()
+    {
+        foreach (Transform child in _mineContent) Destroy(child.gameObject);
+        _mineCells.Clear();
+        NewSceneCell();
+        var used = new HashSet<string>();
+        foreach (var entry in MyScenes.All)
+        {
+            used.Add(entry.id);
+            _mineCells.Add(MineCell(entry));
+        }
+        foreach (var id in new List<string>(_mineThumbnails.Keys))
+        {
+            if (used.Contains(id)) continue;
+            Destroy(_mineThumbnails[id].texture);
+            _mineThumbnails.Remove(id);
+        }
+        RefreshScenes();
+    }
+
+    Texture2D MineThumbnail(string id)
+    {
+        string path = MyScenes.ThumbnailPath(id);
+        if (!System.IO.File.Exists(path)) return null;
+        var stamp = System.IO.File.GetLastWriteTimeUtc(path);
+        if (_mineThumbnails.TryGetValue(id, out var cached))
+        {
+            if (cached.stamp == stamp) return cached.texture;
+            Destroy(cached.texture);
+            _mineThumbnails.Remove(id);
+        }
+        try
+        {
+            var texture = new Texture2D(2, 2, TextureFormat.RGB24, false) { name = "Mis escenas: " + id };
+            if (!texture.LoadImage(System.IO.File.ReadAllBytes(path), true))
+            {
+                Destroy(texture);
+                return null;
+            }
+            _mineThumbnails[id] = (stamp, texture);
+            return texture;
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     void PickScene(int buildIndex)
@@ -340,13 +445,13 @@ public sealed class ControlMenu : MonoBehaviour
         Wordmark(brand);
         LanguageButtons(brand);
 
-        Heading(panel, "Escena", () => UiText.Get("heading.scene"), -44f);
+        SceneTabs(panel);
         // Editor de escenas, a la derecha del encabezado de las escenas.
         _editorBox = Box("Editor de escenas", panel, Surface);
         Localized(Label(_editorBox, "", 12, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("menu.scene_editor"));
         Place(_editorBox, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(0f, 24f));
         FitEditorButton();
-        AddButton(_editorBox.gameObject, OpenEditor);
+        AddButton(_editorBox.gameObject, () => OpenEditor());
         var grid = new GameObject("Escenas", typeof(RectTransform)).GetComponent<RectTransform>();
         grid.SetParent(panel, false);
         Place(grid, new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(ContentWidth, 2f * CellHeight + 12f));
@@ -357,6 +462,9 @@ public sealed class ControlMenu : MonoBehaviour
         layout.constraintCount = 3;
         layout.childAlignment = TextAnchor.UpperCenter;
         for (int i = 0; i < SceneSwitcher.SceneCount; i++) _sceneCells.Add(SceneCell(grid, i));
+        _officialGrid = grid.gameObject;
+        MineGrid(panel);
+        ShowTab(false);
 
         Heading(panel, "Cámara", () => UiText.Get("heading.camera"), -396f);
         _cameraRow = new GameObject("Cámaras", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -383,6 +491,104 @@ public sealed class ControlMenu : MonoBehaviour
         CloseSetting(footer);
 
         _panel.SetActive(false);
+    }
+
+    // "ESCENA  [Matte Studio] [Mis escenas]": el encabezado y las dos pestañas de fondos.
+    void SceneTabs(RectTransform panel)
+    {
+        var row = new GameObject("Escena", typeof(RectTransform)).GetComponent<RectTransform>();
+        row.SetParent(panel, false);
+        Place(row, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(ContentWidth, 24f));
+        var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+        layout.spacing = 6f;
+        layout.childAlignment = TextAnchor.MiddleLeft;
+        layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = false;
+        layout.childForceExpandHeight = true;
+
+        var heading = Localized(Label(row, "", 12, TextAnchor.MiddleLeft, Accent, strong: true),
+            () => UiText.Get("heading.scene").ToUpperInvariant());
+        var headingBox = heading.gameObject.AddComponent<LayoutElement>();
+        headingBox.preferredWidth = heading.preferredWidth + 24f;
+        _fitted.Add((headingBox, heading));
+
+        foreach (bool mine in new[] { false, true })
+        {
+            var box = Box(mine ? "Mis escenas" : "Matte Studio", row, Surface);
+            AddButton(box.gameObject, () => ShowTab(mine));
+            var label = Localized(Label(box, "", 12, TextAnchor.MiddleCenter, TextColor),
+                () => mine ? UiText.Get("menu.my_scenes") : "Matte Studio");
+            var element = box.gameObject.AddComponent<LayoutElement>();
+            element.preferredWidth = label.preferredWidth + 24f;
+            _fitted.Add((element, label));
+            _tabButtons.Add((box.GetComponent<Image>(), label, mine));
+        }
+    }
+
+    // "Mis escenas": la misma rejilla que los fondos, pero pueden ser muchas y se desplaza con la rueda.
+    void MineGrid(RectTransform panel)
+    {
+        var view = new GameObject("Mis escenas", typeof(RectTransform)).GetComponent<RectTransform>();
+        view.SetParent(panel, false);
+        Place(view, new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(ContentWidth, 2f * CellHeight + 12f));
+        view.gameObject.AddComponent<RectMask2D>();
+        view.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0f); // para recibir la rueda
+
+        _mineContent = new GameObject("Contenido", typeof(RectTransform)).GetComponent<RectTransform>();
+        _mineContent.SetParent(view, false);
+        _mineContent.anchorMin = new Vector2(0f, 1f);
+        _mineContent.anchorMax = new Vector2(1f, 1f);
+        _mineContent.pivot = new Vector2(0.5f, 1f);
+        _mineContent.offsetMin = _mineContent.offsetMax = Vector2.zero;
+        var layout = _mineContent.gameObject.AddComponent<GridLayoutGroup>();
+        layout.cellSize = new Vector2(CellWidth, CellHeight);
+        layout.spacing = new Vector2(16f, 12f);
+        layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        layout.constraintCount = 3;
+        layout.childAlignment = TextAnchor.UpperLeft;
+        _mineContent.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        var scroll = view.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = view;
+        scroll.content = _mineContent;
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 40f;
+        _mineScroll = view.gameObject;
+    }
+
+    void NewSceneCell()
+    {
+        var cell = Box("Nueva escena", _mineContent, Surface);
+        AddButton(cell.gameObject, NewScene);
+        var plus = new GameObject("Más", typeof(RectTransform)).GetComponent<RectTransform>();
+        plus.SetParent(cell, false);
+        plus.anchorMin = Vector2.zero;
+        plus.anchorMax = Vector2.one;
+        plus.offsetMin = new Vector2(3f, CaptionHeight);
+        plus.offsetMax = new Vector2(-3f, -3f);
+        Label(plus, "+", 44, TextAnchor.MiddleCenter, Accent);
+        Caption(cell, UiText.Get("menu.new_scene"));
+    }
+
+    (Image frame, Text label, string id) MineCell(MyScenes.Entry entry)
+    {
+        string id = entry.id;
+        var cell = Box(entry.title, _mineContent, Surface);
+        AddButton(cell.gameObject, () => PickMine(id));
+        var image = Picture(cell);
+        image.texture = MineThumbnail(id);
+        if (image.texture == null) image.color = Background;
+        var label = Caption(cell, entry.title);
+
+        // "Editar", arriba a la derecha de la miniatura.
+        var edit = Box("Editar", cell, FloatingColor);
+        Place(edit, new Vector2(1f, 1f), new Vector2(-8f, -8f), new Vector2(0f, 22f));
+        Label(edit, UiText.Get("menu.edit_scene"), 12, TextAnchor.MiddleCenter, TextColor);
+        FitToText(edit);
+        AccentBar(edit);
+        AddButton(edit.gameObject, () => OpenEditor(id));
+        return (cell.GetComponent<Image>(), label, id);
     }
 
     // En la fila de las teclas, a la izquierda: "Al cerrar la ventana: [Minimizar] [Salir]".
@@ -457,7 +663,16 @@ public sealed class ControlMenu : MonoBehaviour
     {
         var cell = Box(SceneSwitcher.SceneName(buildIndex), parent, Surface);
         AddButton(cell.gameObject, () => PickScene(buildIndex));
+        var image = Picture(cell);
+        image.texture = Resources.Load<Texture2D>("Thumbnails/" + SceneSwitcher.SceneName(buildIndex));
+        if (image.texture == null) image.color = Background;
+        var label = Localized(Caption(cell, SceneSwitcher.DisplayName(buildIndex)), () => SceneSwitcher.DisplayName(buildIndex));
+        return (cell.GetComponent<Image>(), label);
+    }
 
+    // La miniatura de una celda de escena: todo menos la franja del nombre.
+    static RawImage Picture(RectTransform cell)
+    {
         var picture = new GameObject("Miniatura", typeof(RectTransform)).GetComponent<RectTransform>();
         picture.SetParent(cell, false);
         picture.anchorMin = Vector2.zero;
@@ -466,9 +681,13 @@ public sealed class ControlMenu : MonoBehaviour
         picture.offsetMax = new Vector2(-3f, -3f);
         var image = picture.gameObject.AddComponent<RawImage>();
         image.raycastTarget = false;
-        image.texture = Resources.Load<Texture2D>("Thumbnails/" + SceneSwitcher.SceneName(buildIndex));
-        if (image.texture == null) image.color = Background;
+        return image;
+    }
 
+    // El nombre, abajo de la celda. (Las celdas de "Mis escenas" se rehacen al cambiar de idioma; las de los
+    // fondos se registran con Localized.)
+    Text Caption(RectTransform cell, string text)
+    {
         var caption = new GameObject("Nombre", typeof(RectTransform)).GetComponent<RectTransform>();
         caption.SetParent(cell, false);
         caption.anchorMin = Vector2.zero;
@@ -476,9 +695,13 @@ public sealed class ControlMenu : MonoBehaviour
         caption.pivot = new Vector2(0.5f, 0f);
         caption.offsetMin = Vector2.zero;
         caption.offsetMax = new Vector2(0f, CaptionHeight);
-        var label = Localized(Label(caption, "", 13, TextAnchor.MiddleCenter, TextColor, strong: true),
-            () => SceneSwitcher.DisplayName(buildIndex));
-        return (cell.GetComponent<Image>(), label);
+        var label = Label(caption, "", 13, TextAnchor.MiddleCenter, TextColor, strong: true);
+        label.text = text;
+        label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.resizeTextForBestFit = true;
+        label.resizeTextMinSize = 9;
+        label.resizeTextMaxSize = 13;
+        return label;
     }
 
     (Image frame, Text label) CameraButton(string text, UnityEngine.Events.UnityAction onClick)

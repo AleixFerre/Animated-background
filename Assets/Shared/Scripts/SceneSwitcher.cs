@@ -21,8 +21,11 @@ using UnityEngine.SceneManagement;
 /// quien enseña el aviso con el nombre: solo en la ventana, no en la videollamada.
 ///
 /// La escena del editor de escenas (<see cref="EditorSceneName"/>) va la última en la lista y no es un
-/// fondo: no entra en el recorrido ni en el menú, y mientras está abierta las teclas no cambian de escena.
-/// Se entra con <see cref="OpenEditor"/> y se vuelve al fondo de antes con <see cref="ExitEditor"/>.
+/// fondo de los de la lista. Sirve para dos cosas:
+///   - editar una escena de "Mis escenas" (<see cref="MyScenes"/>): se entra con <see cref="OpenEditor"/> y se
+///     vuelve al fondo de antes con <see cref="ExitEditor"/>; mientras, las teclas no cambian de escena;
+///   - enseñar una escena de "Mis escenas" como fondo (<see cref="PlayUserScene"/>), sin el panel del editor.
+/// En el recorrido con las flechas, "Mis escenas" van detrás de los fondos de Matte Studio.
 /// </summary>
 // _instance lo pone Install en cada arranque.
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -33,9 +36,28 @@ public sealed class SceneSwitcher : MonoBehaviour
     /// <summary>La escena del editor de escenas (la última de la lista de build).</summary>
     public const string EditorSceneName = "SceneEditor";
 
+    const string UserScenePrefix = "user:";
+
     static SceneSwitcher _instance;
+    // A dónde vuelve ExitEditor: una escena de "Mis escenas" (si no es null) o un fondo de la lista.
     static int _returnIndex;
+    static string _returnUser;
     AsyncOperation loading;
+
+    /// <summary>La escena de "Mis escenas" que enseña (o edita) la escena del editor. Null: la decide el editor.</summary>
+    public static string UserScene { get; private set; }
+
+    /// <summary>La escena del editor se abre para editar (true) o solo para enseñar <see cref="UserScene"/>.</summary>
+    public static bool Editing { get; private set; } = true;
+
+    // Antes de cargar ninguna escena: al darle a Play en la escena del editor, se edita.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        UserScene = null;
+        Editing = true;
+        _returnUser = null;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -45,6 +67,7 @@ public sealed class SceneSwitcher : MonoBehaviour
         DontDestroyOnLoad(go);
         _instance = go.AddComponent<SceneSwitcher>();
         _returnIndex = 0;
+        _returnUser = null;
         SceneManager.sceneLoaded += (_, _) => SceneTransition.BeginBlend();
     }
 
@@ -61,22 +84,63 @@ public sealed class SceneSwitcher : MonoBehaviour
         }
     }
 
-    /// <summary>Está abierto el editor de escenas.</summary>
-    public static bool InEditor => SceneManager.GetActiveScene().name == EditorSceneName;
+    static bool InEditorScene => SceneManager.GetActiveScene().name == EditorSceneName;
 
-    /// <summary>Abre el editor de escenas; al salir (<see cref="ExitEditor"/>) se vuelve a este fondo.</summary>
-    public static void OpenEditor()
+    /// <summary>Está abierto el editor de escenas.</summary>
+    public static bool InEditor => InEditorScene && Editing;
+
+    /// <summary>El fondo es una escena de "Mis escenas" (<see cref="UserScene"/>).</summary>
+    public static bool PlayingUserScene => InEditorScene && !Editing;
+
+    /// <summary>
+    /// Abre el editor de escenas con esa escena de "Mis escenas"; sin ninguna, la que se está viendo o, si el
+    /// fondo es de Matte Studio, la última que se guardó (o una nueva). Al salir (<see cref="ExitEditor"/>) se
+    /// vuelve a este fondo.
+    /// </summary>
+    public static void OpenEditor(string userScene = null)
     {
-        if (_instance == null || InEditor || EditorBuildIndex < 0) return;
-        int current = SceneManager.GetActiveScene().buildIndex;
-        _returnIndex = current >= 0 && current < SceneCount ? current : 0;
-        _instance.LoadBuildIndex(EditorBuildIndex);
+        if (_instance == null || EditorBuildIndex < 0) return;
+        if (InEditor)
+        {
+            // Ya en el editor: pasa a editar esa otra (el editor guarda la de ahora al cerrarse).
+            if (userScene == null || userScene == UserScene) return;
+        }
+        else if (PlayingUserScene)
+        {
+            _returnUser = UserScene;
+            userScene ??= UserScene;
+        }
+        else
+        {
+            int current = SceneManager.GetActiveScene().buildIndex;
+            _returnIndex = current >= 0 && current < SceneCount ? current : 0;
+            _returnUser = null;
+        }
+        UserScene = userScene;
+        Editing = true;
+        _instance.LoadBuildIndex(EditorBuildIndex, reload: true);
     }
 
     /// <summary>Sale del editor de escenas al fondo que había antes de entrar.</summary>
     public static void ExitEditor()
     {
-        if (_instance != null && InEditor) _instance.Load(_returnIndex);
+        if (_instance == null || !InEditor) return;
+        if (_returnUser != null && MyScenes.Exists(_returnUser)) _instance.LoadUser(_returnUser);
+        else _instance.Load(_returnIndex, force: true);
+    }
+
+    /// <summary>El editor dice qué escena está editando (la elige él si se abrió sin ninguna) o que la borró (null).</summary>
+    public static void EditingScene(string userScene)
+    {
+        if (!InEditor) return;
+        UserScene = userScene;
+        if (userScene == null && _returnUser != null && !MyScenes.Exists(_returnUser)) _returnUser = null;
+    }
+
+    /// <summary>Enseña esa escena de "Mis escenas" como fondo (desde el menú).</summary>
+    public static void PlayUserScene(string id)
+    {
+        if (_instance != null && MyScenes.Exists(id)) _instance.LoadUser(id);
     }
 
     /// <summary>Nombre del archivo de la escena (también el de su miniatura en Resources/Thumbnails).</summary>
@@ -101,8 +165,14 @@ public sealed class SceneSwitcher : MonoBehaviour
     {
         if (Application.isEditor) return;
 
-        // Vuelve a la última escena elegida (si sigue existiendo en el build).
+        // Vuelve a la última escena elegida (si sigue existiendo en el build o en "Mis escenas").
         string last = PlayerPrefs.GetString(LastSceneKey, "");
+        if (last.StartsWith(UserScenePrefix))
+        {
+            string id = last.Substring(UserScenePrefix.Length);
+            if (MyScenes.Exists(id)) LoadUser(id);
+            return;
+        }
         if (string.IsNullOrEmpty(last) || last == SceneManager.GetActiveScene().name) return;
         for (int i = 0; i < SceneCount; i++)
         {
@@ -115,7 +185,7 @@ public sealed class SceneSwitcher : MonoBehaviour
     void Update()
     {
         var keyboard = Keyboard.current;
-        if (keyboard == null || SceneCount < 2 || InEditor) return;
+        if (keyboard == null || InEditor || ControlMenu.Typing || SceneCount + MyScenes.All.Count < 2) return;
 
         if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame ||
             keyboard.pageDownKey.wasPressedThisFrame)
@@ -140,38 +210,68 @@ public sealed class SceneSwitcher : MonoBehaviour
         }
     }
 
-    /// <summary>Siguiente (+1) o anterior (-1) escena, dando la vuelta al final de la lista.</summary>
+    /// <summary>
+    /// Siguiente (+1) o anterior (-1) escena, dando la vuelta al final de la lista: primero los fondos de
+    /// Matte Studio y luego "Mis escenas".
+    /// </summary>
     public void Step(int direction)
     {
-        int current = Mathf.Clamp(SceneManager.GetActiveScene().buildIndex, 0, SceneCount - 1);
-        Load(((current + direction) % SceneCount + SceneCount) % SceneCount);
+        var mine = MyScenes.All;
+        int count = SceneCount + mine.Count;
+        int current = PlayingUserScene
+            ? SceneCount + Mathf.Max(0, ((System.Collections.Generic.List<MyScenes.Entry>)mine).FindIndex(e => e.id == UserScene))
+            : Mathf.Clamp(SceneManager.GetActiveScene().buildIndex, 0, SceneCount - 1);
+        int next = ((current + direction) % count + count) % count;
+        if (next < SceneCount) Load(next);
+        else LoadUser(mine[next - SceneCount].id);
     }
 
     /// <summary>Carga el fondo con ese índice de build. Ignora pulsaciones mientras otra carga sigue en curso.</summary>
-    public void Load(int buildIndex)
+    public void Load(int buildIndex) => Load(buildIndex, false);
+
+    void Load(int buildIndex, bool force)
     {
         if (Loading) return;
         if (buildIndex < 0 || buildIndex >= SceneCount) return;
 
         string name = SceneName(buildIndex);
-        ControlMenu.Toast($"{DisplayName(buildIndex)}      {ControlMenu.KeyHint("← →")}  {UiText.Get("keys.change_scene")}      " +
+        ShowName(DisplayName(buildIndex));
+
+        if (!force && buildIndex == SceneManager.GetActiveScene().buildIndex) return;
+
+        Remember(name);
+        LoadBuildIndex(buildIndex);
+    }
+
+    // Una escena de "Mis escenas" como fondo: la escena del editor, sin el panel.
+    void LoadUser(string id)
+    {
+        if (Loading || EditorBuildIndex < 0) return;
+        ShowName(MyScenes.Find(id)?.title ?? "");
+        if (PlayingUserScene && UserScene == id) return;
+        Remember(UserScenePrefix + id);
+        UserScene = id;
+        Editing = false;
+        LoadBuildIndex(EditorBuildIndex, reload: true);
+    }
+
+    static void ShowName(string name) =>
+        ControlMenu.Toast($"{name}      {ControlMenu.KeyHint("← →")}  {UiText.Get("keys.change_scene")}      " +
                           $"{ControlMenu.KeyHint("Tab")}  {UiText.Get("keys.menu")}");
 
-        if (buildIndex == SceneManager.GetActiveScene().buildIndex) return;
-
-        if (!Application.isEditor)
-        {
-            PlayerPrefs.SetString(LastSceneKey, name);
-            PlayerPrefs.Save();
-        }
-        LoadBuildIndex(buildIndex);
+    static void Remember(string scene)
+    {
+        if (Application.isEditor) return;
+        PlayerPrefs.SetString(LastSceneKey, scene);
+        PlayerPrefs.Save();
     }
 
     bool Loading => loading != null && !loading.isDone;
 
-    void LoadBuildIndex(int buildIndex)
+    // reload: aunque ya sea la escena abierta (la del editor sirve para varias cosas).
+    void LoadBuildIndex(int buildIndex, bool reload = false)
     {
-        if (Loading || buildIndex == SceneManager.GetActiveScene().buildIndex) return;
+        if (Loading || (!reload && buildIndex == SceneManager.GetActiveScene().buildIndex)) return;
         // Mientras carga, la escena actual sigue en pantalla y se guarda su última imagen para
         // fundirla sobre la nueva (SceneTransition).
         SceneTransition.BeginCapture();

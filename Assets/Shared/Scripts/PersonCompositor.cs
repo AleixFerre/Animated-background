@@ -336,7 +336,7 @@ public sealed class PersonCompositor : MonoBehaviour
     void Update()
     {
         var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.pKey.wasPressedThisFrame) _visible = !_visible;
+        if (keyboard != null && keyboard.pKey.wasPressedThisFrame && !ControlMenu.Typing) _visible = !_visible;
         if (_timing) _cpu.Restart();
 
         if (_camera != null)

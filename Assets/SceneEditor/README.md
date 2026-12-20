@@ -5,7 +5,45 @@ Escena: `Assets/Scenes/SceneEditor.unity`. Se regenera desde **Tools › Animate
 cielo, la luz y las piezas. Va siempre **la última** en la lista de build: `SceneSwitcher` la deja fuera de los fondos
 (ni flechas ni menú).
 
-Se abre en el programa desde el menú (Tab › **Editor de escenas**) y se sale con **Salir**, que vuelve al fondo de antes.
+Se abre en el programa desde el menú (Tab › **Editor de escenas**, o **Editar** en una de **Mis escenas**) y se sale con
+**Salir**, que vuelve al fondo de antes.
+
+La misma escena de Unity sirve para **enseñar** una de "Mis escenas" como fondo, sin el panel
+(`SceneSwitcher.PlayUserScene`): `SceneSwitcher.Editing` dice a `SceneEditorController` si edita o solo enseña.
+
+## Mis escenas
+
+`Scripts/MyScenes.cs`. Cada escena en `persistentDataPath/Scenes/<id>/` (`scene.json`, `thumbnail.png`, `info.json` con el
+título y las fechas); el id es un GUID sin guiones. En el menú, la pestaña **Mis escenas** (junto a **Matte Studio**) las
+enseña con su miniatura: clic para usarla de fondo, **Editar** para abrirla en el editor y **+ Nueva escena**. Con las
+flechas van detrás de los fondos de Matte Studio, y el programa recuerda también si la última elegida era una de estas.
+
+En el editor, el nombre se cambia arriba del panel, y en **Escena**: deshacer, rehacer, guardar, **Nueva**, **Copiar**,
+**Borrar** (pide un segundo clic: "¿Seguro?"), importar, exportar y salir. **Importar** no pisa la escena abierta: el
+archivo pasa a ser una escena nueva de la lista, con su título. La miniatura se hace al guardar (cada 10 s si hay
+cambios, al salir, con Ctrl+S).
+
+El borrador único de la versión anterior (`Drafts/draft.json`) pasa solo a ser la primera escena y se queda al lado como
+`draft.migrated.json`.
+
+## Animaciones
+
+`Scripts/PieceAnimations.cs` (las definiciones y la cuenta) y `Scripts/PieceAnimator.cs` (las aplica). Al elegir una pieza
+sale a la derecha su panel: Duplicar, Borrar y sus animaciones (hasta 3): añadir, quitar (×) y una barra por ajuste.
+Dependen solo del tiempo y de sus ajustes; los ejes son los de la pieza (gírala para cambiar hacia dónde se mueve) y las
+distancias, en metros aunque esté escalada. **Animar** (en Cámara) las para mientras colocas.
+
+| Id | Ajustes |
+|---|---|
+| `anim/float` Flotar | `height` 0–10 m, `period` 1–60 s, `phase` 0–1 |
+| `anim/sway` Balancear (sobre su eje Z) | `angle` 0–45°, `period` 0,5–60 s, `phase` |
+| `anim/spin` Girar (sobre su eje Y) | `speed` −180–180 °/s |
+| `anim/pulse` Latir (tamaño) | `amount` 0–0,5, `period` 0,2–60 s, `phase` |
+| `anim/drift` Desplazar (ida y vuelta) | `x` `y` `z` −50–50 m, `period` 1–120 s, `phase` |
+
+Cada pieza va en tres objetos: el de la pieza (posición, giro y tamaño del documento), `Motion` (lo que mueven las
+animaciones) y el modelo. **Los ids y los nombres de ajuste no se cambian ni se borran nunca.** El desfase de una animación
+nueva sale al azar y se guarda, así dos piezas iguales no se mueven a la vez.
 
 ## Cómo funciona
 
@@ -20,8 +58,8 @@ Se abre en el programa desde el menú (Tab › **Editor de escenas**) y se sale 
   para avanzar. Campo de visión (15–90°) y **Encuadre inicial** en el panel.
 - **Persona**: oculta mientras se edita; el botón **Persona** (o P) la muestra. Al salir vuelve como estaba.
 - Ctrl+Z / Ctrl+Y deshacer y rehacer (100 pasos, también los cambios de cámara), Ctrl+S guardar.
-- La escena es un `SceneDoc` (`Scripts/SceneDoc.cs`): solo ids del catálogo con posición, giro y tamaño, y la cámara, en
-  JSON. Se guarda en `persistentDataPath/Drafts/draft.json` cada 10 s si ha cambiado, al salir y con Ctrl+S.
+- La escena es un `SceneDoc` (`Scripts/SceneDoc.cs`): solo ids del catálogo con posición, giro, tamaño y animaciones, y la
+  cámara, en JSON. Se guarda en "Mis escenas" cada 10 s si ha cambiado, al salir y con Ctrl+S.
 - La barra de capacidad es lo que ocupa ese JSON frente a 64 KB (y como mucho 300 piezas): llena, no deja añadir más.
 
 ## Archivo .matte
@@ -31,15 +69,16 @@ Se abre en el programa desde el menú (Tab › **Editor de escenas**) y se sale 
 
 | Parte | Qué es |
 |---|---|
-| `manifest.json` | formato (1), programa y versión, fecha, y tamaño y SHA-256 de las otras dos |
-| `scene.json` | el `SceneDoc` |
+| `manifest.json` | formato (1), programa y versión, fecha, título, y tamaño y SHA-256 de las otras dos |
+| `scene.json` | el `SceneDoc`: formato 1 sin animaciones, 2 con ellas (una escena sin animaciones se sigue escribiendo con el 1) |
 | `thumbnail.png` | 480×270, de la textura en la que pinta la cámara: sin la persona ni el panel |
 
 Al importar no se da nada por bueno: archivo de 1 MB como mucho; ni más ni menos partes (ni rutas); cada parte con su tope
 leyendo de verdad, no lo que diga el zip (manifiesto 4 KB, escena 64 KB, miniatura 512 KB); hashes que cuadren; PNG de
-verdad; escena estricta (`SceneDoc.FromJson(json, strict: true)`: cámara, números finitos y en rango, tamaño > 0) y solo
-ids del catálogo y entornos de esta versión. Un formato, pieza o entorno desconocido dice que hace falta una versión más
-nueva. Importar se puede deshacer.
+verdad; escena estricta (`SceneDoc.Read(json, strict: true, …)` con el lector propio `Scripts/StrictJson.cs`: ningún
+campo de más ni repetido, profundidad máxima 8, cámara, números finitos y en rango, tamaño > 0, como mucho 3 animaciones por
+pieza y ajustes dentro de su rango) y solo ids del catálogo, animaciones y entornos de esta versión. Un formato, pieza,
+animación, ajuste o entorno desconocido dice que hace falta una versión más nueva.
 
 El diálogo (`Scripts/FileDialog.cs`) es el del sistema y no para el programa (la cámara virtual sigue): comdlg32 en un
 hilo propio en Windows, `osascript` en macOS, `zenity` o `kdialog` en Linux. Empieza en `Documentos/Matte Studio`.
@@ -68,5 +107,5 @@ las claves `piece.<id>` y `category.<categoría>` de la tabla UI (`Editor/SceneE
 
 ## Lo que falta (siguientes iteraciones)
 
-Otros entornos además del atardecer, varias escenas guardadas y usarlas como fondo, abrir un `.matte` con doble clic,
+Presupuesto de rendimiento (coste por pieza), otros entornos además del atardecer, abrir un `.matte` con doble clic,
 publicar en el Workshop.
