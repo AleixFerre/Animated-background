@@ -16,8 +16,9 @@ Una segunda escena, `Assets/Scenes/CutoutLabModnetRvm.unity`, compara RVM con **
 MODNet tal cual. El MODNet mejorado tiene cuatro interruptores en el hueco libre de la cuadrícula:
 
 - **Resolución 896×512**: el lado corto a 512, el tamaño para el que se hizo MODNet (más detalle en manos; más GPU).
-- **Estabilizar según el movimiento**: donde la imagen no cambia, el recorte solo cambia poco a poco (una
-  silla quieta no parpadea); donde cambia (una mano moviéndose), al momento.
+- **Estabilizar según el movimiento**: el recorte cambia al momento donde la imagen cambia de color (algo
+  se mueve) o donde la red dice lo mismo nuevo dos fotogramas seguidos; donde la red cambia de opinión de
+  un fotograma al siguiente (una silla detrás que parpadea), solo poco a poco.
 - **Limpiar semitransparentes**: curva en el alfa (de 0,15 a 0,85).
 - **Combinar con MediaPipe**: solo deja lo que tiene a la persona de la red actual cerca.
 
@@ -30,7 +31,12 @@ Los modelos 2–4 no están en el repositorio: van en `Assets/CutoutLab/Models/`
 ## Uso
 
 1. Abrir `Assets/Scenes/CutoutLab.unity` o `CutoutLabModnetRvm.unity` (se regeneran con *Tools › Animated Background › Build Cutout Lab Scenes*) y darle a Play.
-2. Arriba: la fuente (persona de prueba o una webcam), qué hay detrás de la persona de prueba y la vista:
+2. Arriba: la fuente (persona de prueba o una webcam), qué hay detrás de la persona de prueba, si se mueve y la vista.
+   - **Detrás**: una pared lisa o una foto de una habitación de verdad llena de cosas (despacho, mesa con
+     silla, dormitorio, salón; `Assets/CutoutLab/Backdrops`, ver más abajo).
+   - **Mover** (activado): la persona va despacio a un lado y a otro, se acerca y se aleja y sube y baja un
+     poco, como alguien que se recoloca en la silla. Así se ve si un recorte se queda atrás o deja estela.
+   Vistas:
    - **Escena**: la persona sobre un fondo de Matte Studio (sin la iluminación del programa).
    - **Máscara**: el alfa en blanco y negro (lo mejor para ver el pelo y los bordes).
    - **Verde** y **Ajedrez**: sobre un color plano o un damero.
@@ -43,7 +49,20 @@ exacto y salen también estos números:
 - **IoU**: intersección / unión de las zonas con alfa > 0,5 (1 = perfecto).
 - **error**: error medio del alfa en toda la imagen.
 - **borde**: el mismo error en una franja de ±5 píxeles alrededor del contorno.
-- **parpadeo**: cuánto cambia el borde de una medida a la siguiente con la imagen quieta.
+- **parpadeo**: cuánto cambia el borde de una medida a la siguiente, solo con la persona quieta ("Mover" desactivado).
+
+## Fondos
+
+`Assets/CutoutLab/Backdrops/*.jpg` son vistas planas de 1280×720, como las vería una webcam, sacadas de
+fotos de 360° de interiores de [Poly Haven](https://polyhaven.com) (CC0) por
+`Tools/PersonSegmentation/make_lab_backdrops.py` (ángulos y fotos en el propio script):
+
+| Fondo | Foto de Poly Haven | Autor |
+|-------|--------------------|-------|
+| Despacho (`Office`) | [Poly Haven Studio](https://polyhaven.com/a/poly_haven_studio) | Greg Zaal |
+| Mesa (`OfficeDesk`) | [Poly Haven Studio](https://polyhaven.com/a/poly_haven_studio) | Greg Zaal |
+| Dormitorio (`Bedroom`) | [Lythwood Room](https://polyhaven.com/a/lythwood_room) | Greg Zaal |
+| Salón (`LivingRoom`) | [Reading Room](https://polyhaven.com/a/reading_room) | Greg Zaal |
 
 Mientras la escena está abierta, `PersonCompositor` está apagado y no abre la cámara del menú.
 La webcam solo se abre al elegirla arriba.

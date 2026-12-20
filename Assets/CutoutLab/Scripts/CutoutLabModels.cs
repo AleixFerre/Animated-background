@@ -327,9 +327,10 @@ public sealed class RvmLabModel : LabModel
 /// MODNet con mejoras para webcam, cada una con su interruptor en la escena (<see cref="CutoutLab"/>):
 ///  - <see cref="HighRes"/>: entrada a 896×512 (lado corto a 512, el tamaño para el que se hizo MODNet)
 ///    en vez de 512×288; ve más detalle (manos, dedos) a cambio de más GPU.
-///  - <see cref="Stabilize"/>: donde la imagen no se mueve, el recorte solo cambia poco a poco (una
-///    silla quieta detrás no parpadea); donde se mueve (una mano), cambia al momento. Sin ella, la
-///    misma mezcla con el anterior que las demás redes.
+///  - <see cref="Stabilize"/>: el recorte cambia al momento donde la imagen cambia de color (algo se
+///    mueve) o donde la red dice lo mismo nuevo dos fotogramas seguidos (un cambio de verdad); donde
+///    la red cambia de opinión de un fotograma al siguiente (una silla detrás que parpadea), solo
+///    poco a poco. Sin ella, la misma mezcla con el anterior que las demás redes.
 ///  - <see cref="Clean"/>: curva en el alfa que quita los semitransparentes flojos del fondo y
 ///    rellena los casi opacos de la persona.
 ///  - <see cref="Fuse"/>: combina con MediaPipe Selfie (la red actual, 256×144): solo se queda lo que
@@ -338,13 +339,14 @@ public sealed class RvmLabModel : LabModel
 public sealed class ImprovedModnetLabModel : LabModel
 {
     const int PassStabilize = 2, PassFuse = 3; // CutoutLab.shader
-    // Ritmo donde nada se mueve (~0,5 s en llegar), umbral de movimiento (ruido de una webcam) y
-    // cuánto sube el ritmo por unidad de movimiento sobre el umbral.
-    static readonly Vector4 StabilizeParams = new(0.08f, 0.03f, 12f, 0f);
+    // Ritmo lento (~0,5 s en llegar), umbral de movimiento (ruido de una webcam), cuánto sube el
+    // ritmo por unidad de movimiento sobre el umbral y escala del acuerdo de la red consigo misma.
+    static readonly Vector4 StabilizeParams = new(0.08f, 0.03f, 12f, 4f);
     static readonly Vector4 FuseParams = new(0.05f, 0.3f, 0f, 0f);
     static readonly int StabilizeId = Shader.PropertyToID("_Stabilize");
     static readonly int GuideTexelId = Shader.PropertyToID("_GuideTexel");
     static readonly int PrevGuideId = Shader.PropertyToID("_PrevGuide");
+    static readonly int PrevRawId = Shader.PropertyToID("_PrevRaw");
     static readonly int SelfieId = Shader.PropertyToID("_Selfie");
     static readonly int SelfieTexelId = Shader.PropertyToID("_SelfieTexel");
     static readonly int FuseId = Shader.PropertyToID("_Fuse");
@@ -367,7 +369,7 @@ public sealed class ImprovedModnetLabModel : LabModel
 
     readonly Net _small, _large, _selfie;
     readonly Material _lab;
-    RenderTexture _guide, _prevGuide, _raw, _fused, _selfieGuide, _selfieMask;
+    RenderTexture _guide, _prevGuide, _raw, _prevRaw, _fused, _selfieGuide, _selfieMask;
     readonly RenderTexture[] _masks = new RenderTexture[2];
     int _current, _width;
     bool _hasHistory;
@@ -435,6 +437,7 @@ public sealed class ImprovedModnetLabModel : LabModel
             _lab.SetTexture(HistoryId, _masks[_current]);
             _lab.SetTexture(GuideId, _guide);
             _lab.SetTexture(PrevGuideId, _prevGuide);
+            _lab.SetTexture(PrevRawId, _prevRaw);
             _lab.SetVector(GuideTexelId, new Vector4(1f / net.Width, 1f / net.Height));
             _lab.SetVector(StabilizeId, StabilizeParams);
             Command.Blit(mask, _masks[next], _lab, PassStabilize);
@@ -445,6 +448,7 @@ public sealed class ImprovedModnetLabModel : LabModel
             Command.SetGlobalVector(TemporalId, _hasHistory ? TemporalBlend : Vector4.one);
             Command.Blit(mask, _masks[next], Material, PassTemporal);
         }
+        Command.Blit(mask, _prevRaw); // lo que dijo la red, para ver si lo repite en el siguiente
         _current = next;
         _hasHistory = true;
 
@@ -459,10 +463,11 @@ public sealed class ImprovedModnetLabModel : LabModel
     // Texturas a la resolución de la red elegida (al cambiarla se empieza de cero).
     void Allocate(Net net)
     {
-        Release(_guide, _prevGuide, _raw, _fused, _masks[0], _masks[1]);
+        Release(_guide, _prevGuide, _raw, _prevRaw, _fused, _masks[0], _masks[1]);
         _guide = NewTexture(net.Width, net.Height, RenderTextureFormat.ARGBHalf, "Guide MODNet+");
         _prevGuide = NewTexture(net.Width, net.Height, RenderTextureFormat.ARGBHalf, "Previous guide MODNet+");
         _raw = NewTexture(net.Width, net.Height, RenderTextureFormat.RHalf, "Raw MODNet+");
+        _prevRaw = NewTexture(net.Width, net.Height, RenderTextureFormat.RHalf, "Previous raw MODNet+");
         _fused = NewTexture(net.Width, net.Height, RenderTextureFormat.RHalf, "Fused MODNet+");
         _masks[0] = NewTexture(net.Width, net.Height, RenderTextureFormat.RHalf, "Mask MODNet+");
         _masks[1] = NewTexture(net.Width, net.Height, RenderTextureFormat.RHalf, "Mask MODNet+");
@@ -478,7 +483,7 @@ public sealed class ImprovedModnetLabModel : LabModel
         _small?.Dispose();
         _large?.Dispose();
         _selfie?.Dispose();
-        Release(_guide, _prevGuide, _raw, _fused, _masks[0], _masks[1], _selfieGuide, _selfieMask);
+        Release(_guide, _prevGuide, _raw, _prevRaw, _fused, _masks[0], _masks[1], _selfieGuide, _selfieMask);
         UnityEngine.Object.Destroy(_lab);
     }
 }

@@ -12,10 +12,13 @@ using UnityEngine.Rendering;
 /// <see cref="LabModel"/> (la actual y tres candidatas) y las enseña en una cuadrícula 2×2;
 /// clic en una para verla en grande, clic otra vez para volver.
 ///
-/// Fuente: la persona de prueba (por defecto, delante de una pared o de una foto de habitación) o
-/// una webcam elegida en la barra de arriba. Con la persona de prueba se conoce el recorte exacto y
-/// cada recuadro da números (IoU, error medio, error en el borde, parpadeo), como
-/// PersonSegmentationTest. Con la cámara solo se ven el resultado y los milisegundos.
+/// Fuente: la persona de prueba (por defecto) o una webcam elegida en la barra de arriba. La persona
+/// de prueba va delante de una pared lisa o de una foto de una habitación de verdad, llena de cosas
+/// (Assets/CutoutLab/Backdrops, de Tools/PersonSegmentation/make_lab_backdrops.py), y se mueve por la
+/// pantalla (a un lado y a otro, más cerca y más lejos) salvo que se quite "Mover". Su recorte exacto
+/// se conoce en cada fotograma, así que cada recuadro da números (IoU, error medio, error en el
+/// borde y, con la persona quieta, parpadeo), como PersonSegmentationTest. Con la cámara solo se ven
+/// el resultado y los milisegundos.
 ///
 /// Mientras está abierta apaga <see cref="PersonCompositor"/> (que si no también abriría la cámara) y
 /// <see cref="ControlMenu"/>.
@@ -38,14 +41,14 @@ public sealed class CutoutLab : MonoBehaviour
     const float FrameInterval = 1f / CameraFps;
     const float TestPersonNoise = 0.03f;
     const int PassFeedCamera = 3, PassFeedTestPerson = 4; // PersonComposite.shader
-    const int PassTruth = 0, PassView = 1;                  // CutoutLab.shader
+    const int PassTruth = 0, PassView = 1, PassMove = 4, PassBand = 5; // CutoutLab.shader
     const int Band = 5;                                     // franja del borde: ±5 píxeles
     const float MetricsInterval = 0.5f;
 
     static readonly string[] ViewNames = { "Escena", "Máscara", "Verde", "Ajedrez", "Error" };
     const int ViewError = 4;
-    static readonly string[] BackdropNames = { "Pared", "Habitación", "Bosque" };
-    static readonly string[] BackdropResources = { null, "Thumbnails/CozyRoom", "Thumbnails/FireflyForest" };
+    static readonly string[] BackdropNames = { "Pared", "Despacho", "Mesa", "Dormitorio", "Salón" };
+    static readonly string[] BackdropFiles = { null, "Office", "OfficeDesk", "Bedroom", "LivingRoom" };
 
     static CutoutLab _instance;
     ImprovedModnetLabModel _improved;
@@ -58,7 +61,10 @@ public sealed class CutoutLab : MonoBehaviour
     Texture2D _testPerson, _sceneBackground;
     WebCamTexture _camera;
     string _cameraName;
-    RenderTexture _frame, _truth;
+    RenderTexture _frame, _moved, _truth, _truthBand;
+    Texture2D[] _backdrops;
+    bool _move = true;
+    float _moveClock;
     readonly List<RenderTexture> _views = new();
     int _view, _backdrop, _solo = -1;
     float _nextFrame;
@@ -70,12 +76,17 @@ public sealed class CutoutLab : MonoBehaviour
         public double GpuSum; public int GpuRuns; public double GpuMs;
         public float Iou = -1, Mae, EdgeMae, Flicker = -1;
         public byte[] Previous;
-        public bool Pending;
     }
     readonly List<Stats> _stats = new();
-    float[] _truthPixels;
-    bool[] _band;
-    int _bandCount;
+    // Una medida: el recorte exacto (con la franja del borde) y el de cada red, del mismo fotograma.
+    sealed class Tick
+    {
+        public byte[] Truth;
+        public byte[][] Mattes;
+        public int Remaining;
+        public bool Moving;
+    }
+    Tick _tick;
     float _nextMetrics, _nextTiming;
 
     GUIStyle _label, _small, _help, _toggle;
@@ -118,9 +129,16 @@ public sealed class CutoutLab : MonoBehaviour
             if (m.Error != null) Debug.LogWarning($"CutoutLab: {m.Name}: {m.Error}");
         }
         _frame = NewTexture(W, H, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+        _moved = NewTexture(W, H, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
         _truth = NewTexture(W, H, RenderTextureFormat.R8, RenderTextureReadWrite.Linear);
+        _truthBand = NewTexture(W, H, RenderTextureFormat.RG16, RenderTextureReadWrite.Linear);
+        _backdrops = new Texture2D[BackdropFiles.Length];
+#if UNITY_EDITOR
+        for (int i = 0; i < BackdropFiles.Length; i++)
+            if (BackdropFiles[i] != null)
+                _backdrops[i] = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/CutoutLab/Backdrops/{BackdropFiles[i]}.jpg");
+#endif
         _cameras = PersonCompositor.Cameras();
-        MakeTruth();
         Debug.Log($"CutoutLab: {SystemInfo.graphicsDeviceName} ({SystemInfo.graphicsDeviceType}), " +
                   $"{(SystemInfo.supportsComputeShaders ? "GPUCompute" : "GPUPixel")}.");
     }
@@ -131,7 +149,7 @@ public sealed class CutoutLab : MonoBehaviour
         CloseCamera();
         foreach (var m in _models) m.Dispose();
         foreach (var rt in _views) { rt.Release(); Destroy(rt); }
-        foreach (var rt in new[] { _frame, _truth }) if (rt != null) { rt.Release(); Destroy(rt); }
+        foreach (var rt in new[] { _frame, _moved, _truth, _truthBand }) if (rt != null) { rt.Release(); Destroy(rt); }
         if (_composite != null) Destroy(_composite);
         if (_lab != null) Destroy(_lab);
     }
@@ -167,6 +185,7 @@ public sealed class CutoutLab : MonoBehaviour
     {
         foreach (var m in _models) m.Reset();
         foreach (var s in _stats) { s.Previous = null; s.Iou = -1; s.Flicker = -1; s.GpuSum = 0; s.GpuRuns = 0; }
+        _tick = null;
     }
 
     void Update()
@@ -181,7 +200,9 @@ public sealed class CutoutLab : MonoBehaviour
         else if (_testPerson != null && Time.unscaledTime >= _nextFrame)
         {
             _nextFrame = Time.unscaledTime + FrameInterval;
-            NewFrame(_testPerson, PassFeedTestPerson, false);
+            if (_move) _moveClock += FrameInterval;
+            MoveTestPerson();
+            NewFrame(_moved, PassFeedTestPerson, false);
         }
 
         CollectTiming();
@@ -201,7 +222,7 @@ public sealed class CutoutLab : MonoBehaviour
         if (flip) { rect.y = -rect.y; rect.w = 1f - rect.w; }
         _composite.SetVector("_FeedRect", rect);
         Shader.SetGlobalVector("_BlurTexel", new Vector4(1f / W, 1f / H));
-        var backdrop = BackdropResources[_backdrop] != null ? Resources.Load<Texture2D>(BackdropResources[_backdrop]) : null;
+        var backdrop = _backdrops[_backdrop];
         _composite.SetTexture("_Backdrop", backdrop != null ? backdrop : Texture2D.blackTexture);
         _composite.SetVector("_TestFeed", new Vector4(backdrop != null ? 1f : 0f, TestPersonNoise, Time.frameCount % 977, 1f));
         Graphics.Blit(source, _frame, _composite, pass);
@@ -241,102 +262,85 @@ public sealed class CutoutLab : MonoBehaviour
         }
     }
 
-    // El recorte exacto de la persona de prueba (no depende del fondo puesto detrás).
-    void MakeTruth()
+    // La persona de prueba, movida y escalada (sobre verde), y su recorte exacto con la franja del
+    // borde. Se mueve despacio a un lado y a otro (±20 % del ancho), se acerca y se aleja (±10 %) y
+    // sube y baja un poco, como alguien que se recoloca en la silla; siempre apoyada abajo.
+    void MoveTestPerson()
     {
-        if (_testPerson == null) return;
-        Graphics.Blit(_testPerson, _truth, _lab, PassTruth);
-        AsyncGPUReadback.Request(_truth, 0, request =>
+        float t = _moveClock;
+        float scale = 1f, x = 0f, y = 0f;
+        if (_move)
         {
-            if (request.hasError) return;
-            var data = request.GetData<byte>();
-            _truthPixels = new float[data.Length];
-            for (int i = 0; i < data.Length; i++) _truthPixels[i] = data[i] / 255f;
-            _band = EdgeBand(_truthPixels, out _bandCount);
-        });
+            scale = 0.95f + 0.1f * Mathf.Sin(0.53f * t);
+            x = 0.2f * Mathf.Sin(0.8f * t);
+            y = -0.03f + 0.03f * Mathf.Sin(1.9f * t);
+        }
+        _lab.SetVector("_PersonRect", new Vector4(scale, scale, 0.5f + x - scale / 2f, y));
+        Graphics.Blit(_testPerson, _moved, _lab, PassMove);
+        Graphics.Blit(_moved, _truth, _lab, PassTruth);
+        _lab.SetVector("_TruthTexel", new Vector4(1f / W, 1f / H));
+        _lab.SetFloat("_BandRadius", Band);
+        Graphics.Blit(_truth, _truthBand, _lab, PassBand);
     }
 
     void RequestMetrics()
     {
-        if (_truthPixels == null) return;
+        if (_tick != null) return;
+        var tick = new Tick { Mattes = new byte[_models.Count][], Remaining = 1, Moving = _move };
+        for (int i = 0; i < _models.Count; i++) if (_models[i].Error == null) tick.Remaining++;
+        _tick = tick;
+        AsyncGPUReadback.Request(_truthBand, 0, request =>
+        {
+            if (!request.hasError) tick.Truth = request.GetData<byte>().ToArray();
+            Done(tick);
+        });
         for (int i = 0; i < _models.Count; i++)
         {
-            if (_models[i].Error != null || _stats[i].Pending) continue;
-            var stats = _stats[i];
-            stats.Pending = true;
+            if (_models[i].Error != null) continue;
+            int k = i;
             AsyncGPUReadback.Request(_models[i].Matte, 0, request =>
             {
-                stats.Pending = false;
-                if (request.hasError || _camera != null || _truthPixels == null) return;
-                Measure(stats, request.GetData<byte>());
+                if (!request.hasError) tick.Mattes[k] = request.GetData<byte>().ToArray();
+                Done(tick);
             });
         }
     }
 
-    // Como PersonSegmentationTest: IoU de alfa > 0,5, error medio del alfa en toda la imagen y en la
-    // franja del borde, y cambio medio en esa franja respecto a la medida anterior (con la imagen
-    // quieta y ruido de sensor, eso es parpadeo).
-    void Measure(Stats stats, NativeArray<byte> matte)
+    void Done(Tick tick)
     {
-        int inter = 0, union = 0;
+        if (--tick.Remaining > 0) return;
+        if (_tick == tick) _tick = null;
+        if (_camera != null || tick.Truth == null) return;
+        for (int i = 0; i < tick.Mattes.Length; i++)
+            if (tick.Mattes[i] != null) Measure(_stats[i], tick.Mattes[i], tick.Truth, tick.Moving);
+    }
+
+    // Como PersonSegmentationTest: IoU de alfa > 0,5, error medio del alfa en toda la imagen y en la
+    // franja del borde (truth: alfa exacto y franja, dos bytes por píxel), y con la persona quieta el
+    // cambio medio en esa franja respecto a la medida anterior (con ruido de sensor, eso es parpadeo).
+    static void Measure(Stats stats, byte[] matte, byte[] truth, bool moving)
+    {
+        int inter = 0, union = 0, band = 0;
         double mae = 0, edge = 0, flicker = 0;
-        var previous = stats.Previous;
+        var previous = moving ? null : stats.Previous;
         for (int i = 0; i < matte.Length; i++)
         {
-            float a = matte[i] / 255f, t = _truthPixels[i];
+            float a = matte[i] / 255f, t = truth[2 * i] / 255f;
             bool pa = a > 0.5f, pt = t > 0.5f;
             if (pa && pt) inter++;
             if (pa || pt) union++;
             float e = Mathf.Abs(a - t);
             mae += e;
-            if (!_band[i]) continue;
+            if (truth[2 * i + 1] < 128) continue;
+            band++;
             edge += e;
             if (previous != null) flicker += Mathf.Abs(matte[i] - previous[i]) / 255f;
         }
         stats.Iou = union > 0 ? (float)inter / union : 0f;
         stats.Mae = (float)(mae / matte.Length);
-        stats.EdgeMae = (float)(edge / Math.Max(1, _bandCount));
-        stats.Flicker = previous != null ? (float)(flicker / Math.Max(1, _bandCount)) : -1f;
-        stats.Previous ??= new byte[matte.Length];
-        matte.CopyTo(stats.Previous);
-    }
-
-    // Píxeles a ±Band del contorno (donde el alfa exacto cruza 0,5).
-    static bool[] EdgeBand(float[] truth, out int count)
-    {
-        var inside = new bool[truth.Length];
-        for (int i = 0; i < truth.Length; i++) inside[i] = truth[i] > 0.5f;
-        // Hay dentro y fuera en la ventana (2·Band+1)²: separable, primero filas y luego columnas.
-        var anyIn = new bool[truth.Length];
-        var anyOut = new bool[truth.Length];
-        for (int y = 0; y < H; y++)
-            for (int x = 0; x < W; x++)
-            {
-                bool i1 = false, o1 = false;
-                for (int dx = -Band; dx <= Band && !(i1 && o1); dx++)
-                {
-                    int xx = Mathf.Clamp(x + dx, 0, W - 1);
-                    if (inside[y * W + xx]) i1 = true; else o1 = true;
-                }
-                anyIn[y * W + x] = i1;
-                anyOut[y * W + x] = o1;
-            }
-        var band = new bool[truth.Length];
-        count = 0;
-        for (int y = 0; y < H; y++)
-            for (int x = 0; x < W; x++)
-            {
-                bool i2 = false, o2 = false;
-                for (int dy = -Band; dy <= Band && !(i2 && o2); dy++)
-                {
-                    int yy = Mathf.Clamp(y + dy, 0, H - 1);
-                    i2 |= anyIn[yy * W + x];
-                    o2 |= anyOut[yy * W + x];
-                }
-                band[y * W + x] = i2 && o2;
-                if (i2 && o2) count++;
-            }
-        return band;
+        stats.EdgeMae = (float)(edge / Math.Max(1, band));
+        stats.Flicker = previous != null ? (float)(flicker / Math.Max(1, band)) : -1f;
+        stats.Previous = moving ? null : matte;
     }
 
     // --- Interfaz ------------------------------------------------------------------------------------
@@ -375,8 +379,10 @@ public sealed class CutoutLab : MonoBehaviour
         if (_camera == null)
         {
             GUILayout.Label("Detrás:", GUILayout.Width(48));
-            int b = GUILayout.Toolbar(_backdrop, BackdropNames, GUILayout.Width(250));
+            int b = GUILayout.Toolbar(_backdrop, BackdropNames, GUILayout.Width(380));
             if (b != _backdrop) { _backdrop = b; ResetModels(); }
+            bool move = GUILayout.Toggle(_move, "Mover", "Button", GUILayout.Width(70));
+            if (move != _move) { _move = move; ResetModels(); }
         }
         GUILayout.EndHorizontal();
         GUILayout.BeginHorizontal();
@@ -428,7 +434,7 @@ public sealed class CutoutLab : MonoBehaviour
         m.HighRes = Option(m.HighRes, "Resolución 896×512",
             "La imagen con el lado corto a 512, el tamaño para el que se hizo MODNet (la normal va a 512×288). Más detalle en manos y dedos; más GPU.");
         m.Stabilize = Option(m.Stabilize, "Estabilizar según el movimiento",
-            "Donde la imagen no se mueve, el recorte cambia poco a poco (la silla de detrás no parpadea); donde se mueve, al momento (la mano).");
+            "Cambia al momento donde algo se mueve o la red repite lo nuevo dos veces seguidas; donde la red cambia de opinión de un fotograma a otro (la silla de detrás que parpadea), poco a poco.");
         m.Clean = Option(m.Clean, "Limpiar semitransparentes",
             "Quita restos flojos del fondo y rellena lo casi opaco de la persona.");
         m.Fuse = Option(m.Fuse, "Combinar con MediaPipe",
