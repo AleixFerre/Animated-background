@@ -52,10 +52,11 @@ nueva sale al azar y se guarda, así dos piezas iguales no se mueven a la vez.
 - **Piezas**: clic para elegir una (la caja de sus mallas más cercana bajo el ratón), arrastrar para moverla a la misma
   distancia, rueda para acercarla o alejarla, Mayús + rueda para el tamaño, Supr para borrarla, Ctrl+D duplicar.
 - **Controles en pantalla** (`Scripts/SceneEditorGizmo.cs`, dibujados con `GizmoLines`): W flechas para mover por un eje,
-  E aros para girar, R tirador para escalar. También con los botones Mover / Girar / Escalar del panel.
+  E aros para girar, R tirador para escalar. También con la barra Mover / Girar / Escalar de arriba en el centro de la
+  ventana, que deja marcado el modo elegido.
 - **Cámara**: es parte de la escena (`SceneDoc.camera`: posición, giro y campo de visión). Botón derecho para mirar y,
   con él pulsado, W A S D / Q E para volar (Mayús más rápido); botón central para desplazarla; rueda sin pieza elegida
-  para avanzar. Campo de visión (15–90°) y **Encuadre inicial** en el panel.
+  para avanzar. Campo de visión (15–90°) y **Reencuadrar** en el panel.
 - **Persona**: oculta mientras se edita; el botón **Persona** (o P) la muestra. Al salir vuelve como estaba.
 - Ctrl+Z / Ctrl+Y deshacer y rehacer (100 pasos, también los cambios de cámara), Ctrl+S guardar.
 - La escena es un `SceneDoc` (`Scripts/SceneDoc.cs`): solo ids del catálogo con posición, giro, tamaño y animaciones, y la
@@ -87,8 +88,16 @@ hilo propio en Windows, `osascript` en macOS, `zenity` o `kdialog` en Linux. Emp
 
 `Catalog/PieceCatalog.asset`, que hace el builder copiando objetos de las escenas de los fondos (sin los scripts que los
 desplazan; los que solo los animan en su sitio se quedan). **Los ids no se cambian ni se borran nunca**: las escenas
-guardadas los usan. La categoría es lo que va antes de la `/` y sale como pestaña en el panel. Los nombres traducidos son
-las claves `piece.<id>` y `category.<categoría>` de la tabla UI (`Editor/SceneEditorStrings.cs` añade las que falten).
+guardadas los usan. La categoría es lo que va antes de la `/` y sale como pestaña (solo texto, subrayada la elegida) en
+el panel; debajo, las piezas de la categoría en una lista de dos columnas con barra de desplazamiento, cada una con su
+miniatura y el nombre. Los nombres traducidos son las claves `piece.<id>` y `category.<categoría>` de la tabla UI
+(`Editor/SceneEditorStrings.cs` añade las que falten).
+
+Las miniaturas (`Scripts/PieceThumbnails.cs`) se hacen al abrir el editor, una pieza cada pocos fotogramas, con una
+cámara propia que solo ve la capa 31 y está lejos de la escena: nada sale por la cámara virtual y no hay imágenes que
+mantener. Primero encuadra la caja de las mallas y luego ajusta a lo que la pieza ocupa en la imagen (lo que sale igual
+sobre negro que sobre blanco: no cuentan los halos ni lo muy transparente); las piezas muy altas enseñan la parte de
+arriba.
 
 | Categoría | Ids | De dónde sale |
 |---|---|---|

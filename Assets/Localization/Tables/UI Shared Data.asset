@@ -244,10 +244,6 @@ MonoBehaviour:
     m_Key: editor.fov
     m_Metadata:
       m_Items: []
-  - m_Id: 253314812862468
-    m_Key: editor.reset_camera
-    m_Metadata:
-      m_Items: []
   - m_Id: 253314812862469
     m_Key: editor.person
     m_Metadata:
@@ -574,6 +570,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 271258452221982
     m_Key: matte.imported_as
+    m_Metadata:
+      m_Items: []
+  - m_Id: 288549692760064
+    m_Key: editor.reset_view
     m_Metadata:
       m_Items: []
   m_Metadata:

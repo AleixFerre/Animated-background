@@ -17,7 +17,13 @@ public sealed partial class SceneEditorController
 
     // Medidas en la resolución de referencia (960×540), como el menú.
     const float PanelWidth = 212f, Pad = 10f, RowHeight = 24f, Gap = 4f;
-    const int PieceColumns = 2, PieceRows = 5;
+    const int PieceColumns = 2;
+    // Tarjetas de pieza: miniatura (4:3, como PieceThumbnails) y el nombre debajo. Se deja sitio a la derecha
+    // para la barra de desplazamiento.
+    const float ScrollbarWidth = 4f, ScrollbarGap = 4f, PieceNameHeight = 16f;
+    static float PieceCardWidth => (PanelWidth - 2f * Pad - ScrollbarWidth - ScrollbarGap - (PieceColumns - 1) * Gap) / PieceColumns;
+    static float PieceCardHeight => 3f + (PieceCardWidth - 6f) * 0.75f + PieceNameHeight + 2f;
+    static readonly Color MutedText = new(TextColor.r, TextColor.g, TextColor.b, 0.6f);
 
     Font _font, _fontStrong;
     RectTransform _canvas, _selection, _pieceGrid, _help;
@@ -25,6 +31,9 @@ public sealed partial class SceneEditorController
     Text _capacityText, _fovText, _deleteLabel;
     Slider _fovSlider;
     InputField _nameField;
+    PieceThumbnails _thumbnails;
+    // Pestañas de categoría: el texto y la raya de debajo, menta en la elegida.
+    readonly List<(Text label, Image underline, string category)> _categoryTabs = new();
     string _category;
     readonly List<(Text label, Func<string> text)> _texts = new();
     // Botones que se pintan en menta mientras su opción está activa.
@@ -121,14 +130,68 @@ public sealed partial class SceneEditorController
     void ShowCategory(string category)
     {
         _category = category;
+        foreach (var (label, underline, tab) in _categoryTabs)
+        {
+            bool on = tab == category;
+            label.color = on ? Accent : MutedText;
+            underline.enabled = on;
+        }
         foreach (Transform child in _pieceGrid) Destroy(child.gameObject);
+        _pieceGrid.anchoredPosition = Vector2.zero; // la lista, desde arriba
         if (catalog == null) return;
         foreach (var piece in catalog.pieces)
-        {
-            if (PieceCatalog.Category(piece) != category) continue;
-            var captured = piece;
-            Button(_pieceGrid, () => PieceCatalog.DisplayName(captured), () => Add(captured), localized: false);
-        }
+            if (PieceCatalog.Category(piece) == category) PieceCard(piece);
+    }
+
+    // Una pieza del catálogo: su miniatura y su nombre. Clic para añadirla delante de la cámara.
+    void PieceCard(PieceCatalog.Piece piece)
+    {
+        var card = NewRect(piece.id, _pieceGrid);
+        card.gameObject.AddComponent<Image>().color = Surface;
+
+        var picture = NewRect("Miniatura", card);
+        picture.anchorMin = Vector2.zero;
+        picture.anchorMax = Vector2.one;
+        picture.offsetMin = new Vector2(3f, PieceNameHeight + 2f);
+        picture.offsetMax = new Vector2(-3f, -3f);
+        var image = picture.gameObject.AddComponent<RawImage>();
+        image.raycastTarget = false;
+        image.texture = _thumbnails != null ? _thumbnails.Get(piece.id) : null;
+        if (image.texture == null) image.color = Background;
+
+        var caption = NewRect("Nombre", card);
+        caption.anchorMin = Vector2.zero;
+        caption.anchorMax = new Vector2(1f, 0f);
+        caption.pivot = new Vector2(0.5f, 0f);
+        caption.offsetMin = new Vector2(0f, 1f);
+        caption.offsetMax = new Vector2(0f, PieceNameHeight + 1f);
+        var label = Label(caption, PieceCatalog.DisplayName(piece), 10, TextAnchor.MiddleCenter, TextColor);
+        label.horizontalOverflow = HorizontalWrapMode.Overflow;
+        ShrinkToFit(label, PieceCardWidth - 8f, 10);
+
+        Hover(card, () => Add(piece));
+    }
+
+    // Capa menta casi transparente al pasar el ratón y al pulsar, y el clic (como los botones del panel).
+    static void Hover(RectTransform box, Action onClick)
+    {
+        var hover = NewRect("Resalte", box);
+        hover.anchorMin = Vector2.zero;
+        hover.anchorMax = Vector2.one;
+        hover.offsetMin = hover.offsetMax = Vector2.zero;
+        var overlay = hover.gameObject.AddComponent<Image>();
+        overlay.color = Accent;
+        overlay.raycastTarget = false;
+        var button = box.gameObject.AddComponent<UnityEngine.UI.Button>();
+        button.targetGraphic = overlay;
+        var colors = button.colors;
+        colors.normalColor = colors.selectedColor = new Color(1f, 1f, 1f, 0f);
+        colors.highlightedColor = new Color(1f, 1f, 1f, 0.14f);
+        colors.pressedColor = new Color(1f, 1f, 1f, 0.26f);
+        colors.fadeDuration = 0.08f;
+        button.colors = colors;
+        button.navigation = new Navigation { mode = Navigation.Mode.None };
+        button.onClick.AddListener(() => onClick());
     }
 
     // ---------- construir ----------
@@ -196,43 +259,38 @@ public sealed partial class SceneEditorController
         _capacityFill = fill.gameObject.AddComponent<Image>();
         _capacityFill.raycastTarget = false;
 
-        // Piezas: pestañas por categoría y las piezas de la elegida.
+        // Piezas: pestañas por categoría (solo texto, con una raya bajo la elegida) y, debajo, la lista de piezas
+        // de la elegida, con miniatura; ocupa todo el alto que dejan libre la cámara y la escena, que van abajo.
         y -= 6f;
         Heading(panel, ref y, () => UiText.Get("editor.pieces"));
         if (catalog != null && catalog.categories.Length > 0)
         {
             var tabs = Grid(panel, ref y, catalog.categories.Length, 4, 20f);
-            foreach (var category in catalog.categories)
-            {
-                var captured = category;
-                Toggle(tabs, () => PieceCatalog.CategoryName(captured), () => ShowCategory(captured), () => _category == captured, 10);
-            }
+            var line = Row(panel, ref y, 1f);
+            line.offsetMin += new Vector2(0f, Gap); // pegada a las pestañas
+            line.offsetMax += new Vector2(0f, Gap);
+            line.gameObject.AddComponent<Image>().color = Surface;
+            foreach (var category in catalog.categories) CategoryTab(tabs, category);
         }
-        _pieceGrid = Grid(panel, ref y, PieceColumns * PieceRows, PieceColumns, RowHeight);
-        if (catalog != null && catalog.categories.Length > 0) ShowCategory(catalog.categories[0]);
+        float listTop = y - 2f;
 
-        // Controles en pantalla.
-        y -= 6f;
-        var modes = Grid(panel, ref y, 3, 3, RowHeight);
-        Toggle(modes, () => UiText.Get("editor.move") + "  <b>W</b>", () => SetMode(SceneEditorGizmo.Mode.Move),
-            () => _gizmo.CurrentMode == SceneEditorGizmo.Mode.Move);
-        Toggle(modes, () => UiText.Get("editor.rotate") + "  <b>E</b>", () => SetMode(SceneEditorGizmo.Mode.Rotate),
-            () => _gizmo.CurrentMode == SceneEditorGizmo.Mode.Rotate);
-        Toggle(modes, () => UiText.Get("editor.scale") + "  <b>R</b>", () => SetMode(SceneEditorGizmo.Mode.Scale),
-            () => _gizmo.CurrentMode == SceneEditorGizmo.Mode.Scale);
+        var bottom = NewRect("Abajo", panel);
+        bottom.anchorMin = Vector2.zero;
+        bottom.anchorMax = new Vector2(1f, 0f);
+        bottom.pivot = new Vector2(0.5f, 0f);
+        float by = 0f;
 
-        // Cámara: campo de visión, volver al encuadre de siempre y la persona.
-        y -= 6f;
-        Heading(panel, ref y, () => UiText.Get("editor.camera"));
-        var fovRow = Row(panel, ref y, 18f);
+        // Cámara: campo de visión, volver al encuadre de siempre, la persona y animar.
+        Heading(bottom, ref by, () => UiText.Get("editor.camera"));
+        var fovRow = Row(bottom, ref by, 18f);
         var fovLabel = NewRect("Campo de visión", fovRow);
         fovLabel.anchorMin = Vector2.zero;
         fovLabel.anchorMax = new Vector2(0.34f, 1f);
         fovLabel.offsetMin = fovLabel.offsetMax = Vector2.zero;
         _fovText = Label(fovLabel, "", 12, TextAnchor.MiddleLeft, TextColor);
         _fovSlider = Slider(fovRow, SceneCamera.MinFov, SceneCamera.MaxFov, SetFov);
-        var cameraRow = Grid(panel, ref y, 3, 3, RowHeight);
-        Button(cameraRow, () => UiText.Get("editor.reset_camera"), ResetCamera);
+        var cameraRow = Grid(bottom, ref by, 3, 3, RowHeight);
+        Button(cameraRow, () => UiText.Get("editor.reset_view"), ResetCamera);
         Toggle(cameraRow, () => UiText.Get("editor.person") + "  <b>P</b>", () => PersonCompositor.Visible = !PersonCompositor.Visible,
             () => PersonCompositor.Visible);
         Toggle(cameraRow, () => UiText.Get("editor.animate"), () => PieceAnimator.Paused = !PieceAnimator.Paused,
@@ -240,9 +298,9 @@ public sealed partial class SceneEditorController
 
         // La escena: deshacer, guardar, nueva, copia, borrar, archivos .matte y salir. (Duplicar y borrar una
         // pieza están en el panel de la derecha, el de la pieza elegida.)
-        y -= 6f;
-        Heading(panel, ref y, () => UiText.Get("editor.scene"));
-        var actions = Grid(panel, ref y, 9, 3, RowHeight);
+        by -= 6f;
+        Heading(bottom, ref by, () => UiText.Get("editor.scene"));
+        var actions = Grid(bottom, ref by, 9, 3, RowHeight);
         Button(actions, () => UiText.Get("editor.undo"), Undo);
         Button(actions, () => UiText.Get("editor.redo"), Redo);
         Button(actions, () => UiText.Get("editor.save"), Save);
@@ -252,13 +310,20 @@ public sealed partial class SceneEditorController
         Button(actions, () => UiText.Get("editor.import"), Import);
         Button(actions, () => UiText.Get("editor.export"), Export);
         Button(actions, () => UiText.Get("editor.exit"), Exit);
+        float bottomHeight = -by - Gap + Pad;
+        bottom.sizeDelta = new Vector2(0f, bottomHeight);
 
+        PieceList(panel, listTop, bottomHeight + 8f);
+        _thumbnails = catalog != null ? PieceThumbnails.Create(transform, catalog) : null;
+        if (catalog != null && catalog.categories.Length > 0) ShowCategory(catalog.categories[0]);
+
+        Toolbar();
         BuildInspector();
 
         // Ayuda: las teclas, al lado del panel, con el botón "?".
         _help = NewRect("Teclas", _canvas);
         _help.anchorMin = _help.anchorMax = _help.pivot = new Vector2(0f, 1f);
-        _help.anchoredPosition = new Vector2(PanelWidth + 8f, -Pad);
+        _help.anchoredPosition = new Vector2(PanelWidth + 8f, -52f); // bajo la barra de mover / girar / escalar
         _help.sizeDelta = new Vector2(300f, 178f);
         _help.gameObject.AddComponent<Image>().color = PanelColor;
         var helpText = Localized(Label(_help, "", 11, TextAnchor.UpperLeft, TextColor), () => UiText.Get("editor.controls"));
@@ -266,6 +331,105 @@ public sealed partial class SceneEditorController
         helpText.rectTransform.offsetMax = new Vector2(-Pad, -Pad);
         helpText.lineSpacing = 1.15f;
         _help.gameObject.SetActive(false);
+    }
+
+    // Mover / Girar / Escalar (W E R): arriba en el centro de la ventana, fuera del panel. El elegido, en menta.
+    void Toolbar()
+    {
+        const float width = 96f;
+        var bar = NewRect("Mover girar escalar", _canvas);
+        bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0.5f, 1f);
+        bar.anchoredPosition = new Vector2(0f, -10f);
+        bar.sizeDelta = new Vector2(3f * width + 2f * Gap + 8f, RowHeight + 8f);
+        bar.gameObject.AddComponent<Image>().color = PanelColor;
+        var grid = bar.gameObject.AddComponent<GridLayoutGroup>();
+        grid.padding = new RectOffset(4, 4, 4, 4);
+        grid.cellSize = new Vector2(width, RowHeight);
+        grid.spacing = new Vector2(Gap, 0f);
+        grid.constraint = GridLayoutGroup.Constraint.FixedRowCount;
+        grid.constraintCount = 1;
+        Toggle(bar, () => UiText.Get("editor.move") + "  <b>W</b>", () => SetMode(SceneEditorGizmo.Mode.Move),
+            () => _gizmo.CurrentMode == SceneEditorGizmo.Mode.Move);
+        Toggle(bar, () => UiText.Get("editor.rotate") + "  <b>E</b>", () => SetMode(SceneEditorGizmo.Mode.Rotate),
+            () => _gizmo.CurrentMode == SceneEditorGizmo.Mode.Rotate);
+        Toggle(bar, () => UiText.Get("editor.scale") + "  <b>R</b>", () => SetMode(SceneEditorGizmo.Mode.Scale),
+            () => _gizmo.CurrentMode == SceneEditorGizmo.Mode.Scale);
+    }
+
+    // Una pestaña de categoría: solo el texto, sin recuadro (así no se confunde con las piezas), y una raya menta
+    // debajo cuando es la elegida.
+    void CategoryTab(RectTransform tabs, string category)
+    {
+        var tab = NewRect(category, tabs);
+        tab.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0f); // para recibir el clic
+        var label = Localized(Label(tab, "", 11, TextAnchor.MiddleCenter, MutedText), () => PieceCatalog.CategoryName(category));
+        label.horizontalOverflow = HorizontalWrapMode.Overflow;
+        float width = tabs.GetComponent<GridLayoutGroup>().cellSize.x - 4f;
+        ShrinkToFit(label, width, 11);
+        _shrunk.Add((label, width, 11));
+        var underline = NewRect("Raya", tab);
+        underline.anchorMin = Vector2.zero;
+        underline.anchorMax = new Vector2(1f, 0f);
+        underline.pivot = new Vector2(0.5f, 0f);
+        underline.offsetMin = new Vector2(6f, 0f);
+        underline.offsetMax = new Vector2(-6f, 2f);
+        var line = underline.gameObject.AddComponent<Image>();
+        line.color = Accent;
+        line.raycastTarget = false;
+        Hover(tab, () => ShowCategory(category));
+        _categoryTabs.Add((label, line, category));
+    }
+
+    // La lista de piezas: dos columnas de tarjetas que se desplazan con la rueda (o arrastrando), entre `top` (desde
+    // arriba del panel) y `bottom` (desde abajo), con una barra fina a la derecha.
+    void PieceList(RectTransform panel, float top, float bottom)
+    {
+        var view = NewRect("Piezas", panel);
+        view.anchorMin = Vector2.zero;
+        view.anchorMax = Vector2.one;
+        view.offsetMin = new Vector2(Pad, bottom);
+        view.offsetMax = new Vector2(-Pad, top);
+        view.gameObject.AddComponent<RectMask2D>();
+        view.gameObject.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0f); // para recibir la rueda
+
+        _pieceGrid = NewRect("Contenido", view);
+        _pieceGrid.anchorMin = new Vector2(0f, 1f);
+        _pieceGrid.anchorMax = new Vector2(1f, 1f);
+        _pieceGrid.pivot = new Vector2(0.5f, 1f);
+        _pieceGrid.offsetMin = Vector2.zero;
+        _pieceGrid.offsetMax = new Vector2(-(ScrollbarWidth + ScrollbarGap), 0f);
+        var grid = _pieceGrid.gameObject.AddComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(PieceCardWidth, PieceCardHeight);
+        grid.spacing = new Vector2(Gap, Gap);
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = PieceColumns;
+        _pieceGrid.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        var track = NewRect("Barra", view);
+        track.anchorMin = new Vector2(1f, 0f);
+        track.anchorMax = Vector2.one;
+        track.pivot = new Vector2(1f, 0.5f);
+        track.offsetMin = new Vector2(-ScrollbarWidth, 0f);
+        track.offsetMax = Vector2.zero;
+        track.gameObject.AddComponent<Image>().color = Surface;
+        var handle = NewRect("Tirador", track);
+        handle.offsetMin = handle.offsetMax = Vector2.zero;
+        var handleImage = handle.gameObject.AddComponent<Image>();
+        handleImage.color = new Color(Accent.r, Accent.g, Accent.b, 0.6f);
+        var scrollbar = track.gameObject.AddComponent<Scrollbar>();
+        scrollbar.handleRect = handle;
+        scrollbar.targetGraphic = handleImage;
+        scrollbar.direction = Scrollbar.Direction.BottomToTop;
+        scrollbar.navigation = new Navigation { mode = Navigation.Mode.None };
+
+        var scroll = view.gameObject.AddComponent<ScrollRect>();
+        scroll.viewport = view;
+        scroll.content = _pieceGrid;
+        scroll.horizontal = false;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 30f;
+        scroll.verticalScrollbar = scrollbar;
+        scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
     }
 
     // Una fila de todo el ancho del panel bajo la anterior.

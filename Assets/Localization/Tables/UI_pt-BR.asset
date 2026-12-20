@@ -222,10 +222,6 @@ MonoBehaviour:
     m_Localized: "Campo {0}\xB0"
     m_Metadata:
       m_Items: []
-  - m_Id: 253314812862468
-    m_Localized: Enquadramento inicial
-    m_Metadata:
-      m_Items: []
   - m_Id: 253314812862469
     m_Localized: Pessoa
     m_Metadata:
@@ -552,6 +548,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 271258452221982
     m_Localized: "Importada como \u201C{0}\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 288549692760064
+    m_Localized: Reenquadrar
     m_Metadata:
       m_Items: []
   references:

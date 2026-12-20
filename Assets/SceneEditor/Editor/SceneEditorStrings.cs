@@ -60,7 +60,7 @@ public static class SceneEditorStrings
         new[] { "editor.scale", "Scale", "Escalar", "Escala", "缩放" },
         new[] { "editor.camera", "Camera", "Cámara", "Câmera", "相机" },
         new[] { "editor.fov", "FOV {0}°", "Campo {0}°", "Campo {0}°", "视角 {0}°" },
-        new[] { "editor.reset_camera", "Reset framing", "Encuadre inicial", "Enquadramento inicial", "重置取景" },
+        new[] { "editor.reset_view", "Reset view", "Reencuadrar", "Reenquadrar", "重置视角" },
         new[] { "editor.person", "Person", "Persona", "Pessoa", "人物" },
         new[]
         {
@@ -137,7 +137,7 @@ public static class SceneEditorStrings
     };
 
     // Keys no longer used: removed from the table so it doesn't fill up with old texts.
-    static readonly string[] Obsolete = { "editor.help", "editor.saved", "editor.load_failed", "matte.imported" };
+    static readonly string[] Obsolete = { "editor.help", "editor.reset_camera", "editor.saved", "editor.load_failed", "matte.imported" };
 
     static readonly string[] Languages = { "en", "es", "pt-BR", "zh-Hans" };
 

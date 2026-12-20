@@ -222,10 +222,6 @@ MonoBehaviour:
     m_Localized: "FOV {0}\xB0"
     m_Metadata:
       m_Items: []
-  - m_Id: 253314812862468
-    m_Localized: Reset framing
-    m_Metadata:
-      m_Items: []
   - m_Id: 253314812862469
     m_Localized: Person
     m_Metadata:
@@ -570,6 +566,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 271258452221982
     m_Localized: "Imported as \u201C{0}\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 288549692760064
+    m_Localized: Reset view
     m_Metadata:
       m_Items: []
   references:
