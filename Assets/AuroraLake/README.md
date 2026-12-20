@@ -32,7 +32,7 @@ de asset van en el slot, nunca dentro de `Model`/`Placeholder`.
 - `Scripts/StarField.cs`, `Scripts/ShootingStar.cs`: estrellas con parpadeo y estrella fugaz cada 20–40 s.
 - `Scripts/AuroraCurtain.cs`: cortinas de aurora.
 - La cámara está quieta a propósito: el recorte de la webcam va encima y cualquier movimiento de cámara rompe la ilusión.
-- `Rendering`: cámara → `SpoutBackground` (1280×720) → Spout `UnityBackground`, Bloom + viñeta, 30 fps.
+- `Rendering`: cámara → `Output` (1280×720) → cámara virtual, Bloom + viñeta, 30 fps.
   Luces: `Moonlight` (luna baja a la derecha, rasante sobre la nieve) y `AuroraFill` (relleno verde tenue desde la aurora);
   ambiente plano azul oscuro.
 

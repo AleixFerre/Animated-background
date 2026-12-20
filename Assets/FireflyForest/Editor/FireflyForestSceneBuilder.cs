@@ -112,7 +112,7 @@ public static class FireflyForestSceneBuilder
         var rendering = Group("Rendering");
         rendering.gameObject.AddComponent<FrameRateCap>();
         // No camera motion: the webcam cut-out sits on top, and any drift breaks the illusion.
-        var camera = SpoutCamera(rendering, CameraPosition, new Vector3(-6f, 0f, 0f), 40f, Hex("#0a1824"));
+        var camera = OutputCamera(rendering, CameraPosition, new Vector3(-6f, 0f, 0f), 40f, Hex("#0a1824"));
         GlobalVolume(rendering, profile);
         // Comes from the moon (upper right, behind the trees): rims the near trunks and
         // boughs and catches the tops of the undergrowth.

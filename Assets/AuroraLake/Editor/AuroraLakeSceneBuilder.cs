@@ -91,7 +91,7 @@ public static class AuroraLakeSceneBuilder
         // ---------- rendering ----------
         var rendering = Group("Rendering");
         rendering.gameObject.AddComponent<FrameRateCap>();
-        var camera = SpoutCamera(rendering, CameraPosition, new Vector3(-3f, 0f, 0f), 48f, Hex("#040814"), farClip: 30000f);
+        var camera = OutputCamera(rendering, CameraPosition, new Vector3(-3f, 0f, 0f), 48f, Hex("#040814"), farClip: 30000f);
         // No camera motion: the webcam cut-out sits on top, and any drift breaks the illusion.
         GlobalVolume(rendering, profile);
         // Low moon on the right rakes across the snow; a faint green fill from the aurora

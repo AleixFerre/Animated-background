@@ -81,7 +81,7 @@ public static class CozyRoomSceneBuilder
         // ---------- rendering ----------
         var rendering = Group("Rendering");
         rendering.gameObject.AddComponent<FrameRateCap>();
-        var camera = SpoutCamera(rendering, CameraPosition, Vector3.zero, 45f, Hex("#1d1626"), farClip: 60f);
+        var camera = OutputCamera(rendering, CameraPosition, Vector3.zero, 45f, Hex("#1d1626"), farClip: 60f);
         // The camera stays perfectly still: the webcam cut-out sits on top of this image.
         GlobalVolume(rendering, profile);
         // The room is lit by its own lamps, so light falls off naturally from the lamp, the string

@@ -121,7 +121,7 @@ public static class NeonCitySceneBuilder
         // ---------- rendering ----------
         var rendering = Group("Rendering");
         rendering.gameObject.AddComponent<FrameRateCap>();
-        SpoutCamera(rendering, Vector3.zero, Vector3.zero, FieldOfView, Hex("#120725"));
+        OutputCamera(rendering, Vector3.zero, Vector3.zero, FieldOfView, Hex("#120725"));
         GlobalVolume(rendering, profile);
         // The room is dark: no skybox ambient, just a dim violet bounce so the Lit interior
         // pieces and the hover cars keep their shape.

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // Renders the camera at `factor` times the output size (with MSAA) and averages it down into
-// the output texture that Spout sends. Thin geometry smaller than a pixel at 1280x720 (fir
+// the output texture that goes to the virtual camera. Thin geometry smaller than a pixel at 1280x720 (fir
 // needles, distant branches, wires) turns into noise with MSAA alone; supersampling averages
 // it into soft coverage. With factor 2 a bilinear blit to half size is an exact 2x2 box filter.
 [RequireComponent(typeof(Camera))]
@@ -50,7 +50,7 @@ public class Supersampler : MonoBehaviour
         if (camera != _camera || _highRes == null) return;
         var command = CommandBufferPool.Get("Supersample Downscale");
         command.Blit(_highRes, output);
-        SceneTransition.Process(command, output); // fundido entre escenas, en la imagen que sale por Spout
+        SceneTransition.Process(command, output); // fundido entre escenas, en la imagen que sale por la cámara virtual
         PersonCompositor.Process(command, output, _camera); // la persona encima, iluminada por la escena
         VirtualCamera.Send(command, output); // y la imagen final, a la cámara virtual
         context.ExecuteCommandBuffer(command);

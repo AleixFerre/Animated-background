@@ -51,7 +51,7 @@ adelgaza en rocío, sin agujeros ni un corte brusco. Todo en `Shaders/Waterfall.
 - `Scripts/IslandBob.cs`: cada isla (y cada roca suelta) sube y baja despacio con su propio periodo y fase, con un leve balanceo.
 - `Scripts/IslandsCloudDrift.cs`, `Scripts/IslandsBirdFlight.cs` (bandada cada 25–50 s, cada gaviota con su vuelo),
   `Scripts/IslandsWhaleGlide.cs` (nado procedural sincronizado con el avance; una pasada cada ~2 min con fundido en los extremos).
-- `Rendering`: cámara fija → `SpoutBackground` (1280×720) → Spout `UnityBackground`, Bloom suave + viñeta ligera, 30 fps
+- `Rendering`: cámara fija → `Output` (1280×720) → cámara virtual, Bloom suave + viñeta ligera, 30 fps
   (sin `CameraDrift`: la cámara no se mueve). El perfil `Settings/FloatingIslandsVolume` pone **Tonemapping = None**: el volumen por defecto del
   pipeline aplica Neutral y apaga los pasteles del cielo. Luz direccional cálida `Sunlight` desde la derecha y desde arriba
   (38°, con sombras) + luz ambiental trilight (sin skybox): las islas tienen un lado iluminado y otro en sombra, y los

@@ -81,7 +81,7 @@ public static class UnderwaterSceneBuilder
         // ---------- rendering ----------
         var rendering = Group("Rendering");
         rendering.gameObject.AddComponent<FrameRateCap>();
-        var camera = SpoutCamera(rendering, CameraPosition, new Vector3(CameraPitch, 0f, 0f), FieldOfView, Hex(HorizonWater));
+        var camera = OutputCamera(rendering, CameraPosition, new Vector3(CameraPitch, 0f, 0f), FieldOfView, Hex(HorizonWater));
         // No camera motion: the webcam cut-out sits on top, and any drift breaks the illusion.
         GlobalVolume(rendering, profile);
 

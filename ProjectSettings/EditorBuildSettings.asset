@@ -23,5 +23,4 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/CozyRoom.unity
     guid: 14bf90f95bb41404facca6be4c01b7a9
-  m_configObjects:
-    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  m_configObjects: {}

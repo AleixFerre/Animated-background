@@ -38,7 +38,7 @@ Placeholders que quedan: solo los efectos procedurales de arriba (fondo, rayos, 
   `CausticsCookie` la desplaza despacio. Para cambiar las cáusticas basta con poner otra textura en el cookie de la luz.
 - `Scripts/`: `FishSchool`, `KelpSway`, `JellyfishDrift`, `JellyfishBell`, `JellyfishTentacles`, `LightRayPulse`, `UnderwaterBubbles`, `CausticsCookie`.
 - La cámara está quieta a propósito: el recorte de la webcam va encima y cualquier movimiento de cámara rompe la ilusión.
-- `Rendering`: cámara → `SpoutBackground` (1280×720) → Spout `UnityBackground`, Bloom + viñeta, 30 fps.
+- `Rendering`: cámara → `Output` (1280×720) → cámara virtual, Bloom + viñeta, 30 fps.
 
 ## Encuadre
 

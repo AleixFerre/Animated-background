@@ -15,7 +15,7 @@ using UnityEngine.SceneManagement;
 /// siempre la escena que tienes abierta.
 ///
 /// El cambio es un fundido rápido (0,35 s) hecho en la imagen que sale por
-/// Spout: ver <see cref="SceneTransition"/>.
+/// la cámara virtual: ver <see cref="SceneTransition"/>.
 ///
 /// Las escenas también se eligen con miniaturas en el menú (<see cref="ControlMenu"/>), que es
 /// quien enseña el aviso con el nombre: solo en la ventana, no en la videollamada.

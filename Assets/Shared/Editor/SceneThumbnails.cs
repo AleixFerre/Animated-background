@@ -16,7 +16,7 @@ using UnityEngine.SceneManagement;
 public sealed class SceneThumbnails : AssetPostprocessor
 {
     public const string Folder = "Assets/Shared/Resources/Thumbnails";
-    const string OutputTexturePath = "Assets/RenderTextures/SpoutBackground.renderTexture";
+    const string OutputTexturePath = BackgroundSceneKit.OutputTexturePath;
     const int Width = 320, Height = 180;
     const double SettleSeconds = 4.0;
 

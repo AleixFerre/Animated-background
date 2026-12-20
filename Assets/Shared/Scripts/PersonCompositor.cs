@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Mete a la persona en el fondo, dentro del propio programa: abre la cámara de NVIDIA Broadcast
 /// (con "Sustitución de fondo" por una imagen verde), quita el verde y la pinta sobre la escena en
-/// la imagen que sale por Spout, iluminada con la luz de la escena.
+/// la imagen que sale por la cámara virtual, iluminada con la luz de la escena.
 ///
 /// La iluminación es un shader barato, sin IA (Resources/PersonComposite.shader):
 ///  - Balance de blancos y exposición hacia el color y brillo medios de la escena.

@@ -97,7 +97,7 @@ public static class FloatingIslandsSceneBuilder
         var rendering = Group("Rendering");
         rendering.gameObject.AddComponent<FrameRateCap>();
         // No CameraDrift: the person is composited over the frame, so the view stays put.
-        SpoutCamera(rendering, Vector3.zero, Vector3.zero, FieldOfView, Hex("#f8c9a6"));
+        OutputCamera(rendering, Vector3.zero, Vector3.zero, FieldOfView, Hex("#f8c9a6"));
         GlobalVolume(rendering, profile);
         // Warm low sun from the right and slightly behind the camera, so the islands show
         // a lit right side and a shaded left/under side.

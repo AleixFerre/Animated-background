@@ -48,7 +48,7 @@ base.
 - `Scripts/ForestFogDrift.cs`: desplaza la textura de la niebla de lado (cada banda a su velocidad y sentido) y la
   hace respirar un poco con ruido Perlin. Usa `MaterialPropertyBlock`: el material compartido no se toca.
 - La cámara está quieta a propósito: el recorte de la webcam va encima y cualquier movimiento de cámara rompe la ilusión.
-- `Rendering`: cámara → `SpoutBackground` (1280×720) → Spout `UnityBackground`, Bloom + viñeta
+- `Rendering`: cámara → `Output` (1280×720) → cámara virtual, Bloom + viñeta
   (`Settings/FireflyForestVolume.asset`), 30 fps. Luz ambiente plana verde azulada oscura y `Moonlight` (direccional
   desde la luna, detrás de los árboles) para los materiales Lit.
 

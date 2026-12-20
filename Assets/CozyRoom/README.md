@@ -47,7 +47,7 @@ mirando a la pared.
   arriba/abajo), `FairyLights/Lights` (cálidas), `Window/WindowLight` (fría). `RoomFill` (direccional lavanda muy
   tenue) y un ambiente trilight oscuro solo evitan negros puros. Sin sombras.
 - Cámara totalmente fija (sin `CameraDrift`): la imagen de la webcam va encima y cualquier movimiento rompe la ilusión.
-- `Rendering`: cámara → `SpoutBackground` (1280×720) → Spout `UnityBackground`, Bloom + viñeta, 30 fps.
+- `Rendering`: cámara → `Output` (1280×720) → cámara virtual, Bloom + viñeta, 30 fps.
 
 ## Encuadre
 

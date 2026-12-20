@@ -38,7 +38,7 @@ las ventanas que se encienden y el neón.
 - `Scripts/CityFlyingCar.cs`: cada coche cruza su carril cada 4–11 s, siempre en el mismo sentido.
 - `Scripts/CityNeonFlicker.cs`: el letrero zumba muy levemente y cada 7–16 s titila un instante; arrastra el reflejo
   del alféizar y la luz `NeonSpill`. Usa `MaterialPropertyBlock`, nunca toca el material compartido.
-- `Rendering`: cámara → `SpoutBackground` (1280×720) → Spout `UnityBackground`, Bloom más fuerte (umbral 1, intensidad
+- `Rendering`: cámara → `Output` (1280×720) → cámara virtual, Bloom más fuerte (umbral 1, intensidad
   1.6) + viñeta, 30 fps. El perfil `Settings/NeonCityVolume` desactiva el tonemapping Neutral y el motion blur que
   añade el perfil de calidad de `PC_RPAsset`. Luz ambiente plana violeta oscura; `CityGlow` (direccional morada),
   `NeonSpill` (puntual rosa), `WindowGlowLeft` (puntual violeta junto al cristal izquierdo) y `RoomFill` (puntual violeta) iluminan los assets Lit (coches, alféizar), que no reflejan cielo (`_EnvironmentReflections` apagado: no hay skybox). `CityGlow`, `NeonSpill` y `WindowGlowLeft` dan sombra suave para asentar las plantas.

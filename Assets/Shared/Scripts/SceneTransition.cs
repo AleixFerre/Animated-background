@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// <summary>
-/// Fundido rápido entre escenas, hecho en la propia RenderTexture que sale por Spout (así se ve
-/// en OBS y en la videollamada, no solo en la ventana).
+/// Fundido rápido entre escenas, hecho en la propia RenderTexture que sale por la cámara virtual
+/// (así se ve en la videollamada, no solo en la ventana).
 ///
 /// Mientras la escena nueva carga en segundo plano, cada fotograma de la vieja se copia a una
 /// instantánea; en cuanto la nueva está activa, esa última imagen se desvanece encima de ella en

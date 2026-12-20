@@ -7131,7 +7131,6 @@ GameObject:
   - component: {fileID: 904455028}
   - component: {fileID: 904455032}
   - component: {fileID: 904455031}
-  - component: {fileID: 904455030}
   - component: {fileID: 904455029}
   m_Layer: 0
   m_Name: Main Camera
@@ -7170,24 +7169,6 @@ MonoBehaviour:
   output: {fileID: 8400000, guid: 4b8f47b67f167344eb7d35b46292c0fc, type: 2}
   factor: 2
   msaa: 4
---- !u!114 &904455030
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 904455027}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 45099d624c1e6c14e9514f4e5ea1ed9c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Klak.Spout.Runtime::Klak.Spout.SpoutSender
-  _spoutName: UnityBackground
-  _keepAlpha: 0
-  _captureMethod: 2
-  _sourceCamera: {fileID: 0}
-  _sourceTexture: {fileID: 8400000, guid: 4b8f47b67f167344eb7d35b46292c0fc, type: 2}
-  _resources: {fileID: 11400000, guid: f449ebbe2051c2e4d993eaa773a410de, type: 2}
 --- !u!114 &904455031
 MonoBehaviour:
   m_ObjectHideFlags: 0

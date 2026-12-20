@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using Klak.Spout;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,16 +12,14 @@ using Object = UnityEngine.Object;
 
 // Shared helpers for the editor scripts that build each animated-background scene.
 // Every scene follows the same contract: a camera renders into the 1280x720
-// SpoutBackground RenderTexture, a SpoutSender named "UnityBackground" sends it to OBS,
-// and a screen-space canvas previews it in the window. Scene content is organised in
+// Output RenderTexture (PersonCompositor adds the person and VirtualCamera sends it to the
+// "Fondo animado" camera), and a screen-space canvas previews it in the window. Scene content is organised in
 // "slots": a GameObject that will hold the real asset, with a child named "Placeholder"
 // that holds the primitives standing in for it until then.
 public static class BackgroundSceneKit
 {
-    public const string SpoutName = "UnityBackground";
-    public const string SpoutTexturePath = "Assets/RenderTextures/SpoutBackground.renderTexture";
+    public const string OutputTexturePath = "Assets/RenderTextures/Output.renderTexture";
     public const string AdditiveShaderName = "AnimatedBackground/AdditiveUnlit";
-    const string SpoutResourcesGuid = "f449ebbe2051c2e4d993eaa773a410de";
 
     // ---------- scene ----------
 
@@ -95,11 +92,11 @@ public static class BackgroundSceneKit
 
     // ---------- rendering rig ----------
 
-    // Camera that renders into the Spout texture and sends it as "UnityBackground".
+    // Camera that renders into the output texture.
     // The output itself needs no MSAA: Supersampler renders at 2x with MSAA and averages it down.
-    const int SpoutMsaa = 1;
+    const int OutputMsaa = 1;
 
-    public static Camera SpoutCamera(Transform parent, Vector3 position, Vector3 euler, float fieldOfView,
+    public static Camera OutputCamera(Transform parent, Vector3 position, Vector3 euler, float fieldOfView,
         Color background, bool postProcessing = true, float farClip = 1500f)
     {
         var go = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -107,11 +104,11 @@ public static class BackgroundSceneKit
         go.transform.localPosition = position;
         go.transform.localEulerAngles = euler;
 
-        var texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(SpoutTexturePath);
-        if (texture.antiAliasing != SpoutMsaa)
+        var texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(OutputTexturePath);
+        if (texture.antiAliasing != OutputMsaa)
         {
             texture.Release();
-            texture.antiAliasing = SpoutMsaa;
+            texture.antiAliasing = OutputMsaa;
             EditorUtility.SetDirty(texture);
             AssetDatabase.SaveAssetIfDirty(texture);
         }
@@ -128,20 +125,14 @@ public static class BackgroundSceneKit
         data.renderPostProcessing = postProcessing;
         data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
 
-        var sender = go.AddComponent<SpoutSender>();
-        sender.SetResources(AssetDatabase.LoadAssetAtPath<SpoutResources>(AssetDatabase.GUIDToAssetPath(SpoutResourcesGuid)));
-        sender.spoutName = SpoutName;
-        sender.captureMethod = CaptureMethod.Texture;
-        sender.sourceTexture = texture;
-
-        // 2x supersampling with 4x MSAA, averaged down into the Spout texture: smooth edges and
+        // 2x supersampling with 4x MSAA, averaged down into the output texture: smooth edges and
         // no shimmering on sub-pixel detail (foliage, thin branches) at 1280x720.
         var supersampler = go.AddComponent<Supersampler>();
         Set(supersampler, "output", texture);
         return camera;
     }
 
-    // Shows the Spout texture in the player window, letterboxed to 16:9.
+    // Shows the output texture in the player window, letterboxed to 16:9.
     public static void PreviewCanvas()
     {
         var canvasGo = new GameObject("Preview Canvas");
@@ -156,7 +147,7 @@ public static class BackgroundSceneKit
         rect.anchorMax = Vector2.one;
         rect.sizeDelta = Vector2.zero;
         var image = previewGo.AddComponent<RawImage>();
-        image.texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(SpoutTexturePath);
+        image.texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(OutputTexturePath);
         var fitter = previewGo.AddComponent<AspectRatioFitter>();
         fitter.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
         fitter.aspectRatio = 16f / 9f;
