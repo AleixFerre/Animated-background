@@ -125,6 +125,102 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 3304097755887042867
+  - m_Id: 235015999840256
+    m_Key: menu.scene_editor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171904
+    m_Key: editor.pieces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171905
+    m_Key: editor.capacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171906
+    m_Key: editor.undo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171907
+    m_Key: editor.redo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171908
+    m_Key: editor.duplicate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171909
+    m_Key: editor.delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171910
+    m_Key: editor.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171911
+    m_Key: editor.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171912
+    m_Key: editor.saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171913
+    m_Key: editor.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171914
+    m_Key: editor.load_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171915
+    m_Key: editor.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171916
+    m_Key: piece.islands/large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171917
+    m_Key: piece.islands/medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171918
+    m_Key: piece.islands/small
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171919
+    m_Key: piece.trees/pine-1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171920
+    m_Key: piece.trees/pine-2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171921
+    m_Key: piece.trees/pine-3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171922
+    m_Key: piece.trees/bush-round
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171923
+    m_Key: piece.trees/bush-flowers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171924
+    m_Key: piece.sky/cloud-long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171925
+    m_Key: piece.sky/cloud-puffy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171926
+    m_Key: piece.sky/sun
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
