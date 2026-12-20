@@ -25,9 +25,23 @@ public sealed class PieceCatalog : ScriptableObject
         public Vector3 rotation;
     }
 
+    [Tooltip("Orden de las categorías en el panel. La categoría de una pieza es el principio de su id (\"islands\" en \"islands/large\").")]
+    public string[] categories = Array.Empty<string>();
+
     public Piece[] pieces = Array.Empty<Piece>();
 
     public Piece Find(string id) => Array.Find(pieces, p => p.id == id);
+
+    /// <summary>La categoría de la pieza: lo que va antes de la barra en su id.</summary>
+    public static string Category(Piece piece)
+    {
+        int slash = piece.id.IndexOf('/');
+        return slash > 0 ? piece.id.Substring(0, slash) : piece.id;
+    }
+
+    /// <summary>Nombre de la categoría para enseñar, en el idioma elegido (clave "category.&lt;categoría&gt;").</summary>
+    public static string CategoryName(string category) =>
+        UiText.TryGet("category." + category, out var text) ? text : category;
 
     /// <summary>Nombre para enseñar, en el idioma elegido.</summary>
     public static string DisplayName(Piece piece) =>

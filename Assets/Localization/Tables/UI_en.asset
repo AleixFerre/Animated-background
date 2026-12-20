@@ -164,18 +164,6 @@ MonoBehaviour:
     m_Localized: 'Couldn''t read the draft: starting a new one'
     m_Metadata:
       m_Items: []
-  - m_Id: 235016050171915
-    m_Localized: '<b>Click</b> select   <b>Drag</b> move
-
-      <b>Wheel</b> nearer / farther
-
-      <b>Shift + wheel</b> size   <b>Q E</b> turn
-
-      <b>Del</b> delete   <b>Ctrl+D</b> duplicate
-
-      <b>Ctrl+Z / Y</b> undo / redo'
-    m_Metadata:
-      m_Items: []
   - m_Id: 235016050171916
     m_Localized: Large island
     m_Metadata:
@@ -218,6 +206,252 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 235016050171926
     m_Localized: Sun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314770919424
+    m_Localized: Move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862464
+    m_Localized: Rotate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862465
+    m_Localized: Scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862466
+    m_Localized: Camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862467
+    m_Localized: "FOV {0}\xB0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862468
+    m_Localized: Reset framing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862469
+    m_Localized: Person
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862470
+    m_Localized: '<b>PIECES</b>
+
+      <b>Click</b> select   <b>Drag</b> move   <b>Esc</b> none
+
+      <b>W E R</b> move / rotate / scale handles
+
+      <b>Wheel</b> nearer / farther   <b>Shift + wheel</b> size
+
+      <b>Del</b> delete   <b>Ctrl+D</b> duplicate
+
+      <b>CAMERA</b>  (saved with the scene)
+
+      <b>Right button</b> look  + <b>W A S D Q E</b> fly
+
+      <b>Middle button</b> pan   <b>Wheel</b> (nothing selected) forward
+
+      <b>P</b> show / hide the person
+
+      <b>Ctrl+Z / Y</b> undo / redo   <b>Ctrl+S</b> save'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862471
+    m_Localized: Islands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862472
+    m_Localized: Trees
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862473
+    m_Localized: Plants
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862474
+    m_Localized: Rocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862475
+    m_Localized: Sky
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862476
+    m_Localized: City
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862477
+    m_Localized: Sea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862478
+    m_Localized: Home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862479
+    m_Localized: Moon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862480
+    m_Localized: Fir 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862481
+    m_Localized: Fir 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862482
+    m_Localized: Fir 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862483
+    m_Localized: Bare tree
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862484
+    m_Localized: Fern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862485
+    m_Localized: Mushrooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862486
+    m_Localized: Stump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862487
+    m_Localized: Log
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862488
+    m_Localized: Mossy rocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862489
+    m_Localized: Boulder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862490
+    m_Localized: Rock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862491
+    m_Localized: Pointed tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862492
+    m_Localized: Spire tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862493
+    m_Localized: Round tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862494
+    m_Localized: Block tower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862495
+    m_Localized: Flying car
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862496
+    m_Localized: 24H neon sign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862497
+    m_Localized: Tube coral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862498
+    m_Localized: Branch coral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862499
+    m_Localized: Anemone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862500
+    m_Localized: Seaweed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862501
+    m_Localized: Starfish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862502
+    m_Localized: Kelp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862503
+    m_Localized: Jellyfish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862504
+    m_Localized: Potted plant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862505
+    m_Localized: Books
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862506
+    m_Localized: Mug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862507
+    m_Localized: Floor lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070936158208
+    m_Localized: Import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906944
+    m_Localized: Export
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906945
+    m_Localized: My scene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906946
+    m_Localized: Matte Studio scene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906947
+    m_Localized: Saved {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906948
+    m_Localized: Scene opened
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906949
+    m_Localized: That file isn't a valid scene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906950
+    m_Localized: That file is too big
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906951
+    m_Localized: That scene needs a newer Matte Studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906952
+    m_Localized: Couldn't save the file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906953
+    m_Localized: Couldn't read the file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906954
+    m_Localized: No file picker on this system
     m_Metadata:
       m_Items: []
   references:
