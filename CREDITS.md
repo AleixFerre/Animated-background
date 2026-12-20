@@ -106,6 +106,130 @@ all via Poly Pizza, licensed under CC-BY 3.0 (https://creativecommons.org/licens
 CC-BY attribution: "Jellyfish", "Kelp", "Coral", "Sea anemone" and "Starfish" by Poly by Google, and "Orange Coral"
 by Device Lab; all via Poly Pizza, licensed under CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
 
+## Scene editor catalog
+
+Pieces of the scene editor's catalog that don't come from the backgrounds above: low-poly models by
+[Quaternius](https://quaternius.com), downloaded from Poly Pizza, all CC0 1.0. They were converted to FBX
+(skeletons left in rest pose, meshes merged, base moved to the origin) and scaled to real-world size;
+their shape is unchanged. Per-file list with links: `Assets/SceneEditor/Art/CREDITS.md`.
+
+<!-- BEGIN Tools/CatalogImport -->
+| Model | Author | Source | License |
+|---|---|---|---|
+| Double bed (Bed Double) | Quaternius | https://poly.pizza/m/BuRay4fVFr | CC0 1.0 |
+| Single bed (Bed Single) | Quaternius | https://poly.pizza/m/ianC28eMOF | CC0 1.0 |
+| Bookcase (Bookcase with Books) | Quaternius | https://poly.pizza/m/tACDGJ4CGW | CC0 1.0 |
+| Wardrobe (Closet) | Quaternius | https://poly.pizza/m/BHEVb1DIuH | CC0 1.0 |
+| TV stand (Drawer) | Quaternius | https://poly.pizza/m/G1H0wnCHQf | CC0 1.0 |
+| Dresser (Drawer) | Quaternius | https://poly.pizza/m/8xZQEZL2w3 | CC0 1.0 |
+| Large shelf (Shelf Large) | Quaternius | https://poly.pizza/m/3FmjkLClVE | CC0 1.0 |
+| Wooden chair (Chair) | Quaternius | https://poly.pizza/m/iMNqRzPwwe | CC0 1.0 |
+| Bentwood chair (Chair) | Quaternius | https://poly.pizza/m/kLViSk9EhX | CC0 1.0 |
+| Armchair (Chair) | Quaternius | https://poly.pizza/m/9kIjuRFMFw | CC0 1.0 |
+| Office chair (Office Chair) | Quaternius | https://poly.pizza/m/UfKvrZBK6C | CC0 1.0 |
+| Nightstand (Night Stand) | Quaternius | https://poly.pizza/m/7cobkfclNv | CC0 1.0 |
+| Small shelf (Shelf Small) | Quaternius | https://poly.pizza/m/0REJqMlmSW | CC0 1.0 |
+| Large couch (Couch Large) | Quaternius | https://poly.pizza/m/6MoOyPtetL | CC0 1.0 |
+| Couch (Couch Medium) | Quaternius | https://poly.pizza/m/mWgQ94zhDZ | CC0 1.0 |
+| Loveseat (Couch Small) | Quaternius | https://poly.pizza/m/ZOPP3KzNIk | CC0 1.0 |
+| Corner couch (L Couch) | Quaternius | https://poly.pizza/m/1kwsjhpY84 | CC0 1.0 |
+| Desk (Desk) | Quaternius | https://poly.pizza/m/V86Go2rlnq | CC0 1.0 |
+| Table (Table) | Quaternius | https://poly.pizza/m/yYEEJzKxb4 | CC0 1.0 |
+| Round table (Table Round Small) | Quaternius | https://poly.pizza/m/oEArSZykyi | CC0 1.0 |
+| Candles (Candles) | Quaternius | https://poly.pizza/m/AnzHB44wlW | CC0 1.0 |
+| Campfire (Bonfire) | Quaternius | https://poly.pizza/m/Azj9hJwwwG | CC0 1.0 |
+| Torch (Wooden Torch) | Quaternius | https://poly.pizza/m/pNsfJzhXiD | CC0 1.0 |
+| Pendant light (Ceiling Light) | Quaternius | https://poly.pizza/m/sRNcgQFbLB | CC0 1.0 |
+| Cube light (Light Cube) | Quaternius | https://poly.pizza/m/gJpALEpLcy | CC0 1.0 |
+| Desk lamp (Light Desk) | Quaternius | https://poly.pizza/m/uJDWrSJGVH | CC0 1.0 |
+| Floor light (Light Floor) | Quaternius | https://poly.pizza/m/eBQtooeh43 | CC0 1.0 |
+| Shade lamp (Table Lamp) | Quaternius | https://poly.pizza/m/9Mo3JruPHY | CC0 1.0 |
+| Guitar (Guitar) | Quaternius | https://poly.pizza/m/5Fp8gpomrb | CC0 1.0 |
+| Potted cactus (Cactus) | Quaternius | https://poly.pizza/m/97wBswIAvM | CC0 1.0 |
+| Monstera (Houseplant) | Quaternius | https://poly.pizza/m/bfLOqIV5uP | CC0 1.0 |
+| Big houseplant (Houseplant) | Quaternius | https://poly.pizza/m/IBLX2Jz90O | CC0 1.0 |
+| Snake plant (Houseplant) | Quaternius | https://poly.pizza/m/VtJh4Irl4w | CC0 1.0 |
+| Potted palm (Houseplant) | Quaternius | https://poly.pizza/m/dveIJ0xNpX | CC0 1.0 |
+| Round rug (Round Rug) | Quaternius | https://poly.pizza/m/ZYBzMHnSbM | CC0 1.0 |
+| Rug (Rug) | Quaternius | https://poly.pizza/m/7H5qKjuxVY | CC0 1.0 |
+| Radio (Radio) | Quaternius | https://poly.pizza/m/TPqvwkyWdV | CC0 1.0 |
+| TV (TV) | Quaternius | https://poly.pizza/m/mBGTVozH1u | CC0 1.0 |
+| Stone arch (Arch Round) | Quaternius | https://poly.pizza/m/B9QABewqLv | CC0 1.0 |
+| Column (Column) | Quaternius | https://poly.pizza/m/wLubNpOTX4 | CC0 1.0 |
+| Round column (Column Round) | Quaternius | https://poly.pizza/m/n8ZvVFcJhl | CC0 1.0 |
+| Pedestal (Pedestal) | Quaternius | https://poly.pizza/m/wUeoDKnFBF | CC0 1.0 |
+| Arched door (Arch Door) | Quaternius | https://poly.pizza/m/MVVMLXOfg1 | CC0 1.0 |
+| Wooden door (Door) | Quaternius | https://poly.pizza/m/a948jjnuaL | CC0 1.0 |
+| White door (Door) | Quaternius | https://poly.pizza/m/KGt4ztcKrM | CC0 1.0 |
+| Double door (Door Double) | Quaternius | https://poly.pizza/m/blrNJIEdns | CC0 1.0 |
+| Rail fence (Fence) | Quaternius | https://poly.pizza/m/e02PFKKhbr | CC0 1.0 |
+| Picket fence (Fence) | Quaternius | https://poly.pizza/m/r0n40F7FKx | CC0 1.0 |
+| Stone floor (Floor Tile) | Quaternius | https://poly.pizza/m/6baBuVGcyD | CC0 1.0 |
+| Tile floor (Tile Floor) | Quaternius | https://poly.pizza/m/62HS0TUrVx | CC0 1.0 |
+| Wood floor (Wood Floor) | Quaternius | https://poly.pizza/m/Jw4zM0TcVo | CC0 1.0 |
+| Stairs (Stairs) | Quaternius | https://poly.pizza/m/Rh9shsu2hx | CC0 1.0 |
+| Hedge wall (Hedge) | Quaternius | https://poly.pizza/m/df8uCl1YpK | CC0 1.0 |
+| Stone wall (Wall) | Quaternius | https://poly.pizza/m/CkF171SeTV | CC0 1.0 |
+| Wooden wall (Wooden Wall) | Quaternius | https://poly.pizza/m/8C9NBoi9cA | CC0 1.0 |
+| Wooden window (Window) | Quaternius | https://poly.pizza/m/EY1zrFcme9 | CC0 1.0 |
+| Large window (Window Large) | Quaternius | https://poly.pizza/m/EipzkrS9nG | CC0 1.0 |
+| Arched window (Window Round) | Quaternius | https://poly.pizza/m/WROtq6kA7t | CC0 1.0 |
+| Window (Window Small) | Quaternius | https://poly.pizza/m/n88WAcjzTv | CC0 1.0 |
+| Autumn tree (Autumn Tree) | Quaternius | https://poly.pizza/m/2lRubrT6Na | CC0 1.0 |
+| Birch (Birch Tree) | Quaternius | https://poly.pizza/m/k6cozoNfLH | CC0 1.0 |
+| Snowy birch (Birch Tree with Snow) | Quaternius | https://poly.pizza/m/R4NgnzZHcK | CC0 1.0 |
+| Autumn pine (Pine Tree Autumn) | Quaternius | https://poly.pizza/m/n0X3N2yUFL | CC0 1.0 |
+| Snowy pine (Pine Tree with Snow) | Quaternius | https://poly.pizza/m/17vQv2X5rh | CC0 1.0 |
+| Palm tree (Palm Tree) | Quaternius | https://poly.pizza/m/P0tgwyXBgr | CC0 1.0 |
+| Acacia (Tree) | Quaternius | https://poly.pizza/m/2paAm1ja4w | CC0 1.0 |
+| Oak (Tree) | Quaternius | https://poly.pizza/m/aVOxaHRPWe | CC0 1.0 |
+| Round tree (Tree) | Quaternius | https://poly.pizza/m/QeYQEpgPcC | CC0 1.0 |
+| Red maple (Twisted Tree) | Quaternius | https://poly.pizza/m/8oraKn9m0x | CC0 1.0 |
+| Bushy tree (Tree) | Quaternius | https://poly.pizza/m/i4QMw4L64D | CC0 1.0 |
+| Snowy bush (Bush Snow) | Quaternius | https://poly.pizza/m/H4IEAwYl1z | CC0 1.0 |
+| Berry bush (Bush with Berries) | Quaternius | https://poly.pizza/m/TSbIxkDtxF | CC0 1.0 |
+| Cactus (Cactus) | Quaternius | https://poly.pizza/m/HsEJgRLQWX | CC0 1.0 |
+| Flowering cactus (Cactus Flowers) | Quaternius | https://poly.pizza/m/Da39rzd54k | CC0 1.0 |
+| Flower (Flower Single) | Quaternius | https://poly.pizza/m/rHBoS64rRL | CC0 1.0 |
+| Flowers (Flower Group) | Quaternius | https://poly.pizza/m/hfPzQAedOe | CC0 1.0 |
+| Blue flowers (Flowers) | Quaternius | https://poly.pizza/m/dOO6kMDd8L | CC0 1.0 |
+| Water lily (Lilypad) | Quaternius | https://poly.pizza/m/TI6ukUlsLh | CC0 1.0 |
+| Grass (Grass) | Quaternius | https://poly.pizza/m/vUJjrRsFp4 | CC0 1.0 |
+| Tall grass (Tall Grass) | Quaternius | https://poly.pizza/m/JSIYtscPmP | CC0 1.0 |
+| Pumpkin (Pumpkin) | Quaternius | https://poly.pizza/m/bvLvqnU1jX | CC0 1.0 |
+| Grey rocks (Rock) | Quaternius | https://poly.pizza/m/RtLRqYjfMs | CC0 1.0 |
+| Red rock (Rock) | Quaternius | https://poly.pizza/m/34W5ymEePk | CC0 1.0 |
+| Large red rock (Rock Large) | Quaternius | https://poly.pizza/m/54jZKTAt5p | CC0 1.0 |
+| Mossy boulder (Rock Medium) | Quaternius | https://poly.pizza/m/s1OJ3bBzqc | CC0 1.0 |
+| Snowy rock (Rock Snow) | Quaternius | https://poly.pizza/m/eZRzCg5BcR | CC0 1.0 |
+| Low-poly cloud (Cloud) | Quaternius | https://poly.pizza/m/KdFNOVn1Gf | CC0 1.0 |
+| Flat cloud (Cloud) | Quaternius | https://poly.pizza/m/F6DzCxDz6I | CC0 1.0 |
+| Round cloud (Cloud) | Quaternius | https://poly.pizza/m/P1cMV8qtN2 | CC0 1.0 |
+| Ringed planet (Planet) | Quaternius | https://poly.pizza/m/9g1aIbfR9Y | CC0 1.0 |
+| Gas giant (Planet) | Quaternius | https://poly.pizza/m/IVnmauIgWX | CC0 1.0 |
+| Earth-like planet (Planet) | Quaternius | https://poly.pizza/m/B7xd3SZq0z | CC0 1.0 |
+| Park bench (Bench) | Quaternius | https://poly.pizza/m/7uSlZo3n9Y | CC0 1.0 |
+| Apartment block (Building) | Quaternius | https://poly.pizza/m/ZSYgIuHfYb | CC0 1.0 |
+| Car (Car) | Quaternius | https://poly.pizza/m/unqqkULtRU | CC0 1.0 |
+| Pickup truck (Pickup Truck) | Quaternius | https://poly.pizza/m/qn4grQgHm8 | CC0 1.0 |
+| Sports car (Sports Car) | Quaternius | https://poly.pizza/m/1mkmFkAz5v | CC0 1.0 |
+| Big building (Big Building) | Quaternius | https://poly.pizza/m/AVCS8jUd2l | CC0 1.0 |
+| House (House) | Quaternius | https://poly.pizza/m/roqiHdrpgc | CC0 1.0 |
+| Town house (Town House) | Quaternius | https://poly.pizza/m/imVkxz7oZD | CC0 1.0 |
+| Arrow sign (Arrow Sign) | Quaternius | https://poly.pizza/m/dwmvPHHCdq | CC0 1.0 |
+| Street light (Street Light) | Quaternius | https://poly.pizza/m/nFwrlcLvM5 | CC0 1.0 |
+| Traffic light (Traffic Light) | Quaternius | https://poly.pizza/m/lg9AKWejnF | CC0 1.0 |
+| Wheelie bin (Trashcan) | Quaternius | https://poly.pizza/m/XSwahu252t | CC0 1.0 |
+| Clownfish (Clownfish) | Quaternius | https://poly.pizza/m/769fHo3eEB | CC0 1.0 |
+| Angelfish (Fish) | Quaternius | https://poly.pizza/m/Ymu8ftrmuT | CC0 1.0 |
+| Lionfish (Lionfish) | Quaternius | https://poly.pizza/m/czsz9Baw86 | CC0 1.0 |
+| Pufferfish (Puffer) | Quaternius | https://poly.pizza/m/UKHtgpxTOk | CC0 1.0 |
+| Shark (Shark) | Quaternius | https://poly.pizza/m/YYsK3gRCBZ | CC0 1.0 |
+| Deer (Deer) | Quaternius | https://poly.pizza/m/T6Cs7tmMHJ | CC0 1.0 |
+| Stag (Stag) | Quaternius | https://poly.pizza/m/tQdzbZ1Cmw | CC0 1.0 |
+| Fox (Fox) | Quaternius | https://poly.pizza/m/Bc97C66HKi | CC0 1.0 |
+<!-- END Tools/CatalogImport -->
+
 ## Test person
 
 The "Test person" image (`Assets/Shared/Resources/TestPerson.png`) was rendered in Blender for this

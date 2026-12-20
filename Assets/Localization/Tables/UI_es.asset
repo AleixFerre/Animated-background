@@ -554,6 +554,470 @@ MonoBehaviour:
     m_Localized: Reencuadrar
     m_Metadata:
       m_Items: []
+  - m_Id: 302800457162752
+    m_Localized: Muebles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300096
+    m_Localized: Luces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300097
+    m_Localized: "Construcci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300098
+    m_Localized: Animales
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300099
+    m_Localized: Cama doble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300100
+    m_Localized: Cama individual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300101
+    m_Localized: "Librer\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300102
+    m_Localized: Armario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300103
+    m_Localized: Mueble de TV
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300104
+    m_Localized: "C\xF3moda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300105
+    m_Localized: "Estanter\xEDa grande"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300106
+    m_Localized: Silla de madera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300107
+    m_Localized: "Silla de bistr\xF3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300108
+    m_Localized: "Sill\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300109
+    m_Localized: Silla de oficina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300110
+    m_Localized: Mesita de noche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300111
+    m_Localized: Estante baja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300112
+    m_Localized: "Sof\xE1 grande"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300113
+    m_Localized: "Sof\xE1"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300114
+    m_Localized: "Sof\xE1 de dos plazas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300115
+    m_Localized: "Sof\xE1 rinconera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300116
+    m_Localized: Escritorio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300117
+    m_Localized: Mesa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300118
+    m_Localized: Mesa redonda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300119
+    m_Localized: Velas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300120
+    m_Localized: Hoguera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300121
+    m_Localized: Antorcha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300122
+    m_Localized: "L\xE1mpara colgante"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300123
+    m_Localized: "L\xE1mpara cubo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300124
+    m_Localized: Flexo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300125
+    m_Localized: "L\xE1mpara de pie fina"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300126
+    m_Localized: "L\xE1mpara con pantalla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300127
+    m_Localized: Guitarra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300128
+    m_Localized: Cactus en maceta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300129
+    m_Localized: Monstera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300130
+    m_Localized: Planta grande
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300131
+    m_Localized: Sansevieria
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300132
+    m_Localized: Palmera en maceta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300133
+    m_Localized: Alfombra redonda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300134
+    m_Localized: Alfombra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300135
+    m_Localized: Radio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300136
+    m_Localized: "Televisi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300137
+    m_Localized: Arco de piedra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300138
+    m_Localized: Columna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300139
+    m_Localized: Columna redonda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300140
+    m_Localized: Pedestal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300141
+    m_Localized: Puerta de arco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300142
+    m_Localized: Puerta de madera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300143
+    m_Localized: Puerta blanca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300144
+    m_Localized: Puerta doble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300145
+    m_Localized: Valla de troncos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300146
+    m_Localized: Valla de estacas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300147
+    m_Localized: Suelo de piedra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300148
+    m_Localized: Suelo de baldosas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300149
+    m_Localized: Suelo de madera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300150
+    m_Localized: Escaleras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300151
+    m_Localized: Seto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300152
+    m_Localized: Muro de piedra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300153
+    m_Localized: Pared de madera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300154
+    m_Localized: Ventana de madera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300155
+    m_Localized: Ventanal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300156
+    m_Localized: Ventana de arco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300157
+    m_Localized: Ventana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300158
+    m_Localized: "\xC1rbol de oto\xF1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300159
+    m_Localized: Abedul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300160
+    m_Localized: Abedul nevado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300161
+    m_Localized: "Pino oto\xF1al"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300162
+    m_Localized: Pino nevado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300163
+    m_Localized: Palmera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300164
+    m_Localized: Acacia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300165
+    m_Localized: Roble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300166
+    m_Localized: "\xC1rbol redondo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300167
+    m_Localized: Arce rojo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300168
+    m_Localized: "\xC1rbol frondoso"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300169
+    m_Localized: Arbusto nevado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300170
+    m_Localized: Arbusto con bayas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300171
+    m_Localized: Cactus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300172
+    m_Localized: Nopal con flores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300173
+    m_Localized: Flor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300174
+    m_Localized: Flores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300175
+    m_Localized: Flores azules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300176
+    m_Localized: "Nen\xFAfar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300177
+    m_Localized: Hierba
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300178
+    m_Localized: Hierba alta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300179
+    m_Localized: Calabaza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300180
+    m_Localized: Rocas grises
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300181
+    m_Localized: Roca roja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300182
+    m_Localized: Roca roja grande
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300183
+    m_Localized: Roca con musgo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300184
+    m_Localized: Roca nevada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300185
+    m_Localized: Nube facetada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300186
+    m_Localized: Nube plana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300187
+    m_Localized: Nube redonda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300188
+    m_Localized: Planeta con anillos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300189
+    m_Localized: Gigante gaseoso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300190
+    m_Localized: Planeta azul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300191
+    m_Localized: Banco del parque
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300192
+    m_Localized: Bloque de pisos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300193
+    m_Localized: Coche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300194
+    m_Localized: Camioneta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300195
+    m_Localized: Deportivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300196
+    m_Localized: Edificio grande
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300197
+    m_Localized: Casa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300198
+    m_Localized: Casa adosada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300199
+    m_Localized: "Se\xF1al de flecha"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300200
+    m_Localized: Farola
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300201
+    m_Localized: "Sem\xE1foro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300202
+    m_Localized: Contenedor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300203
+    m_Localized: Pez payaso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300204
+    m_Localized: "Pez \xE1ngel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300205
+    m_Localized: "Pez le\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300206
+    m_Localized: Pez globo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300207
+    m_Localized: "Tibur\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300208
+    m_Localized: Ciervo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300209
+    m_Localized: Venado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300210
+    m_Localized: Zorro
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

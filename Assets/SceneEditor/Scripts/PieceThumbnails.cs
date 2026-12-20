@@ -80,21 +80,22 @@ public sealed class PieceThumbnails : MonoBehaviour
             foreach (var t in model.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layer;
             // Primero holgada, sobre negro y sobre blanco, para ver qué ocupa de verdad en la imagen (las cajas de las
             // mallas sobran mucho en piezas redondeadas, como las islas); luego ajustada y con el fondo de verdad.
+            // La cámara está apagada y se pinta a mano (Render() pinta en el acto): con WaitForEndOfFrame, en el
+            // Editor todo se paraba si la vista Game no estaba a la vista.
             _camera.fieldOfView = FieldOfView; // la anterior la dejó cerrada
             Frame(model);
             _camera.targetTexture = _scratch; // estas dos no se ven en el panel
             _camera.backgroundColor = Color.black;
-            _camera.enabled = true;
-            yield return new WaitForEndOfFrame(); // ya pintada
+            _camera.Render();
             var onBlack = Read(_scratch);
             _camera.backgroundColor = Color.white;
-            yield return new WaitForEndOfFrame();
+            _camera.Render();
             Tighten(onBlack, Read(_scratch));
             _camera.targetTexture = target;
             _camera.backgroundColor = Backdrop;
-            yield return new WaitForEndOfFrame();
-            _camera.enabled = false;
-            Destroy(model);
+            _camera.Render();
+            DestroyImmediate(model); // que no lo vea la siguiente
+            yield return null; // una pieza por fotograma
         }
         _camera.targetTexture = null;
         Destroy(_camera.gameObject);

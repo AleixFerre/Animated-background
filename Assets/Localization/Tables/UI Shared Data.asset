@@ -576,6 +576,470 @@ MonoBehaviour:
     m_Key: editor.reset_view
     m_Metadata:
       m_Items: []
+  - m_Id: 302800457162752
+    m_Key: category.furniture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300096
+    m_Key: category.lights
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300097
+    m_Key: category.build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300098
+    m_Key: category.animals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300099
+    m_Key: piece.furniture/bed-double
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300100
+    m_Key: piece.furniture/bed-single
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300101
+    m_Key: piece.furniture/bookcase
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300102
+    m_Key: piece.furniture/wardrobe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300103
+    m_Key: piece.furniture/tv-stand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300104
+    m_Key: piece.furniture/dresser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300105
+    m_Key: piece.furniture/shelf-large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300106
+    m_Key: piece.furniture/chair-wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300107
+    m_Key: piece.furniture/chair-bentwood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300108
+    m_Key: piece.furniture/armchair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300109
+    m_Key: piece.furniture/office-chair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300110
+    m_Key: piece.furniture/nightstand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300111
+    m_Key: piece.furniture/shelf-small
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300112
+    m_Key: piece.furniture/couch-large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300113
+    m_Key: piece.furniture/couch-medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300114
+    m_Key: piece.furniture/couch-small
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300115
+    m_Key: piece.furniture/couch-l
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300116
+    m_Key: piece.furniture/desk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300117
+    m_Key: piece.furniture/table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300118
+    m_Key: piece.furniture/table-round
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300119
+    m_Key: piece.lights/candles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300120
+    m_Key: piece.lights/campfire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300121
+    m_Key: piece.lights/torch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300122
+    m_Key: piece.lights/pendant-light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300123
+    m_Key: piece.lights/light-cube
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300124
+    m_Key: piece.lights/desk-lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300125
+    m_Key: piece.lights/floor-light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300126
+    m_Key: piece.lights/table-lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300127
+    m_Key: piece.home/guitar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300128
+    m_Key: piece.home/cactus-pot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300129
+    m_Key: piece.home/monstera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300130
+    m_Key: piece.home/plant-big
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300131
+    m_Key: piece.home/snake-plant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300132
+    m_Key: piece.home/plant-palm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300133
+    m_Key: piece.home/rug-round
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300134
+    m_Key: piece.home/rug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300135
+    m_Key: piece.home/radio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300136
+    m_Key: piece.home/tv
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300137
+    m_Key: piece.build/arch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300138
+    m_Key: piece.build/column
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300139
+    m_Key: piece.build/column-round
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300140
+    m_Key: piece.build/pedestal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300141
+    m_Key: piece.build/arch-door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300142
+    m_Key: piece.build/door-wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300143
+    m_Key: piece.build/door-white
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300144
+    m_Key: piece.build/door-double
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300145
+    m_Key: piece.build/fence-rail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300146
+    m_Key: piece.build/fence-picket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300147
+    m_Key: piece.build/floor-stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300148
+    m_Key: piece.build/floor-tile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300149
+    m_Key: piece.build/floor-wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300150
+    m_Key: piece.build/stairs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300151
+    m_Key: piece.build/hedge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300152
+    m_Key: piece.build/wall-stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300153
+    m_Key: piece.build/wall-wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300154
+    m_Key: piece.build/window-arched
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300155
+    m_Key: piece.build/window-large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300156
+    m_Key: piece.build/window-round
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300157
+    m_Key: piece.build/window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300158
+    m_Key: piece.trees/autumn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300159
+    m_Key: piece.trees/birch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300160
+    m_Key: piece.trees/birch-snow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300161
+    m_Key: piece.trees/pine-autumn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300162
+    m_Key: piece.trees/pine-snow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300163
+    m_Key: piece.trees/palm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300164
+    m_Key: piece.trees/acacia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300165
+    m_Key: piece.trees/oak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300166
+    m_Key: piece.trees/round
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300167
+    m_Key: piece.trees/red-maple
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300168
+    m_Key: piece.trees/bushy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300169
+    m_Key: piece.plants/bush-snow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300170
+    m_Key: piece.plants/bush-berries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300171
+    m_Key: piece.plants/cactus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300172
+    m_Key: piece.plants/cactus-flowers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300173
+    m_Key: piece.plants/flower
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300174
+    m_Key: piece.plants/flower-group
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300175
+    m_Key: piece.plants/flowers-blue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300176
+    m_Key: piece.plants/lilypad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300177
+    m_Key: piece.plants/grass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300178
+    m_Key: piece.plants/tall-grass
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300179
+    m_Key: piece.plants/pumpkin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300180
+    m_Key: piece.rocks/grey-cluster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300181
+    m_Key: piece.rocks/red
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300182
+    m_Key: piece.rocks/red-large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300183
+    m_Key: piece.rocks/mossy-medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300184
+    m_Key: piece.rocks/snow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300185
+    m_Key: piece.sky/cloud-lowpoly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300186
+    m_Key: piece.sky/cloud-flat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300187
+    m_Key: piece.sky/cloud-round
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300188
+    m_Key: piece.sky/planet-ringed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300189
+    m_Key: piece.sky/planet-gas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300190
+    m_Key: piece.sky/planet-earth
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300191
+    m_Key: piece.city/bench
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300192
+    m_Key: piece.city/apartment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300193
+    m_Key: piece.city/car
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300194
+    m_Key: piece.city/pickup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300195
+    m_Key: piece.city/sports-car
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300196
+    m_Key: piece.city/big-building
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300197
+    m_Key: piece.city/house
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300198
+    m_Key: piece.city/town-house
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300199
+    m_Key: piece.city/arrow-sign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300200
+    m_Key: piece.city/street-light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300201
+    m_Key: piece.city/traffic-light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300202
+    m_Key: piece.city/wheelie-bin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300203
+    m_Key: piece.sea/clownfish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300204
+    m_Key: piece.sea/angelfish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300205
+    m_Key: piece.sea/lionfish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300206
+    m_Key: piece.sea/pufferfish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300207
+    m_Key: piece.sea/shark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300208
+    m_Key: piece.animals/deer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300209
+    m_Key: piece.animals/stag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300210
+    m_Key: piece.animals/fox
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

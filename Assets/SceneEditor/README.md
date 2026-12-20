@@ -114,6 +114,14 @@ arriba.
 | Mar | `sea/tube-coral`, `branch-coral`, `anemone`, `seaweed`, `starfish`, `kelp`, `jellyfish` | Underwater |
 | Casa | `home/plant`, `books`, `teacup`, `lamp` | Cozy Room |
 
+Además, 112 piezas descargadas para que se pueda montar cualquier escena: modelos **CC0 de Quaternius** de Poly Pizza,
+todos del mismo estilo low-poly, en `Art/<Categoría>/` y con sus créditos en `Art/CREDITS.md`. Amplían árboles,
+plantas, rocas, cielo (nubes y planetas), ciudad (casas, edificios, coches, farolas…), mar (peces) y casa (plantas,
+alfombras, tele…), y añaden cuatro categorías: **Muebles** (`furniture/…`), **Luces** (`lights/…`: lámparas, velas,
+hoguera, antorcha), **Construcción** (`build/…`: paredes, suelos, puertas, ventanas, columnas, vallas, escaleras) y
+**Animales** (`animals/…`). Su lista (ids, modelo, nombres en los cuatro idiomas y tamaño real) es
+`Tools/CatalogImport/pieces.py`; ese README explica cómo añadir más. No se modelan: solo se convierten y se escalan.
+
 ## Lo que falta (siguientes iteraciones)
 
 Presupuesto de rendimiento (coste por pieza), otros entornos además del atardecer, abrir un `.matte` con doble clic,
