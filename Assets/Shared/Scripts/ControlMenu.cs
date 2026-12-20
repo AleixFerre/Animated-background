@@ -30,6 +30,7 @@ using UnityEngine.UI;
 public sealed class ControlMenu : MonoBehaviour
 {
     const float ReferenceWidth = 960f, ReferenceHeight = 540f;
+    const float MinWindowWidth = 1280f, MinWindowHeight = 720f;
     const float ToastSeconds = 2.5f;
     const string OwnCameraName = "Fondo animado"; // nuestra cámara virtual: elegirla sería un bucle
 
@@ -65,9 +66,15 @@ public sealed class ControlMenu : MonoBehaviour
         DontDestroyOnLoad(go);
         _instance = go.AddComponent<ControlMenu>();
 
-        // El menú necesita sitio: la ventana se abre como mínimo a 960×540.
-        if (!Application.isEditor && Screen.fullScreenMode == FullScreenMode.Windowed && Screen.width < ReferenceWidth)
-            Screen.SetResolution((int)ReferenceWidth, (int)ReferenceHeight, FullScreenMode.Windowed);
+        // La ventana se abre como mínimo a 1280×720 (16:9), sin pasar del 90 % de la pantalla.
+        if (!Application.isEditor && Screen.fullScreenMode == FullScreenMode.Windowed)
+        {
+            var display = Screen.currentResolution;
+            float fit = Mathf.Min(1f, 0.9f * display.width / MinWindowWidth, 0.9f * display.height / MinWindowHeight);
+            int width = Mathf.RoundToInt(MinWindowWidth * fit), height = Mathf.RoundToInt(MinWindowHeight * fit);
+            if (Screen.width < width || Screen.height < height)
+                Screen.SetResolution(width, height, FullScreenMode.Windowed);
+        }
     }
 
     /// <summary>Aviso de unos segundos abajo en la ventana (no se ve con el menú abierto). Admite rich text.</summary>
