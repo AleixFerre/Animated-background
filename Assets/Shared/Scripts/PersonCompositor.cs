@@ -10,13 +10,13 @@ using Debug = UnityEngine.Debug;
 
 /// <summary>
 /// Mete a la persona en el fondo, dentro del propio programa: abre la webcam elegida en el menú,
-/// recorta a la persona con <see cref="PersonSegmenter"/> (una red neuronal pequeña en la GPU, en
-/// este ordenador; la imagen no sale de aquí) y la pinta sobre la escena en la imagen que sale por
+/// recorta a la persona con <see cref="PersonSegmenter"/> (una red neuronal de matting de vídeo en la
+/// GPU, en este ordenador; la imagen no sale de aquí) y la pinta sobre la escena en la imagen que sale por
 /// la cámara virtual, iluminada con la luz de la escena.
 ///
-/// Por fotograma nuevo de la cámara: se copia a <c>_frame</c> (recortada a 16:9) y la red busca a la
-/// persona a 256×144. Al componer, PersonComposite.shader afina el borde a resolución completa con
-/// la imagen (pase 0) y la ilumina; es un shader barato, sin IA:
+/// Por fotograma nuevo de la cámara: se copia a <c>_frame</c> (recortada a 16:9) y la red saca el alfa
+/// de la persona a 1280×720. Al componer, PersonComposite.shader la pone sobre la escena y la
+/// ilumina; es un shader barato, sin IA:
 ///  - Balance de blancos y exposición hacia el color y brillo medios de la escena.
 ///  - Una normal estimada a partir del recorte desenfocado (el contorno como relieve), con la que
 ///    se sombrea el lado contrario a la luz principal y cada lado toma el color de la escena que
@@ -47,12 +47,8 @@ public sealed class PersonCompositor : MonoBehaviour
     const float TestFrameInterval = 1f / CameraFps; // la persona de prueba "llega" como una cámara a 30 fps
     const float TestPersonNoise = 0.03f;            // ruido de sensor de la persona de prueba (±1,5 %)
     const float CameraTimeout = 6f;                 // sin fotogramas en este tiempo: la cámara no se ha podido abrir
-    public const int PassRefine = 0;
-    const int PassBlur = 1, PassComposite = 2, PassFeedCamera = 3, PassFeedTestPerson = 4;
-    // Afinado del borde (pase 0): sigma espacial de 1 texel de la máscara, sigma de color 0,08 (algo
-    // más que lo mejor en la prueba, 0,05, para que el ruido de una webcam real no lo vuelva ruidoso)
-    // y contraste del borde entre 0,3 y 0,7. Ajustados con la prueba numérica (PersonSegmentationTest).
-    public static readonly Vector4 RefineParams = new(1f / (2f * 1f * 1f), 1f / (2f * 0.08f * 0.08f), 0.3f, 0.7f);
+    public const int PassFeedTestPerson = 3;
+    const int PassBlur = 0, PassComposite = 1, PassFeedCamera = 2;
 
     public const string TestFeedPrefKey = "AnimatedBackground.PersonTestFeed";
     const string SourcePrefKey = "AnimatedBackground.PersonSource"; // "test" o "camera" (solo el ejecutable)
@@ -175,7 +171,7 @@ public sealed class PersonCompositor : MonoBehaviour
     float _cameraOpenedAt, _nextTestFrame;
     Material _material;
     PersonSegmenter _segmenter;
-    RenderTexture _frame, _matteFull;
+    RenderTexture _frame;
     RenderTexture _scene, _sceneSmall, _sceneBlur, _sceneEnv, _matte, _matteSoft, _matteWide;
     Vector2Int _outputSize = new(1280, 720);
     bool _hasMask;
@@ -196,10 +192,6 @@ public sealed class PersonCompositor : MonoBehaviour
 
     static readonly int CamTexId = Shader.PropertyToID("_CamTex");
     static readonly int MatteId = Shader.PropertyToID("_Matte");
-    static readonly int MaskId = Shader.PropertyToID("_Mask");
-    static readonly int GuideId = Shader.PropertyToID("_Guide");
-    static readonly int MaskSizeId = Shader.PropertyToID("_MaskSize");
-    static readonly int RefineId = Shader.PropertyToID("_Refine");
     static readonly int FeedRectId = Shader.PropertyToID("_FeedRect");
     static readonly int TestFeedId = Shader.PropertyToID("_TestFeed");
     static readonly int SceneBlurId = Shader.PropertyToID("_SceneBlur");
@@ -242,7 +234,7 @@ public sealed class PersonCompositor : MonoBehaviour
         if (shader == null) { Debug.LogWarning("PersonCompositor: falta Resources/PersonComposite.shader"); return; }
         _material = new Material(shader) { hideFlags = HideFlags.DontSave };
         _material.SetFloat(CamGammaId, QualitySettings.activeColorSpace == ColorSpace.Linear ? 1f : 0f);
-        _segmenter = PersonSegmenter.Create(_material);
+        _segmenter = PersonSegmenter.Create();
 
 #if UNITY_EDITOR
         _useTestPerson = UnityEditor.EditorPrefs.GetBool(TestFeedPrefKey, true);
@@ -328,7 +320,7 @@ public sealed class PersonCompositor : MonoBehaviour
         CloseCamera();
         _segmenter?.Dispose();
         _segmenter = null;
-        foreach (var rt in new[] { _frame, _matteFull, _scene, _sceneSmall, _sceneBlur, _sceneEnv, _matte, _matteSoft, _matteWide })
+        foreach (var rt in new[] { _frame, _scene, _sceneSmall, _sceneBlur, _sceneEnv, _matte, _matteSoft, _matteWide })
             if (rt != null) { rt.Release(); Destroy(rt); }
         if (_material != null) Destroy(_material);
     }
@@ -413,7 +405,6 @@ public sealed class PersonCompositor : MonoBehaviour
         if (!_hasMask || _frame == null || (_camera == null && !_useTestPerson)) return;
         if (_timing) _cpu.Start();
         command.BeginSample(_compositeSampler);
-        Ensure(ref _matteFull, output.width, output.height, RenderTextureFormat.R8);
         Ensure(ref _scene, output.width, output.height, RenderTextureFormat.ARGBHalf);
         Ensure(ref _sceneSmall, output.width / 4, output.height / 4, RenderTextureFormat.ARGBHalf);
         Ensure(ref _sceneBlur, output.width / 16, output.height / 16, RenderTextureFormat.ARGBHalf);
@@ -434,11 +425,7 @@ public sealed class PersonCompositor : MonoBehaviour
             keyColor = c / luma;
         }
         _material.SetTexture(CamTexId, _frame);
-        _material.SetTexture(MatteId, _matteFull);
-        _material.SetTexture(MaskId, _segmenter.Mask);
-        _material.SetTexture(GuideId, _segmenter.Guide);
-        _material.SetVector(MaskSizeId, new Vector4(PersonSegmenter.Width, PersonSegmenter.Height, 1f / PersonSegmenter.Width, 1f / PersonSegmenter.Height));
-        _material.SetVector(RefineId, RefineParams);
+        _material.SetTexture(MatteId, _segmenter.Matte);
         _material.SetVector(KeyDirId, keyDir);
         _material.SetColor(KeyColorId, keyColor);
         _material.SetVector(ParamsAId, new Vector4(s.whiteBalance, s.exposure, s.exposureReference, s.keyShading));
@@ -453,10 +440,9 @@ public sealed class PersonCompositor : MonoBehaviour
         command.SetGlobalVector(BlurTexelId, new Vector4(4f / _sceneBlur.width, 4f / _sceneBlur.height));
         command.Blit(_sceneBlur, _sceneEnv, _material, PassBlur);
 
-        // Recorte afinado a resolución completa, y a menos resolución con dos desenfoques: fino
-        // (contorno) y ancho (volumen).
-        command.Blit(_frame, _matteFull, _material, PassRefine);
-        command.Blit(_matteFull, _matte);
+        // El recorte de la red, y a menos resolución con dos desenfoques: fino (contorno) y ancho
+        // (volumen).
+        command.Blit(_segmenter.Matte, _matte);
         command.SetGlobalVector(BlurTexelId, new Vector4(1f / _matte.width, 1f / _matte.height));
         command.Blit(_matte, _matteSoft, _material, PassBlur);
         command.SetGlobalVector(BlurTexelId, new Vector4(4f / _matteSoft.width, 4f / _matteSoft.height));

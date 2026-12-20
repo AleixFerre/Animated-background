@@ -1,3 +1,37 @@
+Robust Video Matting (RVM) v1.0.0, MobileNetV3 model
+=====================================================
+
+Matte Studio cuts the person out of the webcam with Robust Video Matting, by Shanchuan (Peter) Lin,
+Linjie Yang, Imran Saleemi and Soumyadip Sengupta ("Robust High-Resolution Video Matting with Temporal
+Guidance", WACV 2022, https://arxiv.org/abs/2108.11515), https://github.com/PeterL1n/RobustVideoMatting
+
+License: Apache License, Version 2.0 (full text below).
+
+Why Apache 2.0: RVM was first published under the Apache License 2.0, with this model, in release
+v1.0.0. On 16 September 2021 the project was re-released under GPL-3.0. A license grant cannot be taken
+back for what was already distributed under it (Apache 2.0, section 2: "perpetual, worldwide,
+non-exclusive, no-charge, royalty-free, irrevocable"), so Matte Studio uses the model as it was
+distributed under Apache 2.0. Records of that distribution:
+  - The project page as archived by the Internet Archive on 30 August 2021, showing "Apache-2.0
+    License" and linking the model download:
+    https://web.archive.org/web/20210830065557/https://github.com/PeterL1n/RobustVideoMatting
+  - A copy of the repository taken at that time, with the Apache License file:
+    https://github.com/videovip/RobustVideoMatting-1
+  - The Google Drive folder of models linked from that Apache-era page, with files dated June 2021:
+    https://drive.google.com/drive/folders/1pBsG-SCTatv-95SnEuxmnvvlRx208VKj
+    Its rvm_mobilenetv3_fp32.onnx is byte-identical to the v1.0.0 release file:
+    https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx
+    sha256 88d4531297118f595bf2fd60f6f566aec2e559393802d1f436c380f0cbbd2828
+Only the model file is used; no code of the GPL-3.0 re-release is part of Matte Studio.
+
+Changes made to the original model (Apache 2.0, section 4b), by
+Tools/PersonSegmentation/prepare_rvm.py: the input is fixed to 1280x720, downsample_ratio is fixed to
+0.4 (a constant instead of an input), the recurrent state inputs and outputs get their fixed shapes, the
+foreground output (fgr) is removed, and the graph is simplified with onnxslim. The weights are unchanged
+and the alpha output matches the original (checked by the script).
+
+-----------------------------------------------------------------------------------------------------
+
 
                                  Apache License
                            Version 2.0, January 2004

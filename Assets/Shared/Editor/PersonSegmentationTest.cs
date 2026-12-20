@@ -10,18 +10,17 @@ using Debug = UnityEngine.Debug;
 
 // Prueba numérica del recorte, sin la cámara real: pone la persona de prueba (Resources/TestPerson.png,
 // con su alfa sacado del verde) delante de varios fondos, la pasa por el mismo camino que la webcam
-// (PersonSegmenter y el pase de afinado de PersonComposite.shader) y compara el recorte con el alfa
-// conocido. Solo da números (no guarda ni enseña ninguna imagen), en la consola (y el log):
+// (PersonSegmenter, la red RVM) y compara el recorte con el alfa conocido. Solo da números (no guarda ni enseña ninguna imagen), en la consola (y el log):
 //   IoU        intersección / unión de las zonas con alfa > 0,5
 //   MAE        error absoluto medio del alfa en toda la imagen
 //   borde MAE  lo mismo en una franja de ±5 píxeles alrededor del contorno
 //   parpadeo   cambio medio del alfa entre fotogramas seguidos en esa franja, con ruido de sensor
+//              (con la memoria de la red entre fotogramas, como en el programa, y sin ella)
 // Desde el menú o en batchmode (sin -nographics, hace falta la GPU):
 //   Unity -batchmode -quit -projectPath . -executeMethod PersonSegmentationTest.Run -logFile log.txt
 public static class PersonSegmentationTest
 {
-    const int W = 1280, H = 720, Band = 5, FlickerFrames = 30, TimingRuns = 200;
-    const int PassFeedTestPerson = 4;
+    const int W = PersonSegmenter.Width, H = PersonSegmenter.Height, Band = 5, FlickerFrames = 30, TimingRuns = 200, SettleFrames = 4;
     static readonly string[] Backdrops =
     {
         null, // la pared lisa de la persona de prueba del programa
@@ -44,75 +43,63 @@ public static class PersonSegmentationTest
         var material = new Material(Resources.Load<Shader>("PersonComposite")) { hideFlags = HideFlags.DontSave };
         material.SetFloat("_CamGamma", 1f);
         var person = Resources.Load<Texture2D>("TestPerson");
-        var segmenter = PersonSegmenter.Create(material);
+        var segmenter = PersonSegmenter.Create();
         if (person == null || segmenter == null) { Debug.LogError("PersonSegmentationTest: falta la persona de prueba o la red."); return; }
         Line($"GPU {SystemInfo.graphicsDeviceName} ({SystemInfo.graphicsDeviceType}), compute {SystemInfo.supportsComputeShaders}");
 
         var frame = NewRT(RenderTextureFormat.ARGB32);
-        var matte = NewRT(RenderTextureFormat.R8);
-        var plain = NewRT(RenderTextureFormat.R8);
         float[] truth = GroundTruth(person);
         bool[] band = EdgeBand(truth);
-        material.SetVector("_MaskSize", new Vector4(PersonSegmenter.Width, PersonSegmenter.Height, 1f / PersonSegmenter.Width, 1f / PersonSegmenter.Height));
-        material.SetVector("_Refine", PersonCompositor.RefineParams);
         Line($"persona {Fraction(truth):P1} de la imagen, franja del borde {Count(band)} px");
 
-        double[] sumRefined = new double[3], sumPlain = new double[3];
+        double[] sum = new double[3];
         int n = 0;
         var backdrops = new System.Collections.Generic.List<(string name, Texture texture)>();
         foreach (var name in Backdrops) backdrops.Add((name ?? "pared", name == null ? null : Resources.Load<Texture2D>(name)));
         foreach (var path in AssetBackdrops) backdrops.Add((Path.GetFileNameWithoutExtension(path), AssetDatabase.LoadAssetAtPath<Texture2D>(path)));
         foreach (var (name, backdrop) in backdrops)
         {
+            // Unos fotogramas del mismo fondo, como una cámara quieta: la red usa su memoria.
             Feed(material, person, frame, backdrop, 0f, 0);
             segmenter.ResetHistory();
-            segmenter.Run(frame);
-            Refine(material, segmenter, frame, matte, plain);
-            var r = Score(Read(matte), truth, band);
-            var p = Score(Read(plain), truth, band);
-            for (int i = 0; i < 3; i++) { sumRefined[i] += r[i]; sumPlain[i] += p[i]; }
+            for (int f = 0; f < SettleFrames; f++) segmenter.Run(frame);
+            var r = Score(Read(segmenter.Matte), truth, band);
+            for (int i = 0; i < 3; i++) sum[i] += r[i];
             n++;
-            Line($"{name,-28} afinado IoU {r[0]:F4} MAE {r[1]:F4} borde {r[2]:F4} | solo la red (bilineal) IoU {p[0]:F4} MAE {p[1]:F4} borde {p[2]:F4}");
+            Line($"{name,-28} IoU {r[0]:F4} MAE {r[1]:F4} borde {r[2]:F4}");
         }
-        Line($"MEDIA ({n} fondos)  afinado IoU {sumRefined[0] / n:F4} MAE {sumRefined[1] / n:F4} borde {sumRefined[2] / n:F4} | " +
-             $"solo la red IoU {sumPlain[0] / n:F4} MAE {sumPlain[1] / n:F4} borde {sumPlain[2] / n:F4}");
+        Line($"MEDIA ({n} fondos)  IoU {sum[0] / n:F4} MAE {sum[1] / n:F4} borde {sum[2] / n:F4}");
 
-        // Parpadeo: la pared con ruido de sensor nuevo en cada fotograma, con y sin suavizado temporal.
-        foreach (bool smooth in new[] { false, true })
+        // Parpadeo: la pared con ruido de sensor nuevo en cada fotograma, con y sin la memoria de la red.
+        foreach (bool memory in new[] { false, true })
         {
             segmenter.ResetHistory();
-            float[] previous = null, previousMask = null;
-            double change = 0, maskChange = 0, error = 0;
+            float[] previous = null;
+            double change = 0, error = 0;
             for (int f = 0; f < FlickerFrames; f++)
             {
                 Feed(material, person, frame, null, 0.03f, f + 1);
-                if (!smooth) segmenter.ResetHistory();
+                if (!memory) segmenter.ResetHistory();
                 segmenter.Run(frame);
-                Refine(material, segmenter, frame, matte, plain);
-                var a = Read(matte);
-                var m = Read(plain);
-                if (previous != null) { change += MeanAbs(a, previous, band); maskChange += MeanAbs(m, previousMask, band); }
+                var a = Read(segmenter.Matte);
+                if (previous != null) change += MeanAbs(a, previous, band);
                 error += Score(a, truth, band)[2];
                 previous = a;
-                previousMask = m;
             }
-            Line($"parpadeo {(smooth ? "con" : "sin")} suavizado temporal: cambio medio por fotograma en el borde {change / (FlickerFrames - 1):F5} " +
-                 $"afinado, {maskChange / (FlickerFrames - 1):F5} en la máscara de la red (borde MAE {error / FlickerFrames:F4})");
+            Line($"parpadeo {(memory ? "con" : "sin")} memoria: cambio medio por fotograma en el borde {change / (FlickerFrames - 1):F5} " +
+                 $"(borde MAE {error / FlickerFrames:F4})");
         }
 
-        // Tiempo de pared por fotograma (red + afinado), esperando a la GPU al final: una cota alta.
+        // Tiempo de pared por fotograma, esperando a la GPU al final: una cota alta.
         var clock = Stopwatch.StartNew();
-        for (int i = 0; i < TimingRuns; i++)
-        {
-            segmenter.Run(frame);
-            Refine(material, segmenter, frame, matte, plain);
-        }
-        AsyncGPUReadback.Request(matte).WaitForCompletion();
-        Line($"tiempo (Editor, reloj de pared con sincronización): {clock.Elapsed.TotalMilliseconds / TimingRuns:F3} ms por fotograma (red + afinado) en {TimingRuns} fotogramas");
+        for (int i = 0; i < TimingRuns; i++) segmenter.Run(frame);
+        AsyncGPUReadback.Request(segmenter.Matte).WaitForCompletion();
+        Line($"tiempo (Editor, reloj de pared con sincronización): {clock.Elapsed.TotalMilliseconds / TimingRuns:F3} ms por fotograma en {TimingRuns} fotogramas");
 
         segmenter.Dispose();
         RenderTexture.active = null;
-        foreach (var rt in new[] { frame, matte, plain }) { rt.Release(); UnityEngine.Object.DestroyImmediate(rt); }
+        frame.Release();
+        UnityEngine.Object.DestroyImmediate(frame);
         UnityEngine.Object.DestroyImmediate(material);
     }
 
@@ -123,18 +110,10 @@ public static class PersonSegmentationTest
         // como las da una webcam.
         bool srgb = backdrop != null && GraphicsFormatUtility.IsSRGBFormat(backdrop.graphicsFormat);
         material.SetVector("_TestFeed", new Vector4(backdrop != null ? 1f : 0f, noise, seed, srgb ? 1f : 0f));
-        Graphics.Blit(person, frame, material, PassFeedTestPerson);
+        Graphics.Blit(person, frame, material, PersonCompositor.PassFeedTestPerson);
     }
 
-    static void Refine(Material material, PersonSegmenter segmenter, RenderTexture frame, RenderTexture matte, RenderTexture plain)
-    {
-        material.SetTexture("_Mask", segmenter.Mask);
-        material.SetTexture("_Guide", segmenter.Guide);
-        Graphics.Blit(frame, matte, material, PersonCompositor.PassRefine);
-        Graphics.Blit(segmenter.Mask, plain);
-    }
-
-    // El alfa de la persona de prueba, como lo saca el pase 4 del verde (a la resolución de la prueba).
+    // El alfa de la persona de prueba, como lo saca del verde el pase de la persona de prueba (a la resolución de la prueba).
     static float[] GroundTruth(Texture2D person)
     {
         var rt = NewRT(RenderTextureFormat.ARGB32);
@@ -155,7 +134,7 @@ public static class PersonSegmentationTest
         return alpha;
     }
 
-    static float[] Read(RenderTexture rt)
+    static float[] Read(Texture rt)
     {
         var request = AsyncGPUReadback.Request(rt, 0, TextureFormat.R8);
         request.WaitForCompletion();
