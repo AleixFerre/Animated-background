@@ -65,7 +65,7 @@ public static class FloatingIslandsSceneBuilder
             Flowers = LeafMaterial(RealMaterials + "/M_Flowers.mat", Art + "/Trees/Textures/Flowers.png", Color.white),
         };
         // 0x59 = 35 % opacity: a hazy shape far away. IslandsWhaleGlide fades it in and out.
-        var whaleMaterial = TransparentLitMaterial(RealMaterials + "/M_Whale.mat", Hex("#5a74a059"));
+        var whaleMaterial = GhostMaterial(RealMaterials + "/M_Whale.mat", Hex("#5a74a059"));
         var birdMaterial = LitMaterial(RealMaterials + "/M_Gull.mat", Hex("#f1edf3"), 0.1f);
         var skyMaterial = UnlitMaterial(Materials + "/PH_SkyDome.mat", Color.white, skyTexture, bothFaces: true);
         var sunMaterial = AdditiveMaterial(Materials + "/PH_Sun.mat", sunTexture, Hex("#fff6dc", 1.6f));
@@ -344,16 +344,12 @@ public static class FloatingIslandsSceneBuilder
         }
     }
 
-    // URP Lit, alpha blended, still writing depth so a see-through body doesn't show its
-    // own fins through itself.
-    static Material TransparentLitMaterial(string path, Color color)
+    // See-through body that still writes depth, so it doesn't show its own fins through itself
+    // (GhostSilhouette: a depth-only pass, then the blended one).
+    static Material GhostMaterial(string path, Color color)
     {
-        var material = LitMaterial(path, color, 0.1f);
-        material.SetFloat("_Surface", 1f);
-        material.SetFloat("_Blend", 0f);
-        material.SetFloat("_ZWriteControl", 1f);
-        BaseShaderGUI.SetMaterialKeywords(material);
-        EditorUtility.SetDirty(material);
+        var material = ShaderMaterial(path, "FloatingIslands/GhostSilhouette");
+        material.SetColor("_BaseColor", color);
         return material;
     }
 
