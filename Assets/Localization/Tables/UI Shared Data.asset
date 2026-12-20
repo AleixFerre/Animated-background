@@ -125,6 +125,41 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 3304097755887042867
+  - m_Id: 180388626432
+    m_Key: close.label
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887043201
+  - m_Id: 180388626433
+    m_Key: close.minimize
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887043202
+  - m_Id: 180388626434
+    m_Key: close.quit
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887043203
+  - m_Id: 180388626435
+    m_Key: app.quit
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887043204
+  - m_Id: 180388626436
+    m_Key: tray.show
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887043205
+  - m_Id: 180388626437
+    m_Key: tray.quit
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887043206
+  - m_Id: 180388626438
+    m_Key: toast.still_running
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887043207
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -224,3 +259,31 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: The name of this language, written in this language. Shown on its button in the language selector.
+    - rid: 3304097755887043201
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Label before the two buttons that choose what the window''s close button (X) does. Bottom left of the menu.'
+    - rid: 3304097755887043202
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Option: closing the window only minimizes it and Vivistage keeps running (the virtual camera keeps working).'
+    - rid: 3304097755887043203
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Option: closing the window quits Vivistage.'
+    - rid: 3304097755887043204
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Button at the top right of the menu that quits Vivistage. Keep it short.
+    - rid: 3304097755887043205
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Windows notification area icon menu: brings the Vivistage window back.'
+    - rid: 3304097755887043206
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Windows notification area icon menu: quits Vivistage.'
+    - rid: 3304097755887043207
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Notice when the window is closed but it can''t be minimized on this system (Linux without X11): Vivistage keeps running.'

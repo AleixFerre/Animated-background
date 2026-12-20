@@ -106,6 +106,34 @@ MonoBehaviour:
     m_Localized: "Portugu\xEAs (Brasil)"
     m_Metadata:
       m_Items: []
+  - m_Id: 180388626432
+    m_Localized: "Ao fechar a janela:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626433
+    m_Localized: Minimizar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626434
+    m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626435
+    m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626436
+    m_Localized: Mostrar o Vivistage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626437
+    m_Localized: Sair do Vivistage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626438
+    m_Localized: "O Vivistage continua funcionando. Para fech\xE1-lo, abra o menu (Tab) e escolha Sair."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

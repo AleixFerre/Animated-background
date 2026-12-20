@@ -106,6 +106,34 @@ MonoBehaviour:
     m_Localized: English
     m_Metadata:
       m_Items: []
+  - m_Id: 180388626432
+    m_Localized: "When the window is closed:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626433
+    m_Localized: Minimize
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626434
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626435
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626436
+    m_Localized: Show Vivistage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626437
+    m_Localized: Quit Vivistage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626438
+    m_Localized: Vivistage keeps running. To quit it, open the menu (Tab) and choose Quit.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
