@@ -255,9 +255,11 @@ public sealed class SceneDoc
                         continue;
                     }
                     var param = kind.parameters[index];
-                    if (raw is not double number || (_strict && (number < param.min || number > param.max)))
-                        return Bad<SceneAnim>($"ajuste '{name}'");
-                    result.values[index] = param.Clamp((float)number);
+                    if (raw is not double number) return Bad<SceneAnim>($"ajuste '{name}'");
+                    // En float, como se guarda: 0.2 en double es mayor que 0.2f y se rechazaría el mínimo del pulso.
+                    float single = (float)number;
+                    if (_strict && (single < param.min || single > param.max)) return Bad<SceneAnim>($"ajuste '{name}'");
+                    result.values[index] = param.Clamp(single);
                 }
             }
             else if (_strict) throw new Invalid("animación sin ajustes");

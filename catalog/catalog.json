@@ -41,7 +41,11 @@
     "sky",
     "city",
     "sea",
-    "home"
+    "home",
+    "furniture",
+    "lights",
+    "build",
+    "animals"
   ],
   "pieces": [
     {
@@ -243,6 +247,566 @@
       "id": "home/lamp",
       "name": "Floor lamp",
       "category": "home"
+    },
+    {
+      "id": "furniture/bed-double",
+      "name": "Double bed",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/bed-single",
+      "name": "Single bed",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/bookcase",
+      "name": "Bookcase",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/wardrobe",
+      "name": "Wardrobe",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/tv-stand",
+      "name": "TV stand",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/dresser",
+      "name": "Dresser",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/shelf-large",
+      "name": "Large shelf",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/chair-wood",
+      "name": "Wooden chair",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/chair-bentwood",
+      "name": "Bentwood chair",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/armchair",
+      "name": "Armchair",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/office-chair",
+      "name": "Office chair",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/nightstand",
+      "name": "Nightstand",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/shelf-small",
+      "name": "Small shelf",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/couch-large",
+      "name": "Large couch",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/couch-medium",
+      "name": "Couch",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/couch-small",
+      "name": "Loveseat",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/couch-l",
+      "name": "Corner couch",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/desk",
+      "name": "Desk",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/table",
+      "name": "Table",
+      "category": "furniture"
+    },
+    {
+      "id": "furniture/table-round",
+      "name": "Round table",
+      "category": "furniture"
+    },
+    {
+      "id": "lights/candles",
+      "name": "Candles",
+      "category": "lights"
+    },
+    {
+      "id": "lights/campfire",
+      "name": "Campfire",
+      "category": "lights"
+    },
+    {
+      "id": "lights/torch",
+      "name": "Torch",
+      "category": "lights"
+    },
+    {
+      "id": "lights/pendant-light",
+      "name": "Pendant light",
+      "category": "lights"
+    },
+    {
+      "id": "lights/light-cube",
+      "name": "Cube light",
+      "category": "lights"
+    },
+    {
+      "id": "lights/desk-lamp",
+      "name": "Desk lamp",
+      "category": "lights"
+    },
+    {
+      "id": "lights/floor-light",
+      "name": "Floor light",
+      "category": "lights"
+    },
+    {
+      "id": "lights/table-lamp",
+      "name": "Shade lamp",
+      "category": "lights"
+    },
+    {
+      "id": "home/guitar",
+      "name": "Guitar",
+      "category": "home"
+    },
+    {
+      "id": "home/cactus-pot",
+      "name": "Potted cactus",
+      "category": "home"
+    },
+    {
+      "id": "home/monstera",
+      "name": "Monstera",
+      "category": "home"
+    },
+    {
+      "id": "home/plant-big",
+      "name": "Big houseplant",
+      "category": "home"
+    },
+    {
+      "id": "home/snake-plant",
+      "name": "Snake plant",
+      "category": "home"
+    },
+    {
+      "id": "home/plant-palm",
+      "name": "Potted palm",
+      "category": "home"
+    },
+    {
+      "id": "home/rug-round",
+      "name": "Round rug",
+      "category": "home"
+    },
+    {
+      "id": "home/rug",
+      "name": "Rug",
+      "category": "home"
+    },
+    {
+      "id": "home/radio",
+      "name": "Radio",
+      "category": "home"
+    },
+    {
+      "id": "home/tv",
+      "name": "TV",
+      "category": "home"
+    },
+    {
+      "id": "build/arch",
+      "name": "Stone arch",
+      "category": "build"
+    },
+    {
+      "id": "build/column",
+      "name": "Column",
+      "category": "build"
+    },
+    {
+      "id": "build/column-round",
+      "name": "Round column",
+      "category": "build"
+    },
+    {
+      "id": "build/pedestal",
+      "name": "Pedestal",
+      "category": "build"
+    },
+    {
+      "id": "build/arch-door",
+      "name": "Arched door",
+      "category": "build"
+    },
+    {
+      "id": "build/door-wood",
+      "name": "Wooden door",
+      "category": "build"
+    },
+    {
+      "id": "build/door-white",
+      "name": "White door",
+      "category": "build"
+    },
+    {
+      "id": "build/door-double",
+      "name": "Double door",
+      "category": "build"
+    },
+    {
+      "id": "build/fence-rail",
+      "name": "Rail fence",
+      "category": "build"
+    },
+    {
+      "id": "build/fence-picket",
+      "name": "Picket fence",
+      "category": "build"
+    },
+    {
+      "id": "build/floor-stone",
+      "name": "Stone floor",
+      "category": "build"
+    },
+    {
+      "id": "build/floor-tile",
+      "name": "Tile floor",
+      "category": "build"
+    },
+    {
+      "id": "build/floor-wood",
+      "name": "Wood floor",
+      "category": "build"
+    },
+    {
+      "id": "build/stairs",
+      "name": "Stairs",
+      "category": "build"
+    },
+    {
+      "id": "build/hedge",
+      "name": "Hedge wall",
+      "category": "build"
+    },
+    {
+      "id": "build/wall-stone",
+      "name": "Stone wall",
+      "category": "build"
+    },
+    {
+      "id": "build/wall-wood",
+      "name": "Wooden wall",
+      "category": "build"
+    },
+    {
+      "id": "build/window-arched",
+      "name": "Wooden window",
+      "category": "build"
+    },
+    {
+      "id": "build/window-large",
+      "name": "Large window",
+      "category": "build"
+    },
+    {
+      "id": "build/window-round",
+      "name": "Arched window",
+      "category": "build"
+    },
+    {
+      "id": "build/window",
+      "name": "Window",
+      "category": "build"
+    },
+    {
+      "id": "trees/autumn",
+      "name": "Autumn tree",
+      "category": "trees"
+    },
+    {
+      "id": "trees/birch",
+      "name": "Birch",
+      "category": "trees"
+    },
+    {
+      "id": "trees/birch-snow",
+      "name": "Snowy birch",
+      "category": "trees"
+    },
+    {
+      "id": "trees/pine-autumn",
+      "name": "Autumn pine",
+      "category": "trees"
+    },
+    {
+      "id": "trees/pine-snow",
+      "name": "Snowy pine",
+      "category": "trees"
+    },
+    {
+      "id": "trees/palm",
+      "name": "Palm tree",
+      "category": "trees"
+    },
+    {
+      "id": "trees/acacia",
+      "name": "Acacia",
+      "category": "trees"
+    },
+    {
+      "id": "trees/oak",
+      "name": "Oak",
+      "category": "trees"
+    },
+    {
+      "id": "trees/round",
+      "name": "Round tree",
+      "category": "trees"
+    },
+    {
+      "id": "trees/red-maple",
+      "name": "Red maple",
+      "category": "trees"
+    },
+    {
+      "id": "trees/bushy",
+      "name": "Bushy tree",
+      "category": "trees"
+    },
+    {
+      "id": "plants/bush-snow",
+      "name": "Snowy bush",
+      "category": "plants"
+    },
+    {
+      "id": "plants/bush-berries",
+      "name": "Berry bush",
+      "category": "plants"
+    },
+    {
+      "id": "plants/cactus",
+      "name": "Cactus",
+      "category": "plants"
+    },
+    {
+      "id": "plants/cactus-flowers",
+      "name": "Flowering cactus",
+      "category": "plants"
+    },
+    {
+      "id": "plants/flower",
+      "name": "Flower",
+      "category": "plants"
+    },
+    {
+      "id": "plants/flower-group",
+      "name": "Flowers",
+      "category": "plants"
+    },
+    {
+      "id": "plants/flowers-blue",
+      "name": "Blue flowers",
+      "category": "plants"
+    },
+    {
+      "id": "plants/lilypad",
+      "name": "Water lily",
+      "category": "plants"
+    },
+    {
+      "id": "plants/grass",
+      "name": "Grass",
+      "category": "plants"
+    },
+    {
+      "id": "plants/tall-grass",
+      "name": "Tall grass",
+      "category": "plants"
+    },
+    {
+      "id": "plants/pumpkin",
+      "name": "Pumpkin",
+      "category": "plants"
+    },
+    {
+      "id": "rocks/grey-cluster",
+      "name": "Grey rocks",
+      "category": "rocks"
+    },
+    {
+      "id": "rocks/red",
+      "name": "Red rock",
+      "category": "rocks"
+    },
+    {
+      "id": "rocks/red-large",
+      "name": "Large red rock",
+      "category": "rocks"
+    },
+    {
+      "id": "rocks/mossy-medium",
+      "name": "Mossy boulder",
+      "category": "rocks"
+    },
+    {
+      "id": "rocks/snow",
+      "name": "Snowy rock",
+      "category": "rocks"
+    },
+    {
+      "id": "sky/cloud-lowpoly",
+      "name": "Low-poly cloud",
+      "category": "sky"
+    },
+    {
+      "id": "sky/cloud-flat",
+      "name": "Flat cloud",
+      "category": "sky"
+    },
+    {
+      "id": "sky/cloud-round",
+      "name": "Round cloud",
+      "category": "sky"
+    },
+    {
+      "id": "sky/planet-ringed",
+      "name": "Ringed planet",
+      "category": "sky"
+    },
+    {
+      "id": "sky/planet-gas",
+      "name": "Gas giant",
+      "category": "sky"
+    },
+    {
+      "id": "sky/planet-earth",
+      "name": "Earth-like planet",
+      "category": "sky"
+    },
+    {
+      "id": "city/bench",
+      "name": "Park bench",
+      "category": "city"
+    },
+    {
+      "id": "city/apartment",
+      "name": "Apartment block",
+      "category": "city"
+    },
+    {
+      "id": "city/car",
+      "name": "Car",
+      "category": "city"
+    },
+    {
+      "id": "city/pickup",
+      "name": "Pickup truck",
+      "category": "city"
+    },
+    {
+      "id": "city/sports-car",
+      "name": "Sports car",
+      "category": "city"
+    },
+    {
+      "id": "city/big-building",
+      "name": "Big building",
+      "category": "city"
+    },
+    {
+      "id": "city/house",
+      "name": "House",
+      "category": "city"
+    },
+    {
+      "id": "city/town-house",
+      "name": "Town house",
+      "category": "city"
+    },
+    {
+      "id": "city/arrow-sign",
+      "name": "Arrow sign",
+      "category": "city"
+    },
+    {
+      "id": "city/street-light",
+      "name": "Street light",
+      "category": "city"
+    },
+    {
+      "id": "city/traffic-light",
+      "name": "Traffic light",
+      "category": "city"
+    },
+    {
+      "id": "city/wheelie-bin",
+      "name": "Wheelie bin",
+      "category": "city"
+    },
+    {
+      "id": "sea/clownfish",
+      "name": "Clownfish",
+      "category": "sea"
+    },
+    {
+      "id": "sea/angelfish",
+      "name": "Angelfish",
+      "category": "sea"
+    },
+    {
+      "id": "sea/lionfish",
+      "name": "Lionfish",
+      "category": "sea"
+    },
+    {
+      "id": "sea/pufferfish",
+      "name": "Pufferfish",
+      "category": "sea"
+    },
+    {
+      "id": "sea/shark",
+      "name": "Shark",
+      "category": "sea"
+    },
+    {
+      "id": "animals/deer",
+      "name": "Deer",
+      "category": "animals"
+    },
+    {
+      "id": "animals/stag",
+      "name": "Stag",
+      "category": "animals"
+    },
+    {
+      "id": "animals/fox",
+      "name": "Fox",
+      "category": "animals"
     }
   ],
   "animations": {

@@ -597,6 +597,9 @@ def build_cases():
     case("good/anim-default-params.matte", "ok", "anim_default_params",
          "Animations with empty or partial params: missing parameters take their default value.",
          matte(defaults), facts(pieces=1, anims=2, scene_format=2))
+    case("good/param-float32-min.matte", "ok", "param_float32_limit",
+         "Pulse period 0.2, its minimum: parameters are compared as float32, and 0.2 as float32 is exactly the limit 0.2f.",
+         matte(scene([piece(anims=[anim("anim/pulse", amount=0.08, period=0.2, phase=0)])])), facts(pieces=1, anims=1))
     case("good/format2-without-anims.matte", "ok", "format2_without_anims",
          "Format 2 with no animations, and a piece with an empty anims list.",
          matte(scene([piece(anims=[]), piece("islands/small", (10, 5, 120))], fmt=2)), facts(pieces=2, scene_format=2))
@@ -788,6 +791,9 @@ def build_cases():
          edited(lambda s: s["pieces"][0].update(anims=[anim("anim/spin", axis=1)]), with_anims))
     case("bad/scene-anim-param-out-of-range.matte", "invalid", "param_out_of_range", "Float height 10.5 (range 0-10).",
          edited(lambda s: s["pieces"][0].update(anims=[anim("anim/float", height=10.5, period=6, phase=0)]), with_anims))
+    case("bad/scene-anim-param-below-float32-min.matte", "invalid", "param_out_of_range",
+         "Pulse period 0.1999: below the minimum 0.2 also as float32.",
+         edited(lambda s: s["pieces"][0].update(anims=[anim("anim/pulse", amount=0.08, period=0.1999, phase=0)]), with_anims))
     case("bad/scene-anim-param-not-number.matte", "invalid", "param_not_number", "Spin speed written as a string.",
          edited(lambda s: s["pieces"][0].update(anims=[anim("anim/spin", speed="10")]), with_anims))
     case("bad/scene-anim-missing-params.matte", "invalid", "anim_incomplete", "An animation without params.",
@@ -822,9 +828,6 @@ def build_cases():
          edited(lambda s: s["pieces"][0].update(rotation=[0, 1e39, 0])), note=q)
     case("quirks/huge-rotation.matte", "ok", "rotation_unbounded", "A rotation of 1e30 degrees: rotations have no range check.",
          edited(lambda s: s["pieces"][0].update(rotation=[0, 1e30, 0])), facts(pieces=4, cameraFov=48), note=q)
-    case("quirks/pulse-period-min.matte", "invalid", "float32_param_min",
-         "Pulse period 0.2, its documented minimum: 0.2 < (double)0.2f, so invalid. The app can export this file but not import it.",
-         matte(scene([piece(anims=[anim("anim/pulse", amount=0.08, period=0.2, phase=0)])])), note=q + " Likely a bug.")
     case("quirks/scale-rounds-to-zero.matte", "ok", "scale_rounds_to_zero", "A piece with scale 0.004: > 0, so accepted, then rounded to 0.",
          edited(lambda s: s["pieces"][0].update(scale=0.004)), facts(pieces=4, cameraFov=48), note=q)
     header_only = THUMB[:33] + b"not really png data after the header"

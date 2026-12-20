@@ -93,7 +93,8 @@ From `MattePackage.Unpack` and `SceneDoc.Read(json, strict: true, ...)`:
   animation or parameter: `newer`. More than 300 pieces: `too_big`.
 - Numbers are read as doubles and then stored as float32 (`Vector3`, `float`). A vector with a component that is
   infinite as float32 is invalid, and the ±100000 check is done on the float32 value; scale and fov are checked as
-  doubles; animation parameters compare the double with the float32 limit (`v < Math.fround(min)` in TypeScript).
+  doubles; animation parameters are converted to float32 and compared with the float32 limits
+  (`Math.fround(v) < Math.fround(min)` in TypeScript), so `0.2` is exactly the pulse's minimum `0.2f`.
 - Control characters in the title are those of `char.IsControl` (U+0000–U+001F and U+007F–U+009F).
 
 ## Known quirks
@@ -111,7 +112,6 @@ whoever owns the format can decide; until then the API must do the same.
 | `float32-coordinate` | `ok` | 100000.001 is over the limit as a double but is exactly 100000 as float32. |
 | `float32-overflow-rotation` | `invalid` | 1e39 is a finite double but infinite as float32. |
 | `huge-rotation` | `ok` | Rotations have no range check (1e30 degrees). |
-| `pulse-period-min` | `invalid` | **Likely a bug.** `anim/pulse` `period` has min `0.2f`; `0.2` (double) < `(double)0.2f` = 0.20000000298, so the app can export a scene (period slider at its minimum) that it then refuses to import. Every other min/max is exact in float32. |
 | `scale-rounds-to-zero` | `ok`, scale 0 | 0.004 passes `> 0` and is then rounded to hundredths: 0. |
 | `thumbnail-header-only` | `ok` | Only the first 33 bytes of the PNG are looked at. An API that decodes or re-encodes the thumbnail must not be stricter than this without changing the app too. |
 
@@ -141,7 +141,7 @@ asset and the constants of the format code, in the layout of Python's `json.dump
 - **Regenerate it whenever the piece catalog, an animation or a limit changes**, and commit it with that change. The
   piece catalog is about to grow (new pieces are being added), so it must be exported again then; ids are never
   removed or renamed, only added.
-- The numbers are the app's float32 constants written shortest (`0.2`), but the app compares against the float32
-  value (`0.20000000298...`): see `pulse-period-min` above. To match the app exactly, compare against
-  `Math.fround(limit)`.
+- The numbers are the app's float32 constants written shortest (`0.2`). The app compares the value as float32 with
+  the limit as float32: to match it, compare `Math.fround(value)` with `Math.fround(limit)` (see
+  `good/param-float32-min`).
 - The maximum thumbnail size (1920×1080) is a literal in `MattePackage.Unpack`; the exporter repeats it, so change both.

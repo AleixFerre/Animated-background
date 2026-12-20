@@ -255,6 +255,19 @@
       }
     },
     {
+      "file": "good/param-float32-min.matte",
+      "expect": "ok",
+      "reason": "param_float32_limit",
+      "description": "Pulse period 0.2, its minimum: parameters are compared as float32, and 0.2 as float32 is exactly the limit 0.2f.",
+      "facts": {
+        "title": "Corpus scene",
+        "pieces": 1,
+        "anims": 1,
+        "sceneFormat": 1,
+        "environment": "env/sunset"
+      }
+    },
+    {
       "file": "good/format2-without-anims.matte",
       "expect": "ok",
       "reason": "format2_without_anims",
@@ -774,6 +787,12 @@
       "description": "Float height 10.5 (range 0-10)."
     },
     {
+      "file": "bad/scene-anim-param-below-float32-min.matte",
+      "expect": "invalid",
+      "reason": "param_out_of_range",
+      "description": "Pulse period 0.1999: below the minimum 0.2 also as float32."
+    },
+    {
       "file": "bad/scene-anim-param-not-number.matte",
       "expect": "invalid",
       "reason": "param_not_number",
@@ -928,13 +947,6 @@
         "cameraFov": 48
       },
       "note": "Current C# behaviour; may change (see README, Known quirks)."
-    },
-    {
-      "file": "quirks/pulse-period-min.matte",
-      "expect": "invalid",
-      "reason": "float32_param_min",
-      "description": "Pulse period 0.2, its documented minimum: 0.2 < (double)0.2f, so invalid. The app can export this file but not import it.",
-      "note": "Current C# behaviour; may change (see README, Known quirks). Likely a bug."
     },
     {
       "file": "quirks/scale-rounds-to-zero.matte",
