@@ -11,7 +11,7 @@
 param(
     # Folder of the Unity player build (contains Vivistage.exe).
     [Parameter(Mandatory)] [string] $AppDir,
-    # Version X.Y.Z (in GitHub Actions it comes from the v* tag).
+    # Version X.Y.Z or X.Y.Z-beta.N (in GitHub Actions it comes from the release tag).
     [string] $Version = '1.0.0',
     # The virtual camera DLL. In GitHub Actions, the one just built from Tools/VirtualCamera/Source.
     [string] $CameraDll = "$PSScriptRoot/../Tools/VirtualCamera/UnityCaptureFilter64.dll",
@@ -25,7 +25,8 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
-if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 1.2.3, got '$Version'." }
+if ($Version -notmatch '^(\d+\.\d+\.\d+)(-beta\.\d+)?$') { throw "Version must look like 1.2.3 or 1.2.3-beta.4, got '$Version'." }
+$numericVersion = $Matches[1] # Inno Setup needs a purely numeric version; the full one goes in the names
 $repo = (Resolve-Path "$PSScriptRoot/..").Path
 $AppDir = (Resolve-Path $AppDir).Path
 if (-not (Test-Path "$AppDir/Vivistage.exe")) { throw "No Vivistage.exe in $AppDir (build the player with that name)." }
@@ -83,7 +84,7 @@ if (-not $Iscc) {
 if ($Iscc) {
     $setup = Join-Path $OutDir "Vivistage-$Version-setup.exe"
     if (Test-Path $setup) { Remove-Item $setup }
-    & $Iscc /Q "/DAppVersion=$Version" "/DSourceDir=$stage" "/DOutputDir=$OutDir" "$PSScriptRoot/Vivistage.iss"
+    & $Iscc /Q "/DAppVersion=$numericVersion" "/DFullVersion=$Version" "/DSourceDir=$stage" "/DOutputDir=$OutDir" "$PSScriptRoot/Vivistage.iss"
     if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)." }
     $files += $setup
 } elseif ($RequireInstaller) {

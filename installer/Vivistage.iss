@@ -1,9 +1,13 @@
 ﻿; Vivistage installer (Inno Setup 6).
 ; Do not compile this file by hand: installer\package.ps1 stages the files first and then runs
-; ISCC with /DAppVersion=... /DSourceDir=... /DOutputDir=... (locally and in GitHub Actions).
+; ISCC with /DAppVersion=... /DFullVersion=... /DSourceDir=... /DOutputDir=... (locally and in GitHub Actions).
 
+; AppVersion is numeric (X.Y.Z), as Windows expects; FullVersion may be a beta (X.Y.Z-beta.N).
 #ifndef AppVersion
   #define AppVersion "1.0.0"
+#endif
+#ifndef FullVersion
+  #define FullVersion AppVersion
 #endif
 ; Staged folder with Vivistage.exe, VirtualCamera\, LICENSES.txt and CREDITS.txt (made by package.ps1).
 #ifndef SourceDir
@@ -25,7 +29,7 @@
 AppId={{C8B8E3CA-913D-457F-97E1-2FDA5C3E8CD6}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppVerName={#AppName} {#AppVersion}
+AppVerName={#AppName} {#FullVersion}
 AppPublisher=Aleix Ferré
 AppPublisherURL={#RepoUrl}
 AppSupportURL={#RepoUrl}/issues
@@ -44,7 +48,7 @@ InfoBeforeFile={#SourceDir}\CREDITS.txt
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 OutputDir={#OutputDir}
-OutputBaseFilename={#AppName}-{#AppVersion}-setup
+OutputBaseFilename={#AppName}-{#FullVersion}-setup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
