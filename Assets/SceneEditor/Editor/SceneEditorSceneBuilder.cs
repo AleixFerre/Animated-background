@@ -7,9 +7,9 @@ using static BackgroundSceneKit;
 
 // Builds Assets/Scenes/SceneEditor.unity, the in-app scene editor (SceneEditorController), and its
 // piece catalog. The scene is the empty stage: the Floating Islands sky and light with the camera that
-// feeds the virtual camera. The pieces come from the Floating Islands scene: islands with their trees,
-// waterfalls and float, clouds without their drift and the sun, plus pines and bushes from Art/Trees.
-// Build Floating Islands Scene first. Rebuilding overwrites the catalog; ids must never change, saved
+// feeds the virtual camera. The pieces are copies of objects from the six background scenes (islands with
+// their trees, waterfalls and float, firs, ferns, towers, corals, a lamp...) without the scripts that move
+// them across their scene, plus pines and bushes from Floating Islands' Art/Trees. Build those scenes first. Rebuilding overwrites the catalog; ids must never change, saved
 // scenes refer to pieces by id.
 public static class SceneEditorSceneBuilder
 {
@@ -18,8 +18,7 @@ public static class SceneEditorSceneBuilder
     const string CatalogPath = Root + "/Catalog/PieceCatalog.asset";
     const string PiecesFolder = Root + "/Catalog/Pieces";
     const string Islands = "Assets/FloatingIslands";
-    const string IslandsScenePath = "Assets/Scenes/FloatingIslands.unity";
-
+    
     // Same camera as Floating Islands: at the origin looking down +z, so the sky's horizon is mid-frame.
     const float FieldOfView = 40f;
 
@@ -77,60 +76,148 @@ public static class SceneEditorSceneBuilder
 
     // ---------- catalog ----------
 
+    // Category order in the editor's panel; a piece's category is the start of its id ("islands/large").
+    static readonly string[] Categories = { "islands", "trees", "plants", "rocks", "sky", "city", "sea", "home" };
+
+    // Share of the frame's height a new piece fills when it is added (sets its starting distance).
+    const float StartFrameShare = 0.25f;
+
     static PieceCatalog BuildCatalog()
     {
         EnsureFolder(PiecesFolder);
-        var islands = EditorSceneManager.OpenScene(IslandsScenePath, OpenSceneMode.Additive);
-        try
+        using var sources = new SourceScenes();
+        var saved = new System.Collections.Generic.HashSet<string>();
+
+        // A copy of a scene object, saved as a prefab: at the origin, unturned, without the scripts that
+        // move it about (the editor places every piece; in-place motion such as swaying stays).
+        PieceCatalog.Piece FromScene(string id, string name, string scene, string path, string fbx = null,
+            float? distance = null, float? scale = null)
         {
-            GameObject FromIslands(string path, string name, bool keepMotion)
-            {
-                // "Root/Child": a root object of the scene, then the path inside it.
-                var split = path.Split('/', 2);
-                var source = islands.GetRootGameObjects().Where(r => r.name == split[0]).Select(r => r.transform.Find(split[1]))
-                    .FirstOrDefault(t => t != null) ?? throw new System.Exception($"'{path}' not found in {IslandsScenePath}: build it first.");
-                var copy = Object.Instantiate(source.gameObject);
-                copy.name = name;
-                copy.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-                // The editor places every piece; only the islands keep their own slow float.
-                if (!keepMotion) Object.DestroyImmediate(copy.GetComponent<IslandsCloudDrift>());
-                var prefab = PrefabUtility.SaveAsPrefabAsset(copy, $"{PiecesFolder}/{name}.prefab");
-                Object.DestroyImmediate(copy);
-                return prefab;
-            }
+            var source = sources.Find(scene, path, fbx);
+            var copy = Object.Instantiate(source.gameObject);
+            copy.name = name;
+            copy.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            copy.transform.localScale = Vector3.one;
+            foreach (var mover in copy.GetComponentsInChildren<MonoBehaviour>(true).Where(m => m != null && Movers.Contains(m.GetType().Name)))
+                Object.DestroyImmediate(mover);
+            // Named after the id, so a rebuild overwrites the same file and keeps its GUID.
+            string file = $"{PiecesFolder}/{id.Replace('/', '-')}.prefab";
+            var prefab = PrefabUtility.SaveAsPrefabAsset(copy, file);
+            saved.Add(file);
+            Object.DestroyImmediate(copy);
 
-            GameObject Tree(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Islands}/Art/Trees/{name}.fbx");
-
-            var catalog = AssetDatabase.LoadAssetAtPath<PieceCatalog>(CatalogPath);
-            if (catalog == null)
-            {
-                catalog = ScriptableObject.CreateInstance<PieceCatalog>();
-                AssetDatabase.CreateAsset(catalog, CatalogPath);
-            }
-            // Ids are forever: add new pieces, never rename or remove one.
-            catalog.pieces = new[]
-            {
-                Piece("islands/large", "Large island", FromIslands("Islands/Island_Big", "Island_Large", true), 70f),
-                Piece("islands/medium", "Medium island", FromIslands("Islands/Island_Right", "Island_Medium", true), 90f),
-                Piece("islands/small", "Small island", FromIslands("Islands/Island_Top", "Island_Small", true), 120f),
-                Piece("trees/pine-1", "Pine 1", Tree("Pine_1"), 40f, 6.8f),
-                Piece("trees/pine-2", "Pine 2", Tree("Pine_2"), 40f, 6.8f),
-                Piece("trees/pine-3", "Pine 3", Tree("Pine_3"), 40f, 6.8f),
-                Piece("trees/bush-round", "Round bush", Tree("Bush_Round"), 30f, 2.5f),
-                Piece("trees/bush-flowers", "Flowering bush", Tree("Bush_Flowers"), 30f, 2.5f),
-                Piece("sky/cloud-long", "Long cloud", FromIslands("Clouds/Cloud_FarHigh", "Cloud_Long", false), 360f),
-                Piece("sky/cloud-puffy", "Puffy cloud", FromIslands("Clouds/Cloud_FarRight", "Cloud_Puffy", false), 300f),
-                Piece("sky/sun", "Sun", FromIslands("Sky/Sun", "Sun", false), 650f),
-            };
-            foreach (var piece in catalog.pieces)
-                if (piece.prefab == null) throw new System.Exception($"Piece '{piece.id}' has no prefab.");
-            EditorUtility.SetDirty(catalog);
-            AssetDatabase.SaveAssets();
-            return catalog;
+            // Same size as in its scene; it starts where it fills a quarter of the frame.
+            float size = source.lossyScale.x;
+            var renderers = source.GetComponentsInChildren<Renderer>().Where(r => r is MeshRenderer or SkinnedMeshRenderer).ToArray();
+            float height = renderers.Length == 0 ? 1f : renderers.Select(r => r.bounds.size.y).Max();
+            float start = Mathf.Clamp(height / (StartFrameShare * 2f * Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad)), 4f, 700f);
+            return Piece(id, name, prefab, distance ?? Mathf.Round(start), scale ?? Mathf.Round(size * 100f) / 100f);
         }
-        finally
+
+        GameObject Tree(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Islands}/Art/Trees/{name}.fbx");
+
+        var catalog = AssetDatabase.LoadAssetAtPath<PieceCatalog>(CatalogPath);
+        if (catalog == null)
         {
-            EditorSceneManager.CloseScene(islands, true);
+            catalog = ScriptableObject.CreateInstance<PieceCatalog>();
+            AssetDatabase.CreateAsset(catalog, CatalogPath);
+        }
+        catalog.categories = Categories;
+        // Ids are forever: add new pieces, never rename or remove one.
+        catalog.pieces = new[]
+        {
+            FromScene("islands/large", "Island Large", "FloatingIslands", "Islands/Island_Big", distance: 70f, scale: 1f),
+            FromScene("islands/medium", "Island Medium", "FloatingIslands", "Islands/Island_Right", distance: 90f, scale: 1f),
+            FromScene("islands/small", "Island Small", "FloatingIslands", "Islands/Island_Top", distance: 120f, scale: 1f),
+
+            Piece("trees/pine-1", "Pine 1", Tree("Pine_1"), 40f, 6.8f),
+            Piece("trees/pine-2", "Pine 2", Tree("Pine_2"), 40f, 6.8f),
+            Piece("trees/pine-3", "Pine 3", Tree("Pine_3"), 40f, 6.8f),
+            Piece("trees/bush-round", "Round bush", Tree("Bush_Round"), 30f, 2.5f),
+            Piece("trees/bush-flowers", "Flowering bush", Tree("Bush_Flowers"), 30f, 2.5f),
+            FromScene("trees/fir-a", "Fir A", "AuroraLake", "Landscape/Forest", "Fir_A"),
+            FromScene("trees/fir-b", "Fir B", "AuroraLake", "Landscape/Forest", "Fir_B"),
+            FromScene("trees/fir-c", "Fir C", "AuroraLake", "Landscape/Forest", "Fir_C"),
+            FromScene("trees/dead", "Dead tree", "FireflyForest", "Forest/Trees_Near", "DeadTree"),
+
+            FromScene("plants/fern", "Fern", "FireflyForest", "Forest/Undergrowth", "Fern"),
+            FromScene("plants/mushrooms", "Mushrooms", "FireflyForest", "Forest/Undergrowth", "Mushrooms"),
+            FromScene("plants/stump", "Stump", "FireflyForest", "Forest/Undergrowth", "Stump"),
+            FromScene("plants/log", "Log", "FireflyForest", "Forest/Undergrowth", "Log"),
+
+            FromScene("rocks/mossy", "Mossy rocks", "AuroraLake", "Landscape/ShoreRocks"),
+            FromScene("rocks/boulder", "Boulder", "Underwater", "Seabed/Rocks_Left", "boulder_01"),
+            FromScene("rocks/rock", "Rock", "Underwater", "Seabed/Rocks_Left", "rock_07"),
+
+            FromScene("sky/cloud-long", "Long cloud", "FloatingIslands", "Clouds/Cloud_FarHigh", distance: 360f, scale: 1f),
+            FromScene("sky/cloud-puffy", "Puffy cloud", "FloatingIslands", "Clouds/Cloud_FarRight", distance: 300f, scale: 1f),
+            FromScene("sky/sun", "Sun", "FloatingIslands", "Sky/Sun", distance: 650f, scale: 1f),
+            FromScene("sky/moon", "Moon", "FireflyForest", "Sky/Moon"),
+
+            FromScene("city/tower-pointed", "Pointed tower", "NeonCity", "City/Buildings_Near", "Tower_Pointed"),
+            FromScene("city/tower-spire", "Spire tower", "NeonCity", "City/Buildings_Near", "Tower_Spire"),
+            FromScene("city/tower-round", "Round tower", "NeonCity", "City/Buildings_Near", "Tower_Round"),
+            FromScene("city/tower-block", "Block tower", "NeonCity", "City/Buildings_Near", "Tower_Block"),
+            FromScene("city/hover-car", "Flying car", "NeonCity", "Traffic/FlyingCar_01"),
+            FromScene("city/neon-24h", "Neon sign", "NeonCity", "City/NeonSign_24H"),
+
+            FromScene("sea/tube-coral", "Tube coral", "Underwater", "Seabed/Reef_Left", "TubeCoral"),
+            FromScene("sea/branch-coral", "Branch coral", "Underwater", "Seabed/Reef_Left", "BranchCoral"),
+            FromScene("sea/anemone", "Anemone", "Underwater", "Seabed/Reef_Left", "Anemone"),
+            FromScene("sea/seaweed", "Seaweed", "Underwater", "Seabed/Reef_Left", "SeaweedClump"),
+            FromScene("sea/starfish", "Starfish", "Underwater", "Seabed/Reef_Left", "Starfish"),
+            FromScene("sea/kelp", "Kelp", "Underwater", "Kelp/Kelp_L1"),
+            FromScene("sea/jellyfish", "Jellyfish", "Underwater", "Life/Jellyfish"),
+
+            FromScene("home/plant", "Potted plant", "CozyRoom", "Plant"),
+            FromScene("home/books", "Books", "CozyRoom", "Shelf/Books"),
+            FromScene("home/teacup", "Teacup", "CozyRoom", "Shelf/Mug"),
+            FromScene("home/lamp", "Floor lamp", "CozyRoom", "FloorLamp"),
+        };
+        foreach (var piece in catalog.pieces)
+        {
+            if (piece.prefab == null) throw new System.Exception($"Piece '{piece.id}' has no prefab.");
+            if (!Categories.Contains(PieceCatalog.Category(piece))) throw new System.Exception($"Piece '{piece.id}' has no category.");
+        }
+        // Prefabs of pieces no longer built (renamed files) would only be clutter.
+        foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { PiecesFolder }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            if (!saved.Contains(path)) AssetDatabase.DeleteAsset(path);
+        }
+        EditorUtility.SetDirty(catalog);
+        AssetDatabase.SaveAssets();
+        return catalog;
+    }
+
+    // Scripts that move a piece across the scene (drifts, flights). Swaying in place is kept.
+    static readonly string[] Movers = { "IslandsCloudDrift", "CityFlyingCar", "JellyfishDrift" };
+
+    // The scenes the pieces come from, each opened once (additively) and closed at the end.
+    sealed class SourceScenes : System.IDisposable
+    {
+        readonly System.Collections.Generic.Dictionary<string, UnityEngine.SceneManagement.Scene> _open = new();
+
+        // "Root/Child" in that scene; with an fbx name, the first instance of that model inside it.
+        public Transform Find(string scene, string path, string fbx)
+        {
+            if (!_open.TryGetValue(scene, out var opened))
+                _open[scene] = opened = EditorSceneManager.OpenScene($"Assets/Scenes/{scene}.unity", OpenSceneMode.Additive);
+            var split = path.Split('/', 2);
+            var group = opened.GetRootGameObjects().Where(r => r.name == split[0])
+                .Select(r => split.Length > 1 ? r.transform.Find(split[1]) : r.transform).FirstOrDefault(t => t != null)
+                ?? throw new System.Exception($"'{path}' not found in {scene}: build that scene first.");
+            if (fbx == null) return group;
+            return group.GetComponentsInChildren<Transform>()
+                       .FirstOrDefault(t => PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject) &&
+                                            System.IO.Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(
+                                                PrefabUtility.GetCorrespondingObjectFromOriginalSource(t.gameObject))) == fbx)
+                   ?? throw new System.Exception($"No '{fbx}' model under '{path}' in {scene}.");
+        }
+
+        public void Dispose()
+        {
+            foreach (var scene in _open.Values) EditorSceneManager.CloseScene(scene, true);
         }
     }
 

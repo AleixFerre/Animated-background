@@ -12,22 +12,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6ee9b3ed8961bb14eaddb3a464c0187e, type: 3}
   m_Name: PieceCatalog
   m_EditorClassIdentifier: Assembly-CSharp::PieceCatalog
+  categories:
+  - islands
+  - trees
+  - plants
+  - rocks
+  - sky
+  - city
+  - sea
+  - home
   pieces:
   - id: islands/large
-    name: Large island
-    prefab: {fileID: 126918399076222536, guid: 5068b7074e7017c478a8e54123631443, type: 3}
+    name: Island Large
+    prefab: {fileID: 6808760927835254745, guid: 06ccefd1cdbc88840a66cc2eb04af753, type: 3}
     distance: 70
     scale: 1
     rotation: {x: 0, y: 0, z: 0}
   - id: islands/medium
-    name: Medium island
-    prefab: {fileID: 6912822342274356635, guid: 4648970ded001ac4d8af1332409a51b2, type: 3}
+    name: Island Medium
+    prefab: {fileID: 8199919477997109047, guid: 14cc2fddc9be32d4d815ca13e1373cad, type: 3}
     distance: 90
     scale: 1
     rotation: {x: 0, y: 0, z: 0}
   - id: islands/small
-    name: Small island
-    prefab: {fileID: 5158296324173246158, guid: 77df8ffb76d9f9d42a12a521524d1902, type: 3}
+    name: Island Small
+    prefab: {fileID: 9187357427053397785, guid: 3e4223f42cd576b46b78de15e436f5b2, type: 3}
     distance: 120
     scale: 1
     rotation: {x: 0, y: 0, z: 0}
@@ -61,21 +70,195 @@ MonoBehaviour:
     distance: 30
     scale: 2.5
     rotation: {x: 0, y: 0, z: 0}
+  - id: trees/fir-a
+    name: Fir A
+    prefab: {fileID: 3709674879691662914, guid: 1550ce50b34f0b54c9b2831e0da060ce, type: 3}
+    distance: 76
+    scale: 0.73
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/fir-b
+    name: Fir B
+    prefab: {fileID: 7419267073180132631, guid: 56b6028d71df62c468c5f24940a6bd18, type: 3}
+    distance: 41
+    scale: 0.52
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/fir-c
+    name: Fir C
+    prefab: {fileID: 4568442949166208273, guid: 06c7a1ac28a49c64f886b32ed50c1d1e, type: 3}
+    distance: 38
+    scale: 0.71
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/dead
+    name: Dead tree
+    prefab: {fileID: 5957055595513586203, guid: 244c6eb2b2668454eb778c07561af3e5, type: 3}
+    distance: 66
+    scale: 1.04
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/fern
+    name: Fern
+    prefab: {fileID: 1697640014926020544, guid: 0280096dd5bc8a84eb785ef4ca836f7f, type: 3}
+    distance: 4
+    scale: 0.2
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/mushrooms
+    name: Mushrooms
+    prefab: {fileID: 3153749246660893981, guid: 1c0d45e74e09c5d41b00137c6aa8236f, type: 3}
+    distance: 4
+    scale: 1.04
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/stump
+    name: Stump
+    prefab: {fileID: 2164145991805379575, guid: b4964749159a1024d954e6487a8ff071, type: 3}
+    distance: 4
+    scale: 1.12
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/log
+    name: Log
+    prefab: {fileID: 7563686775676535869, guid: 0e657cedf9ae7eb4ba38578f51469d75, type: 3}
+    distance: 5
+    scale: 1.43
+    rotation: {x: 0, y: 0, z: 0}
+  - id: rocks/mossy
+    name: Mossy rocks
+    prefab: {fileID: 776081040796056242, guid: fc5bbb1c95acb4c459edb03b8a7cf463, type: 3}
+    distance: 23
+    scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: rocks/boulder
+    name: Boulder
+    prefab: {fileID: 3606271778676786561, guid: 19d6b4c7ae4b4dd47b2db45eb12b1e2d, type: 3}
+    distance: 12
+    scale: 4.4
+    rotation: {x: 0, y: 0, z: 0}
+  - id: rocks/rock
+    name: Rock
+    prefab: {fileID: 9003589447267284737, guid: 9f47a5e55d1318848ae698dfcdda4bc2, type: 3}
+    distance: 5
+    scale: 2.3
+    rotation: {x: 0, y: 0, z: 0}
   - id: sky/cloud-long
     name: Long cloud
-    prefab: {fileID: 4125945090216049068, guid: 9cd2d0790b3e97c4fa912a9cc3023751, type: 3}
+    prefab: {fileID: 9165424183493674282, guid: 7545ffe7231c4714cbc66192cb85623f, type: 3}
     distance: 360
     scale: 1
     rotation: {x: 0, y: 0, z: 0}
   - id: sky/cloud-puffy
     name: Puffy cloud
-    prefab: {fileID: 895995007644933562, guid: f5d1a02b81df3ce42b44c8fc737206ac, type: 3}
+    prefab: {fileID: 6668906718112446721, guid: bb6e009170aa5cb4eb83d9797272dfbe, type: 3}
     distance: 300
     scale: 1
     rotation: {x: 0, y: 0, z: 0}
   - id: sky/sun
     name: Sun
-    prefab: {fileID: 1509909898255881919, guid: cbb685a29250e4c499573a3cb9a0d666, type: 3}
+    prefab: {fileID: 1646838799589470533, guid: 6a7938a779dff324b9d516d8fef7d5bc, type: 3}
     distance: 650
+    scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sky/moon
+    name: Moon
+    prefab: {fileID: 6165016404166210514, guid: bb4334bc09677eb42bc824b52d7897ac, type: 3}
+    distance: 376
+    scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/tower-pointed
+    name: Pointed tower
+    prefab: {fileID: 1112303810984754627, guid: 425335a921a2ef540acbbffb69d745f6, type: 3}
+    distance: 700
+    scale: 1.24
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/tower-spire
+    name: Spire tower
+    prefab: {fileID: 244296556200827447, guid: 1de0b00d902256846966f032fd5f98cf, type: 3}
+    distance: 700
+    scale: 0.82
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/tower-round
+    name: Round tower
+    prefab: {fileID: 5481817352741778079, guid: f4d233968440eb64ca7a455701359e32, type: 3}
+    distance: 700
+    scale: 1.07
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/tower-block
+    name: Block tower
+    prefab: {fileID: 576173338924378906, guid: 1ed8e7c5eab05214aa495f6d374b910d, type: 3}
+    distance: 700
+    scale: 0.89
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/hover-car
+    name: Flying car
+    prefab: {fileID: 2806777426679298640, guid: f81836d75787db94787242f807a2cb0f, type: 3}
+    distance: 10
+    scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/neon-24h
+    name: Neon sign
+    prefab: {fileID: 5309022369350511005, guid: 12a8ffbea26487946ae5c48b062d8f73, type: 3}
+    distance: 231
+    scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sea/tube-coral
+    name: Tube coral
+    prefab: {fileID: 75746176564865567, guid: 161c50cc65bf5644f8a95994783e1f20, type: 3}
+    distance: 9
+    scale: 1.7
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sea/branch-coral
+    name: Branch coral
+    prefab: {fileID: 5496257569591193062, guid: 2e470576c25898942bcaf78575754f59, type: 3}
+    distance: 10
+    scale: 1.6
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sea/anemone
+    name: Anemone
+    prefab: {fileID: 1167842473244284751, guid: c8b936450c2ef0a4984b9d0abdc570d1, type: 3}
+    distance: 4
+    scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sea/seaweed
+    name: Seaweed
+    prefab: {fileID: 5147290192331169356, guid: e94b80fb4b9afe447abe82e7a6e5c5bc, type: 3}
+    distance: 20
+    scale: 1.6
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sea/starfish
+    name: Starfish
+    prefab: {fileID: 8803684732901020374, guid: 54635d95417c1ac4baa48ed4167e10d7, type: 3}
+    distance: 4
+    scale: 1.4
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sea/kelp
+    name: Kelp
+    prefab: {fileID: 8530239053358675728, guid: 8cd694768b2e592479c868f11e7690ec, type: 3}
+    distance: 52
+    scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sea/jellyfish
+    name: Jellyfish
+    prefab: {fileID: 3335749551901712283, guid: 1575a1a5dc14d2b41a430e0f32317368, type: 3}
+    distance: 13
+    scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/plant
+    name: Potted plant
+    prefab: {fileID: 3751103699370266596, guid: 29fa9872e04db4a46a0f48dd744e2ef4, type: 3}
+    distance: 5
+    scale: 1.15
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/books
+    name: Books
+    prefab: {fileID: 7029169989041604466, guid: 4fa7ba006ddd5e44c8abdbc05babea6b, type: 3}
+    distance: 4
+    scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/teacup
+    name: Teacup
+    prefab: {fileID: 7606776394543356678, guid: 22a3cc037e1ac0b4a89ad4095d5768ef, type: 3}
+    distance: 4
+    scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/lamp
+    name: Floor lamp
+    prefab: {fileID: 6335594089872160418, guid: a33fc50e20fd0964b8ed93183d615691, type: 3}
+    distance: 13
     scale: 1
     rotation: {x: 0, y: 0, z: 0}
