@@ -127,8 +127,9 @@ It includes Microsoft's DirectShow base classes (`streams.*`), as shipped with U
 - **Inter** by Rasmus Andersson (The Inter Project Authors), used for the app's interface text.
   SIL Open Font License 1.1 (see `Assets/Shared/Resources/Fonts/Inter-LICENSE.txt`). https://github.com/rsms/inter
 - **Vivistage wordmark** set in Stardom by Indian Type Foundry (https://www.fontshare.com/fonts/stardom).
-  Only the rendered image of the word (`Assets/Shared/Resources/Brand/Wordmark.png`) is included; the
-  font itself is not distributed with Vivistage or in this repository, as its license requires.
+  Only the outlines of the word, as a vector drawing (`Assets/Shared/Resources/VivistageWordmark.svg`),
+  are included. The font itself is not distributed with Vivistage or in this repository, as its
+  license requires.
 
 ## Original work
 

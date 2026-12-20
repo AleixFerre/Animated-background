@@ -46,6 +46,7 @@ it only needs `127.0.0.1`.
 ## Release integrity
 
 Releases are built by GitHub Actions from tagged commits
-([`.github/workflows/release.yml`](.github/workflows/release.yml)). Each release lists SHA-256 hashes in
-its notes and in `SHA256SUMS.txt`; see [Verify your download](README.md#verify-your-download).
-Deploy credentials are kept in GitHub encrypted secrets, never in the repository.
+([`.github/workflows/release.yml`](.github/workflows/release.yml)), never on a personal PC. Each release
+lists SHA-256 hashes in its notes and in `SHA256SUMS.txt`; see
+[Verify your download](README.md#verify-your-download). Deploy credentials are GitHub encrypted
+secrets, never stored in the repository ([`.github/SECRETS.md`](.github/SECRETS.md)).

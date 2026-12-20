@@ -25,11 +25,12 @@ The menu (only in the Vivistage window, never in your call):
 
 ## Install
 
-Download from [GitHub Releases](../../releases/latest):
+Download the latest version from [GitHub Releases](../../releases/latest)
+(betas are marked as pre-releases):
 
 - **Installer** (`Vivistage-<version>-setup.exe`): installs the app and registers the virtual camera.
   Uninstall from Windows Settings > Apps.
-- **Portable zip**: unzip it somewhere permanent, run `VirtualCamera\Install.bat` once (asks for
+- **Portable zip** (`Vivistage-<version>-portable.zip`): unzip it somewhere permanent, run `VirtualCamera\Install.bat` once (asks for
   administrator rights), then start `Vivistage.exe`. To remove it, run `VirtualCamera\Uninstall.bat`
   and delete the folder.
 
@@ -43,14 +44,12 @@ Then pick **"Fondo animado"** as the camera in your video call app.
 
 ### Verify your download
 
-Every release lists the SHA-256 hash of each file in its release notes and in `SHA256SUMS.txt`.
-In PowerShell:
+Every GitHub Release lists the SHA-256 hash of each file in its release notes and in
+`SHA256SUMS.txt`. To check a download, run this in PowerShell and compare the result with the listed hash:
 
 ```powershell
 Get-FileHash .\Vivistage-<version>-setup.exe -Algorithm SHA256
 ```
-
-The hash must match the listed one exactly.
 
 Builds are made by GitHub Actions from tagged commits and published automatically to GitHub Releases
 and itch.io ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
@@ -86,8 +85,8 @@ cameras, choose one and set the green background.
 2. `git lfs install`, then clone this repository.
 3. Open the folder in Unity Hub and press Play (the Editor starts with the test person, so no
    camera is needed).
-4. Build with File > Build Profiles > Windows. The release workflow does the same in
-   [`.github/workflows/release.yml`](.github/workflows/release.yml), and the installer script lives in
+4. Build with File > Build Profiles > Windows. Official builds are made by
+   [`.github/workflows/release.yml`](.github/workflows/release.yml); the installer script is in
    [`installer/`](installer/).
 
 The virtual camera DLL is built from `Tools/VirtualCamera/Source` (see its `build.bat`; needs Visual

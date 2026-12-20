@@ -23,3 +23,27 @@ In the Editor, Play starts with the test person, so you don't need a camera.
   should only list files you meant to change.
 
 By contributing you agree your code is released under the [MIT License](LICENSE).
+
+## Releases & versioning
+
+Every merge to `main` is released automatically by
+[`.github/workflows/release.yml`](.github/workflows/release.yml).
+
+| In the commit message or branch | Result |
+|---|---|
+| nothing | **Beta**: pre-release, itch.io channel `windows-beta` |
+| `[release]`, or a branch starting with `release/` | **Stable**: itch.io channel `windows` |
+| `[minor]` / `[major]` | Bump size (default: patch) |
+| `[skip release]` | No release |
+
+Which to use:
+
+- **Beta**: anything not yet tested with a real camera in a real call.
+- **Stable**: promotes an already-tested beta, with no new code. First check: tested in a call,
+  Unity console clean, release notes say what changed.
+- **Patch**: fixes and small tweaks users barely notice.
+- **Minor**: something new and visible that breaks nothing, e.g. a new scene or menu option.
+- **Major**: users must set something up again, e.g. the virtual camera is renamed, new
+  requirements, settings reset, a scene removed, or a big redesign.
+
+Release secrets setup: [`.github/SECRETS.md`](.github/SECRETS.md).
