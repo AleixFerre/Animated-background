@@ -30,14 +30,16 @@ public static class VirtualCamera
 
     static IntPtr _mutex, _want, _sent, _file, _view;
     static float _nextTry;
-    static bool _pending, _hooked;
+    const int MaxInFlight = 3; // una lectura tarda ~2 fotogramas en volver: con una sola se quedaba en 15 fps
+    static int _inFlight;
+    static bool _hooked;
     static byte[] _pixels;
     static readonly Action<AsyncGPUReadbackRequest> OnReadback = Write;
 
     public static void Send(CommandBuffer command, RenderTexture output)
     {
-        if (_pending || !Open()) return; // un fotograma por render (FrameRateCap: 30 fps)
-        _pending = true;
+        if (_inFlight >= MaxInFlight || !Open()) return; // un fotograma por render (FrameRateCap: 30 fps)
+        _inFlight++;
         var format = output.graphicsFormat;
         if (format == GraphicsFormat.R8G8B8A8_SRGB || format == GraphicsFormat.R8G8B8A8_UNorm)
             command.RequestAsyncReadback(output, OnReadback);
@@ -47,7 +49,7 @@ public static class VirtualCamera
 
     static void Write(AsyncGPUReadbackRequest request)
     {
-        _pending = false;
+        _inFlight = Math.Max(0, _inFlight - 1);
         if (request.hasError || _view == IntPtr.Zero) return;
 
         int width = request.width, height = request.height, size = width * height * 4;
@@ -102,7 +104,7 @@ public static class VirtualCamera
         foreach (var handle in new[] { _file, _sent, _want, _mutex })
             if (handle != IntPtr.Zero) CloseHandle(handle);
         _view = _file = _sent = _want = _mutex = IntPtr.Zero;
-        _pending = false;
+        _inFlight = 0;
         _nextTry = 0f;
     }
 
