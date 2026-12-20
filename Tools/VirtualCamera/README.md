@@ -31,6 +31,15 @@ En Linux y macOS la imagen se pasa a YUV 4:2:2 en la GPU (`YuvPacker.cs`, shader
   cierra de golpe sin STREAMOFF, el módulo puede no avisar.
 - Si OBS (u otro programa) ya cargó v4l2loopback con otras opciones, `install.sh` pide cerrarlo para
   recargar el módulo.
+- Probarlo a mano en un Linux con GPU (los runners de GitHub no tienen GPU: con render por software
+  Matte Studio saca un fotograma cada varios minutos, así que allí solo se comprobó que el
+  dispositivo recibe el formato YUYV 1280x720, se anuncia como cámara y ffmpeg lee imágenes válidas):
+  1. `sh VirtualCamera/install.sh` y abrir Matte Studio. `v4l2-ctl -d /dev/videoN --all` debe decir
+     "Video Capture" y YUYV 1280x720.
+  2. `ffplay -f v4l2 /dev/videoN` (o la cámara en Meet/Zoom) muestra la escena.
+  3. En `~/.config/unity3d/<empresa>/<producto>/Player.log`: "Matte Studio Camera: /dev/videoN" al
+     abrirla y, al abrir/cerrar ffplay, "una aplicación está usando la cámara" / "ninguna aplicación
+     usa la cámara" (con v4l2loopback anterior a 0.13 lo dice la búsqueda en /proc, cada 2 s).
 
 ## Windows
 
