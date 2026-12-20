@@ -43,6 +43,7 @@ distancias, en metros aunque esté escalada. **Animar** (en Cámara) las para mi
 | `anim/spin` Girar (sobre su eje Y) | `speed` −180–180 °/s |
 | `anim/pulse` Latir (tamaño) | `amount` 0–0,5, `period` 0,2–60 s, `phase` |
 | `anim/drift` Desplazar (ida y vuelta) | `x` `y` `z` −50–50 m, `period` 1–120 s, `phase` |
+| `anim/light` Luz (puntual, sin sombras, a un 70 % de la altura del modelo; en pausa no parpadea) | `intensity` 0–20, `range` 0,5–100 m, `temperature` 1000–12000 K, `flicker` 0–1, `phase` |
 
 Cada pieza va en tres objetos: el de la pieza (posición, giro y tamaño del documento), `Motion` (lo que mueven las
 animaciones) y el modelo. **Los ids y los nombres de ajuste no se cambian ni se borran nunca.** El desfase de una animación
