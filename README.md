@@ -6,12 +6,18 @@ appears as a webcam called **"Fondo animado"** that you can pick in Teams, Zoom,
 
 ## Scenes
 
-| | | |
-|---|---|---|
-| ![Aurora Lake](docs/images/aurora-lake.jpg) | ![Firefly Forest](docs/images/firefly-forest.jpg) | ![Neon City](docs/images/neon-city.jpg) |
-| **Aurora Lake** | **Firefly Forest** | **Neon City** |
-| ![Floating Islands](docs/images/floating-islands.jpg) | ![Underwater](docs/images/underwater.jpg) | ![Cozy Room](docs/images/cozy-room.jpg) |
-| **Floating Islands** | **Underwater** | **Cozy Room** |
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/aurora-lake.jpg" alt="Aurora Lake"><br><b>Aurora Lake</b></td>
+    <td align="center"><img src="docs/images/firefly-forest.jpg" alt="Firefly Forest"><br><b>Firefly Forest</b></td>
+    <td align="center"><img src="docs/images/neon-city.jpg" alt="Neon City"><br><b>Neon City</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/floating-islands.jpg" alt="Floating Islands"><br><b>Floating Islands</b></td>
+    <td align="center"><img src="docs/images/underwater.jpg" alt="Underwater"><br><b>Underwater</b></td>
+    <td align="center"><img src="docs/images/cozy-room.jpg" alt="Cozy Room"><br><b>Cozy Room</b></td>
+  </tr>
+</table>
 
 The menu (only in the Vivistage window, never in your call):
 

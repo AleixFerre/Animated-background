@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 /// <summary>
 /// Saca la imagen final (escena + persona) como cámara web de Windows, sin OBS. La cámara es el
 /// filtro DirectShow de Unity Capture (Tools/VirtualCamera, se registra una vez con
-/// Instalar.bat); aquí solo se le entregan los fotogramas por la memoria compartida que lee
+/// el instalador o con Install.bat); aquí solo se le entregan los fotogramas por la memoria compartida que lee
 /// ("UnityCapture_Data", con su mutex y sus eventos). Se hace en C#, leyendo la textura con
 /// AsyncGPUReadback, así que no depende de la API gráfica (el plugin nativo original solo
 /// funciona con DirectX 11).

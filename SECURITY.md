@@ -28,8 +28,8 @@ Only the latest release is supported.
 | Sends video | Only to the "Fondo animado" virtual camera, through local shared memory, while an app has it open. |
 | Network | Only HTTP to `127.0.0.1:18100`, NVIDIA Broadcast's local server: lists cameras, sets the one you pick, and sets Background Replacement to a green image. Nothing goes to the internet. |
 | Starts | NVIDIA Broadcast, if it is installed and not already running. |
-| Writes files | Only Unity's `Player.log`, in `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Vivistage`. The green image for NVIDIA Broadcast ships with the app (`Vivistage_Data\StreamingAssets\green-screen.png`). |
-| Settings | Last scene and camera choice, in Unity's PlayerPrefs (`HKEY_CURRENT_USER\Software\DefaultCompany\Vivistage`). |
+| Writes files | Only Unity's `Player.log`, in `%USERPROFILE%\AppData\LocalLow\YuukoGames\Vivistage`. The green image for NVIDIA Broadcast ships with the app (`Vivistage_Data\StreamingAssets\green-screen.png`). |
+| Settings | Last scene and camera choice, in Unity's PlayerPrefs (`HKEY_CURRENT_USER\Software\YuukoGames\Vivistage`). |
 
 No accounts, no ads, no update checks and no analytics code. You can check all of this in the source:
 network calls are in `Assets/Shared/Scripts/BroadcastCameras.cs` and `BroadcastGreenScreen.cs`.
