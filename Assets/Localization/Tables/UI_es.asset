@@ -378,6 +378,54 @@ MonoBehaviour:
     m_Localized: "L\xE1mpara de pie"
     m_Metadata:
       m_Items: []
+  - m_Id: 256070936158208
+    m_Localized: Importar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906944
+    m_Localized: Exportar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906945
+    m_Localized: Mi escena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906946
+    m_Localized: Escena de Matte Studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906947
+    m_Localized: Guardado {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906948
+    m_Localized: Escena abierta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906949
+    m_Localized: "Ese archivo no es una escena v\xE1lida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906950
+    m_Localized: Ese archivo es demasiado grande
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906951
+    m_Localized: "Esa escena necesita un Matte Studio m\xE1s nuevo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906952
+    m_Localized: No se pudo guardar el archivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906953
+    m_Localized: No se pudo leer el archivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906954
+    m_Localized: No hay selector de archivos en este sistema
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -397,6 +397,54 @@ MonoBehaviour:
     m_Key: piece.home/lamp
     m_Metadata:
       m_Items: []
+  - m_Id: 256070936158208
+    m_Key: editor.import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906944
+    m_Key: editor.export
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906945
+    m_Key: editor.default_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906946
+    m_Key: matte.file_type
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906947
+    m_Key: matte.exported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906948
+    m_Key: matte.imported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906949
+    m_Key: matte.invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906950
+    m_Key: matte.too_big
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906951
+    m_Key: matte.newer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906952
+    m_Key: matte.write_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906953
+    m_Key: matte.read_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906954
+    m_Key: matte.no_dialog
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

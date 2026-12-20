@@ -24,6 +24,26 @@ Se abre en el programa desde el menú (Tab › **Editor de escenas**) y se sale 
   JSON. Se guarda en `persistentDataPath/Drafts/draft.json` cada 10 s si ha cambiado, al salir y con Ctrl+S.
 - La barra de capacidad es lo que ocupa ese JSON frente a 64 KB (y como mucho 300 piezas): llena, no deja añadir más.
 
+## Archivo .matte
+
+**Exportar** / **Importar** en el panel (`Scripts/SceneEditorController.Files.cs`). Es un zip con exactamente tres partes
+(`Scripts/MattePackage.cs`):
+
+| Parte | Qué es |
+|---|---|
+| `manifest.json` | formato (1), programa y versión, fecha, y tamaño y SHA-256 de las otras dos |
+| `scene.json` | el `SceneDoc` |
+| `thumbnail.png` | 480×270, de la textura en la que pinta la cámara: sin la persona ni el panel |
+
+Al importar no se da nada por bueno: archivo de 1 MB como mucho; ni más ni menos partes (ni rutas); cada parte con su tope
+leyendo de verdad, no lo que diga el zip (manifiesto 4 KB, escena 64 KB, miniatura 512 KB); hashes que cuadren; PNG de
+verdad; escena estricta (`SceneDoc.FromJson(json, strict: true)`: cámara, números finitos y en rango, tamaño > 0) y solo
+ids del catálogo y entornos de esta versión. Un formato, pieza o entorno desconocido dice que hace falta una versión más
+nueva. Importar se puede deshacer.
+
+El diálogo (`Scripts/FileDialog.cs`) es el del sistema y no para el programa (la cámara virtual sigue): comdlg32 en un
+hilo propio en Windows, `osascript` en macOS, `zenity` o `kdialog` en Linux. Empieza en `Documentos/Matte Studio`.
+
 ## Catálogo
 
 `Catalog/PieceCatalog.asset`, que hace el builder copiando objetos de las escenas de los fondos (sin los scripts que los
@@ -48,5 +68,5 @@ las claves `piece.<id>` y `category.<categoría>` de la tabla UI (`Editor/SceneE
 
 ## Lo que falta (siguientes iteraciones)
 
-Otros entornos además del atardecer, miniatura y exportar/importar `.matte`, varias escenas guardadas y usarlas como
-fondo, publicar en el Workshop.
+Otros entornos además del atardecer, varias escenas guardadas y usarlas como fondo, abrir un `.matte` con doble clic,
+publicar en el Workshop.

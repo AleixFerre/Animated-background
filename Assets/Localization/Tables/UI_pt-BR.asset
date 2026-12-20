@@ -378,6 +378,54 @@ MonoBehaviour:
     m_Localized: "Lumin\xE1ria de ch\xE3o"
     m_Metadata:
       m_Items: []
+  - m_Id: 256070936158208
+    m_Localized: Importar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906944
+    m_Localized: Exportar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906945
+    m_Localized: Minha cena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906946
+    m_Localized: Cena do Matte Studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906947
+    m_Localized: Salvo {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906948
+    m_Localized: Cena aberta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906949
+    m_Localized: "Esse arquivo n\xE3o \xE9 uma cena v\xE1lida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906950
+    m_Localized: "Esse arquivo \xE9 grande demais"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906951
+    m_Localized: Essa cena precisa de um Matte Studio mais novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906952
+    m_Localized: "N\xE3o foi poss\xEDvel salvar o arquivo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906953
+    m_Localized: "N\xE3o foi poss\xEDvel ler o arquivo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906954
+    m_Localized: "N\xE3o h\xE1 seletor de arquivos neste sistema"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

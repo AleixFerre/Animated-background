@@ -22,6 +22,7 @@ using UnityEngine.Localization.Settings;
 ///   Botón central        desplazarla                 Rueda sin pieza elegida: adelante / atrás
 ///   Panel                campo de visión y "Encuadre inicial"
 /// Ctrl+Z / Ctrl+Y deshacer / rehacer, Ctrl+S guardar.
+/// Exportar / Importar: la escena como archivo .matte (<see cref="MattePackage"/>), en SceneEditorController.Files.cs.
 ///
 /// La persona sale oculta mientras se edita (botón "Persona" para verla); al salir vuelve como estaba.
 ///

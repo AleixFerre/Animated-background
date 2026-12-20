@@ -232,8 +232,11 @@ public sealed partial class SceneEditorController
         Button(actions, () => UiText.Get("editor.redo"), Redo);
         Button(actions, () => UiText.Get("editor.duplicate"), Duplicate);
         Button(actions, () => UiText.Get("editor.delete"), Delete);
-        Button(actions, () => UiText.Get("editor.save"), Save);
-        Button(actions, () => UiText.Get("editor.exit"), Exit);
+        Button(actions, () => UiText.Get("editor.import"), Import);
+        Button(actions, () => UiText.Get("editor.export"), Export);
+        var leave = Grid(panel, ref y, 2, 2, RowHeight);
+        Button(leave, () => UiText.Get("editor.save"), Save);
+        Button(leave, () => UiText.Get("editor.exit"), Exit);
 
         // Ayuda: las teclas, al lado del panel, con el botón "?".
         _help = NewRect("Teclas", _canvas);
