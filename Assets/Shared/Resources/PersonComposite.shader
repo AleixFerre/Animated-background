@@ -1,16 +1,11 @@
-// The person over the scene, lit by it (PersonCompositor). The cut-out comes from a small neural
-// network (PersonSegmenter: MediaPipe Selfie Segmentation at 256x144) and is refined here at full
-// resolution with the camera image; the lighting uses a normal guessed from the blurred cut-out.
-//  Pass 0  refine: frame -> matte. Joint bilateral upsampling of the low-res mask: each pixel takes
-//          the mask of the nearby low-res texels whose colour looks like its own, so the edge
-//          follows the edge in the image and not the 256x144 grid.
-//  Pass 1  blur: 3x3 gaussian at _BlurTexel (used to downsample the scene and the matte).
-//  Pass 2  composite: _MainTex = scene, writes scene with the relit person over it.
-//  Pass 3  camera feed: webcam -> frame (16:9 crop, vertical flip if needed, filtered resize).
-//  Pass 4  test person feed: Resources/TestPerson.png (a person over pure green) over a room wall,
+// The person over the scene, lit by it (PersonCompositor). The cut-out (alpha at 1280x720) comes from
+// a video matting network (PersonSegmenter: Robust Video Matting); the lighting uses a normal guessed
+// from the blurred cut-out.
+//  Pass 0  blur: 3x3 gaussian at _BlurTexel (used to downsample the scene and the matte).
+//  Pass 1  composite: _MainTex = scene, writes scene with the relit person over it.
+//  Pass 2  camera feed: webcam -> frame (16:9 crop, vertical flip if needed, filtered resize).
+//  Pass 3  test person feed: Resources/TestPerson.png (a person over pure green) over a room wall,
 //          as if it were a webcam image; the network then has to find the person like in a real one.
-//  Pass 5  downsample: frame -> network input (4x4 bilinear taps, a box filter of up to 8x).
-//  Pass 6  temporal: new mask -> smoothed mask, blended with the previous one (less flicker).
 // The frame keeps the camera's sRGB-encoded values (like the WebCamTexture), in a linear texture.
 // In Resources/ so that it is included in builds and found with Resources.Load.
 Shader "Hidden/AnimatedBackground/PersonComposite"
@@ -25,17 +20,11 @@ Shader "Hidden/AnimatedBackground/PersonComposite"
 
     sampler2D _MainTex;
     sampler2D _CamTex;
-    sampler2D _Matte;      // refined cut-out at output resolution
+    sampler2D _Matte;      // the network's cut-out (alpha), 1280x720
     sampler2D _SceneBlur;
     sampler2D _SceneEnv;   // the scene at 16x9: only broad colours, for the environment tint
     sampler2D _MatteSoft;
     sampler2D _MatteWide;
-    sampler2D _Mask;       // network mask (smoothed), 256x144
-    sampler2D _Guide;      // network input image, 256x144
-    sampler2D _History;    // previous smoothed mask
-    float4 _MaskSize;      // width, height, 1/width, 1/height of _Mask and _Guide
-    float4 _Refine;        // 1/(2 sigma_space^2) in mask texels, 1/(2 sigma_colour^2), edge low, edge high
-    float4 _Temporal;      // base blend, blend per unit of change
     float4 _FeedRect;      // camera feed: uv scale (xy) and offset (zw)
     sampler2D _Backdrop;   // test person feed: background behind the person (if _TestFeed.x = 1)
     float4 _TestFeed;      // backdrop amount (0: a plain wall), sensor noise, noise seed, 1: backdrop is sRGB
@@ -52,26 +41,6 @@ Shader "Hidden/AnimatedBackground/PersonComposite"
     float3 ToLinear(float3 c)
     {
         return _CamGamma > 0.5 ? GammaToLinearSpace(c) : c;
-    }
-
-    float4 FragRefine(v2f_img i) : SV_Target
-    {
-        float3 c = tex2D(_MainTex, i.uv).rgb;
-        float2 p = i.uv * _MaskSize.xy - 0.5; // position in mask texels
-        float2 base = floor(p);
-        float sum = 0, total = 1e-5;
-        [unroll] for (int y = -1; y <= 2; y++)
-            [unroll] for (int x = -1; x <= 2; x++)
-            {
-                float2 q = base + float2(x, y);
-                float4 uv = float4((q + 0.5) * _MaskSize.zw, 0, 0);
-                float2 d = p - q;
-                float3 dc = c - tex2Dlod(_Guide, uv).rgb;
-                float w = exp(-dot(d, d) * _Refine.x - dot(dc, dc) * _Refine.y) + 1e-5;
-                sum += w * tex2Dlod(_Mask, uv).r;
-                total += w;
-            }
-        return smoothstep(_Refine.z, _Refine.w, sum / total).xxxx;
     }
 
     float4 FragBlur(v2f_img i) : SV_Target
@@ -173,22 +142,6 @@ Shader "Hidden/AnimatedBackground/PersonComposite"
         return float4(saturate(lerp(wall, person, a) + n * _TestFeed.y), 1);
     }
 
-    float4 FragDownsample(v2f_img i) : SV_Target
-    {
-        float4 c = 0;
-        [unroll] for (int y = 0; y < 4; y++)
-            [unroll] for (int x = 0; x < 4; x++)
-                c += tex2D(_MainTex, i.uv + (float2(x, y) - 1.5) * 0.25 * _BlurTexel.xy);
-        return c / 16;
-    }
-
-    float4 FragTemporal(v2f_img i) : SV_Target
-    {
-        float m = tex2D(_MainTex, i.uv).r;
-        float h = tex2D(_History, i.uv).r;
-        // Small changes (noise) are smoothed over a few frames; large ones (movement) go through.
-        return lerp(h, m, saturate(_Temporal.x + _Temporal.y * abs(m - h))).xxxx;
-    }
     ENDCG
 
     SubShader
@@ -197,10 +150,6 @@ Shader "Hidden/AnimatedBackground/PersonComposite"
         ZWrite Off
         Cull Off
 
-        Pass { CGPROGRAM
-            #pragma vertex vert_img
-            #pragma fragment FragRefine
-            ENDCG }
         Pass { CGPROGRAM
             #pragma vertex vert_img
             #pragma fragment FragBlur
@@ -216,14 +165,6 @@ Shader "Hidden/AnimatedBackground/PersonComposite"
         Pass { CGPROGRAM
             #pragma vertex vert_img
             #pragma fragment FragFeedTestPerson
-            ENDCG }
-        Pass { CGPROGRAM
-            #pragma vertex vert_img
-            #pragma fragment FragDownsample
-            ENDCG }
-        Pass { CGPROGRAM
-            #pragma vertex vert_img
-            #pragma fragment FragTemporal
             ENDCG }
     }
 }

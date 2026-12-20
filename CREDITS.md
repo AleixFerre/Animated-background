@@ -116,20 +116,23 @@ License: CC0. The script is `Tools/TestPerson/render_test_person.py`.
 
 ## Person segmentation model
 
-Matte Studio cuts the person out of the webcam with **MediaPipe Selfie Segmentation** (landscape model,
-`selfie_segmenter_landscape.tflite`, 256×144) by Google (authors: Tingbo Hou, Siargey Pisarchyk,
-Karthik Raveendran), downloaded from Google's official MediaPipe model storage:
-https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/latest/selfie_segmenter_landscape.tflite
-(model card: https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf).
+Matte Studio cuts the person out of the webcam with **Robust Video Matting** (RVM, MobileNetV3 model,
+release v1.0.0) by Shanchuan (Peter) Lin, Linjie Yang, Imran Saleemi and Soumyadip Sengupta
+(["Robust High-Resolution Video Matting with Temporal Guidance"](https://arxiv.org/abs/2108.11515),
+WACV 2022), https://github.com/PeterL1n/RobustVideoMatting, downloaded from its v1.0.0 release:
+https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx
+(sha256 `88d4531297118f595bf2fd60f6f566aec2e559393802d1f436c380f0cbbd2828`).
 
-License: [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), as stated in the model card;
-the full text is in `Assets/Shared/Resources/SelfieSegmenter-LICENSE.txt`.
+License: [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), the license this model was
+first published under, before the project was re-released under GPL-3.0 on 16 September 2021. Where
+that comes from (archived project page, a copy of the repository from then and the Apache-era model
+folder with the byte-identical file) and the full license text are in
+`Assets/Shared/Resources/RVM-LICENSE.txt`. Only the model is used, no code of the GPL-3.0 re-release.
 
-Modification notice: the model was converted from LiteRT (.tflite) to ONNX
-(`Assets/Shared/Resources/SelfieSegmenter.onnx`) by `Tools/PersonSegmentation/convert_selfie_segmenter.py`
-so that Unity's Inference Engine can run it: the same operations and weights (float16 stored as
-float32), in NCHW layout, with MediaPipe's custom transposed convolution written as a standard ONNX
-ConvTranspose. Its output matches the original within 5e-5.
+Modification notice: `Tools/PersonSegmentation/prepare_rvm.py` makes `Assets/Shared/Resources/RVM.onnx`
+from the original: the input is fixed to 1280×720 and `downsample_ratio` to 0.4, the recurrent state
+inputs and outputs get fixed shapes, the foreground output is removed and the graph is simplified with
+onnxslim. The weights are unchanged; its alpha matches the original within 1e-6.
 
 ## Virtual camera
 

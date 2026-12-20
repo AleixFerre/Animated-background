@@ -25,7 +25,8 @@ sed "s/{VERSION}/$version/g" "$repo/installer/README-$platform.txt" > "$stage/RE
 {
     for section in "Matte Studio|$repo/LICENSE" \
                    "Inter font (SIL Open Font License 1.1)|$repo/Assets/Shared/Resources/Fonts/Inter-LICENSE.txt" \
-                   "Noto Sans SC font (SIL Open Font License 1.1)|$repo/Assets/Shared/Resources/Fonts/NotoSansSC-LICENSE.txt"; do
+                   "Noto Sans SC font (SIL Open Font License 1.1)|$repo/Assets/Shared/Resources/Fonts/NotoSansSC-LICENSE.txt" \
+                   "Robust Video Matting v1.0.0 model by Shanchuan Lin et al. (Apache License 2.0; input shapes fixed, weights unchanged)|$repo/Assets/Shared/Resources/RVM-LICENSE.txt"; do
         title="${section%%|*}" path="${section#*|}"
         [ -f "$path" ] || { echo "warning: missing $path; left out of LICENSES.txt" >&2; continue; }
         printf '==== %s ====\n\n%s\n\n' "$title" "$(cat "$path")"
