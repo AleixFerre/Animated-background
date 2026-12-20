@@ -141,6 +141,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: camera-dll
+          retention-days: 1 # only passed between jobs; Actions storage on the Free plan is 0.5 GB
           path: Tools/VirtualCamera/Source/obj/UnityCaptureFilter64.dll
           if-no-files-found: error
 
@@ -185,6 +186,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: player
+          retention-days: 1 # only passed between jobs; Actions storage on the Free plan is 0.5 GB
           path: |
             build/StandaloneWindows64
             !build/StandaloneWindows64/*_BackUpThisFolder_ButDontShipItWithYourGame
@@ -221,6 +223,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: release-files
+          retention-days: 1 # only passed between jobs; Actions storage on the Free plan is 0.5 GB
           path: |
             dist/*.exe
             dist/*.zip
