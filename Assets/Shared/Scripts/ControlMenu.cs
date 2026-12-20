@@ -18,8 +18,9 @@ using UnityEngine.UI;
 /// (<see cref="Toast"/>). Se crea solo al arrancar, como <see cref="SceneSwitcher"/>.
 ///
 /// Sigue la marca Vivistage (la misma que la página de itch.io): fuente Inter
-/// (Resources/Fonts, licencia OFL), el nombre "Vivistage" como imagen (Resources/Brand/Wordmark.png,
-/// hecha con la fuente Stardom; la fuente no va en el proyecto porque su licencia no lo permite),
+/// (Resources/Fonts, licencia OFL), el nombre "Vivistage" como SVG
+/// (Resources/VivistageWordmark.svg, los contornos de las letras de la fuente Stardom; la fuente no va
+/// en el proyecto porque su licencia no lo permite),
 /// fondos #14161B / #1E2027, texto #E8E6E3 (todo el texto, siempre claro) y menta aurora #8FF0C8
 /// solo para títulos y acentos: la marca, los encabezados, lo elegido, el resalte al pasar el ratón
 /// y la raya de los avisos. Los textos que se ven están en inglés.
@@ -320,15 +321,17 @@ public sealed class ControlMenu : MonoBehaviour
         _panel.SetActive(false);
     }
 
-    // El nombre "Vivistage" es una imagen hecha a WordmarkPixelsPerUnit píxeles por unidad del menú
-    // (nítida hasta 4K). Si faltara, se escribe con Inter.
-    const float WordmarkPixelsPerUnit = 4f;
-    static readonly Vector2 WordmarkOffset = new(-1f, -3.75f); // misma posición que tenía el texto
+    // El nombre "Vivistage" es un SVG (solo los contornos de las letras, sin la fuente). Unity lo
+    // convierte al importarlo en un sprite con antialiasing (un sprite vectorial saldría con dientes
+    // de sierra en un Canvas sin MSAA). Mide lo que medía el texto a 22 puntos: 22 unidades del menú
+    // de alto de tinta, con la tinta donde quedaba. Si faltara, se escribe con Inter.
+    const float WordmarkInkHeight = 22f;
+    static readonly Vector2 WordmarkInkTopLeft = new(0f, -4.75f);
 
     void Wordmark(RectTransform brand)
     {
-        var texture = Resources.Load<Texture2D>("Brand/Wordmark");
-        if (texture == null)
+        var sprite = Resources.Load<Sprite>("VivistageWordmark");
+        if (sprite == null)
         {
             var fallback = Label(brand, "Vivistage", 22, TextAnchor.MiddleLeft, Accent, strong: true);
             fallback.rectTransform.offsetMin = fallback.rectTransform.offsetMax = Vector2.zero;
@@ -337,10 +340,11 @@ public sealed class ControlMenu : MonoBehaviour
 
         var rect = new GameObject("Vivistage", typeof(RectTransform)).GetComponent<RectTransform>();
         rect.SetParent(brand, false);
-        Place(rect, new Vector2(0f, 1f), WordmarkOffset,
-            new Vector2(texture.width, texture.height) / WordmarkPixelsPerUnit);
-        var image = rect.gameObject.AddComponent<RawImage>();
-        image.texture = texture;
+        float aspect = sprite.rect.width / sprite.rect.height;
+        Place(rect, new Vector2(0f, 1f), WordmarkInkTopLeft, new Vector2(WordmarkInkHeight * aspect, WordmarkInkHeight));
+        var image = rect.gameObject.AddComponent<Image>();
+        image.sprite = sprite;
+        image.preserveAspect = true;
         image.raycastTarget = false;
     }
 
