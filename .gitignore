@@ -112,3 +112,7 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# CutoutLab: the compared models are prepared locally (Tools/PersonSegmentation/prepare_comparison_models.py)
+/Assets/CutoutLab/Models/
+/Assets/CutoutLab/Models.meta

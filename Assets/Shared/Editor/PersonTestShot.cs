@@ -14,7 +14,7 @@ public static class PersonTestShot
     {
         var source = Path.GetFullPath(stagedPath);
         if (!File.Exists(source)) throw new FileNotFoundException("PersonTestShot: no existe la captura.", source);
-        if (!EditorApplication.isPlaying || !PersonCompositor.ShowingTestPerson)
+        if (!EditorApplication.isPlaying || !(PersonCompositor.ShowingTestPerson || CutoutLab.ShowingTestPerson))
         {
             File.Delete(source);
             throw new InvalidOperationException("PersonTestShot: no sale la persona de prueba; borro la captura.");
