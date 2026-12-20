@@ -26,14 +26,29 @@ public static class SceneEditorStrings
             "editor.load_failed", "Couldn't read the draft: starting a new one", "No se pudo leer el borrador: empiezas uno nuevo",
             "Não foi possível ler o rascunho: começando um novo", "无法读取草稿，已新建一个",
         },
+        new[] { "editor.move", "Move", "Mover", "Mover", "移动" },
+        new[] { "editor.rotate", "Rotate", "Girar", "Girar", "旋转" },
+        new[] { "editor.scale", "Scale", "Escalar", "Escala", "缩放" },
+        new[] { "editor.camera", "Camera", "Cámara", "Câmera", "相机" },
+        new[] { "editor.fov", "FOV {0}°", "Campo {0}°", "Campo {0}°", "视角 {0}°" },
+        new[] { "editor.reset_camera", "Reset framing", "Encuadre inicial", "Enquadramento inicial", "重置取景" },
+        new[] { "editor.person", "Person", "Persona", "Pessoa", "人物" },
         new[]
         {
-            "editor.help",
-            "<b>Click</b> select   <b>Drag</b> move\n<b>Wheel</b> nearer / farther\n<b>Shift + wheel</b> size   <b>Q E</b> turn\n<b>Del</b> delete   <b>Ctrl+D</b> duplicate\n<b>Ctrl+Z / Y</b> undo / redo",
-            "<b>Clic</b> elegir   <b>Arrastrar</b> mover\n<b>Rueda</b> acercar / alejar\n<b>Mayús + rueda</b> tamaño   <b>Q E</b> girar\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>Ctrl+Z / Y</b> deshacer / rehacer",
-            "<b>Clique</b> escolher   <b>Arrastar</b> mover\n<b>Roda</b> aproximar / afastar\n<b>Shift + roda</b> tamanho   <b>Q E</b> girar\n<b>Del</b> excluir   <b>Ctrl+D</b> duplicar\n<b>Ctrl+Z / Y</b> desfazer / refazer",
-            "<b>单击</b> 选择   <b>拖动</b> 移动\n<b>滚轮</b> 拉近 / 推远\n<b>Shift + 滚轮</b> 大小   <b>Q E</b> 旋转\n<b>Del</b> 删除   <b>Ctrl+D</b> 复制\n<b>Ctrl+Z / Y</b> 撤销 / 重做",
+            "editor.controls",
+            "<b>PIECES</b>\n<b>Click</b> select   <b>Drag</b> move   <b>Esc</b> none\n<b>W E R</b> move / rotate / scale handles\n<b>Wheel</b> nearer / farther   <b>Shift + wheel</b> size\n<b>Del</b> delete   <b>Ctrl+D</b> duplicate\n<b>CAMERA</b>  (saved with the scene)\n<b>Right button</b> look  + <b>W A S D Q E</b> fly\n<b>Middle button</b> pan   <b>Wheel</b> (nothing selected) forward\n<b>P</b> show / hide the person\n<b>Ctrl+Z / Y</b> undo / redo   <b>Ctrl+S</b> save",
+            "<b>PIEZAS</b>\n<b>Clic</b> elegir   <b>Arrastrar</b> mover   <b>Esc</b> ninguna\n<b>W E R</b> controles de mover / girar / escalar\n<b>Rueda</b> acercar / alejar   <b>Mayús + rueda</b> tamaño\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>CÁMARA</b>  (se guarda con la escena)\n<b>Botón derecho</b> mirar  + <b>W A S D Q E</b> volar\n<b>Botón central</b> desplazar   <b>Rueda</b> (sin pieza) avanzar\n<b>P</b> mostrar / ocultar la persona\n<b>Ctrl+Z / Y</b> deshacer / rehacer   <b>Ctrl+S</b> guardar",
+            "<b>PEÇAS</b>\n<b>Clique</b> escolher   <b>Arrastar</b> mover   <b>Esc</b> nenhuma\n<b>W E R</b> controles de mover / girar / escala\n<b>Roda</b> aproximar / afastar   <b>Shift + roda</b> tamanho\n<b>Del</b> excluir   <b>Ctrl+D</b> duplicar\n<b>CÂMERA</b>  (salva com a cena)\n<b>Botão direito</b> olhar  + <b>W A S D Q E</b> voar\n<b>Botão do meio</b> deslocar   <b>Roda</b> (sem peça) avançar\n<b>P</b> mostrar / ocultar a pessoa\n<b>Ctrl+Z / Y</b> desfazer / refazer   <b>Ctrl+S</b> salvar",
+            "<b>部件</b>\n<b>单击</b> 选择   <b>拖动</b> 移动   <b>Esc</b> 取消选择\n<b>W E R</b> 移动 / 旋转 / 缩放控件\n<b>滚轮</b> 拉近 / 推远   <b>Shift + 滚轮</b> 大小\n<b>Del</b> 删除   <b>Ctrl+D</b> 复制\n<b>相机</b>（随场景保存）\n<b>右键</b> 环顾  + <b>W A S D Q E</b> 飞行\n<b>中键</b> 平移   <b>滚轮</b>（未选部件）前进\n<b>P</b> 显示 / 隐藏人物\n<b>Ctrl+Z / Y</b> 撤销 / 重做   <b>Ctrl+S</b> 保存",
         },
+        new[] { "category.islands", "Islands", "Islas", "Ilhas", "岛屿" },
+        new[] { "category.trees", "Trees", "Árboles", "Árvores", "树木" },
+        new[] { "category.plants", "Plants", "Plantas", "Plantas", "植物" },
+        new[] { "category.rocks", "Rocks", "Rocas", "Rochas", "岩石" },
+        new[] { "category.sky", "Sky", "Cielo", "Céu", "天空" },
+        new[] { "category.city", "City", "Ciudad", "Cidade", "城市" },
+        new[] { "category.sea", "Sea", "Mar", "Mar", "海洋" },
+        new[] { "category.home", "Home", "Casa", "Casa", "家居" },
         new[] { "piece.islands/large", "Large island", "Isla grande", "Ilha grande", "大岛" },
         new[] { "piece.islands/medium", "Medium island", "Isla mediana", "Ilha média", "中岛" },
         new[] { "piece.islands/small", "Small island", "Isla pequeña", "Ilha pequena", "小岛" },
@@ -45,7 +60,39 @@ public static class SceneEditorStrings
         new[] { "piece.sky/cloud-long", "Long cloud", "Nube alargada", "Nuvem alongada", "长云" },
         new[] { "piece.sky/cloud-puffy", "Puffy cloud", "Nube esponjosa", "Nuvem fofa", "蓬松的云" },
         new[] { "piece.sky/sun", "Sun", "Sol", "Sol", "太阳" },
+        new[] { "piece.sky/moon", "Moon", "Luna", "Lua", "月亮" },
+        new[] { "piece.trees/fir-a", "Fir 1", "Abeto 1", "Abeto 1", "冷杉 1" },
+        new[] { "piece.trees/fir-b", "Fir 2", "Abeto 2", "Abeto 2", "冷杉 2" },
+        new[] { "piece.trees/fir-c", "Fir 3", "Abeto 3", "Abeto 3", "冷杉 3" },
+        new[] { "piece.trees/dead", "Bare tree", "Árbol seco", "Árvore seca", "枯树" },
+        new[] { "piece.plants/fern", "Fern", "Helecho", "Samambaia", "蕨类" },
+        new[] { "piece.plants/mushrooms", "Mushrooms", "Setas", "Cogumelos", "蘑菇" },
+        new[] { "piece.plants/stump", "Stump", "Tocón", "Toco", "树桩" },
+        new[] { "piece.plants/log", "Log", "Tronco", "Tronco", "原木" },
+        new[] { "piece.rocks/mossy", "Mossy rocks", "Rocas con musgo", "Rochas com musgo", "苔藓岩石" },
+        new[] { "piece.rocks/boulder", "Boulder", "Roca grande", "Pedregulho", "巨石" },
+        new[] { "piece.rocks/rock", "Rock", "Roca", "Rocha", "石头" },
+        new[] { "piece.city/tower-pointed", "Pointed tower", "Torre puntiaguda", "Torre pontiaguda", "尖顶塔楼" },
+        new[] { "piece.city/tower-spire", "Spire tower", "Torre con aguja", "Torre com agulha", "尖塔" },
+        new[] { "piece.city/tower-round", "Round tower", "Torre redonda", "Torre redonda", "圆塔" },
+        new[] { "piece.city/tower-block", "Block tower", "Torre cuadrada", "Torre quadrada", "方塔" },
+        new[] { "piece.city/hover-car", "Flying car", "Coche volador", "Carro voador", "飞行汽车" },
+        new[] { "piece.city/neon-24h", "24H neon sign", "Neón 24H", "Neon 24H", "24H 霓虹灯" },
+        new[] { "piece.sea/tube-coral", "Tube coral", "Coral de tubo", "Coral tubular", "管珊瑚" },
+        new[] { "piece.sea/branch-coral", "Branch coral", "Coral ramificado", "Coral ramificado", "枝状珊瑚" },
+        new[] { "piece.sea/anemone", "Anemone", "Anémona", "Anêmona", "海葵" },
+        new[] { "piece.sea/seaweed", "Seaweed", "Algas", "Algas", "海草" },
+        new[] { "piece.sea/starfish", "Starfish", "Estrella de mar", "Estrela-do-mar", "海星" },
+        new[] { "piece.sea/kelp", "Kelp", "Kelp", "Kelp", "海带" },
+        new[] { "piece.sea/jellyfish", "Jellyfish", "Medusa", "Água-viva", "水母" },
+        new[] { "piece.home/plant", "Potted plant", "Planta en maceta", "Planta em vaso", "盆栽" },
+        new[] { "piece.home/books", "Books", "Libros", "Livros", "书" },
+        new[] { "piece.home/teacup", "Mug", "Taza", "Caneca", "杯子" },
+        new[] { "piece.home/lamp", "Floor lamp", "Lámpara de pie", "Luminária de chão", "落地灯" },
     };
+
+    // Keys no longer used: removed from the table so it doesn't fill up with old texts.
+    static readonly string[] Obsolete = { "editor.help" };
 
     static readonly string[] Languages = { "en", "es", "pt-BR", "zh-Hans" };
 
@@ -64,6 +111,14 @@ public static class SceneEditorStrings
                 table.AddEntry(row[0], row[i + 1]);
                 EditorUtility.SetDirty(table);
             }
+        }
+        foreach (var key in Obsolete)
+        {
+            if (shared.GetEntry(key) == null) continue;
+            foreach (var language in Languages)
+                if (collection.GetTable(language) is UnityEngine.Localization.Tables.StringTable table && table.RemoveEntry(key))
+                    EditorUtility.SetDirty(table);
+            shared.RemoveKey(key);
         }
         EditorUtility.SetDirty(shared);
         AssetDatabase.SaveAssets();

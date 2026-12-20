@@ -5,11 +5,11 @@ using UnityEngine;
 
 /// <summary>
 /// Una escena hecha en el editor (<see cref="SceneEditorController"/>): solo datos. Cada pieza es el id de
-/// una pieza del catálogo (<see cref="PieceCatalog"/>) con su posición, giro y tamaño; nada de mallas,
-/// texturas ni código. Se guarda como JSON (el futuro scene.json del paquete .matte), con los números
+/// una pieza del catálogo (<see cref="PieceCatalog"/>) con su posición, giro y tamaño, y la cámara del
+/// fondo (<see cref="SceneCamera"/>: posición, giro y campo de visión); nada de mallas, texturas ni código. Se guarda como JSON (el futuro scene.json del paquete .matte), con los números
 /// redondeados y los vectores como listas:
-///   {"format":1,"environment":"env/sunset","pieces":[{"piece":"islands/large","position":[-20.0,-4.0,70.0],
-///    "rotation":[0.0,15.0,0.0],"scale":1.0}]}
+///   {"format":1,"environment":"env/sunset","camera":{"position":[0.0,0.0,0.0],"rotation":[0.0,0.0,0.0],"fov":40.0},
+///    "pieces":[{"piece":"islands/large","position":[-20.0,-4.0,70.0],"rotation":[0.0,15.0,0.0],"scale":1.0}]}
 ///
 /// El JSON tiene un tope de <see cref="MaxBytes"/>: es lo que llena la barra de capacidad del editor.
 /// </summary>
@@ -21,12 +21,19 @@ public sealed class SceneDoc
 
     public int format = CurrentFormat;
     public string environment = "env/sunset";
+    public SceneCamera camera = new();
     public List<ScenePiece> pieces = new();
 
     public string ToJson() => JsonUtility.ToJson(new FileDoc
     {
         format = format,
         environment = environment,
+        camera = new FileCamera
+        {
+            position = Numbers(camera.position, 2),
+            rotation = Numbers(camera.rotation, 1),
+            fov = Math.Round(camera.fov, 1),
+        },
         pieces = pieces.ConvertAll(p => new FilePiece
         {
             piece = p.piece,
@@ -47,6 +54,18 @@ public sealed class SceneDoc
             var file = JsonUtility.FromJson<FileDoc>(json);
             if (file == null || file.format < 1 || file.format > CurrentFormat) return null;
             var doc = new SceneDoc { format = file.format, environment = file.environment };
+            // Sin cámara (o con números raros), la de siempre.
+            if (file.camera != null && Finite(file.camera.position) && Finite(file.camera.rotation) &&
+                !double.IsNaN(file.camera.fov) && !double.IsInfinity(file.camera.fov) && file.camera.fov > 0)
+            {
+                doc.camera = new SceneCamera
+                {
+                    position = Vector(file.camera.position),
+                    rotation = Vector(file.camera.rotation),
+                    fov = (float)file.camera.fov,
+                };
+                doc.camera.Round();
+            }
             foreach (var p in file.pieces ?? new List<FilePiece>())
             {
                 if (p == null || string.IsNullOrEmpty(p.piece) || !Finite(p.position) || !Finite(p.rotation) ||
@@ -83,7 +102,16 @@ public sealed class SceneDoc
     {
         public int format;
         public string environment;
+        public FileCamera camera;
         public List<FilePiece> pieces = new();
+    }
+
+    [Serializable]
+    sealed class FileCamera
+    {
+        public double[] position;
+        public double[] rotation;
+        public double fov;
     }
 
     [Serializable]
@@ -115,8 +143,31 @@ public sealed class ScenePiece
         scale = Mathf.Round(scale * 100f) / 100f;
     }
 
-    static Vector3 Round(Vector3 v, float steps) =>
+    internal static Vector3 Round(Vector3 v, float steps) =>
         new(Mathf.Round(v.x * steps) / steps, Mathf.Round(v.y * steps) / steps, Mathf.Round(v.z * steps) / steps);
 
-    static float Angle(float degrees) => Mathf.Round(Mathf.Repeat(degrees, 360f) * 10f) / 10f;
+    internal static float Angle(float degrees) => Mathf.Round(Mathf.Repeat(degrees, 360f) * 10f) / 10f;
+}
+
+/// <summary>
+/// La cámara del fondo: desde dónde se ve la escena y con qué campo de visión (vertical, en grados). La
+/// de siempre es la de los fondos: en el origen, mirando hacia +z, con 40°.
+/// </summary>
+public sealed class SceneCamera
+{
+    public const float DefaultFov = 40f, MinFov = 15f, MaxFov = 90f;
+
+    public Vector3 position;
+    /// <summary>Giro en grados (Euler).</summary>
+    public Vector3 rotation;
+    public float fov = DefaultFov;
+
+    public SceneCamera Clone() => (SceneCamera)MemberwiseClone();
+
+    public void Round()
+    {
+        position = ScenePiece.Round(position, 100f);
+        rotation = new Vector3(ScenePiece.Angle(rotation.x), ScenePiece.Angle(rotation.y), ScenePiece.Angle(rotation.z));
+        fov = Mathf.Round(Mathf.Clamp(fov, MinFov, MaxFov) * 10f) / 10f;
+    }
 }
