@@ -72,6 +72,9 @@ public static class PieceAnimations
         new("anim/pulse", "Pulse", new Param("amount", 0f, 0.5f, 0.08f, 2), Period(0.2f, 60f, 2f), Phase()),
         new("anim/drift", "Drift", new Param("x", -50f, 50f, 5f, 1, "m"), new Param("y", -50f, 50f, 0f, 1, "m"),
             new Param("z", -50f, 50f, 0f, 1, "m"), Period(1f, 120f, 12f), Phase()),
+        // No mueve nada: enciende una luz puntual en la pieza (lámparas, velas, hogueras…). Ver LightAt.
+        new("anim/light", "Light", new Param("intensity", 0f, 20f, 2f, 1), new Param("range", 0.5f, 100f, 6f, 1, "m"),
+            new Param("temperature", 1000f, 12000f, 2700f, 0, "K"), new Param("flicker", 0f, 1f, 0f, 2), Phase()),
     };
 
     public static Kind Find(string id) => Array.Find(All, k => k.id == id);
@@ -118,6 +121,23 @@ public static class PieceAnimations
                 offset += new Vector3(v[0], v[1], v[2]) * Wave(time, v[3], v[4]);
                 break;
         }
+    }
+
+    /// <summary>
+    /// La luz de una animación "anim/light" en el instante <paramref name="time"/>: intensidad, alcance en metros y
+    /// color (de su temperatura en kelvin). Con <paramref name="still"/> (animaciones en pausa) no parpadea.
+    /// </summary>
+    public static void LightAt(SceneAnim anim, double time, bool still, out float intensity, out float range, out Color color)
+    {
+        var v = anim.values;
+        intensity = v[0];
+        range = v[1];
+        color = Mathf.CorrelatedColorTemperatureToRGB(v[2]);
+        if (still || v[3] <= 0f) return;
+        // Parpadeo de llama: tres senos que no se repiten a la vez, de -1 a 1, desplazados por el desfase.
+        double t = time + v[4] * 100.0;
+        float n = (float)((Math.Sin(t * 7.3) + 0.5 * Math.Sin(t * 13.1 + 1.7) + 0.25 * Math.Sin(t * 23.9 + 4.1)) / 1.75);
+        intensity *= 1f - v[3] * 0.35f * (1f + n);
     }
 
     // Seno de ese periodo y desfase, de -1 a 1. En double: el tiempo crece durante horas de llamada.
