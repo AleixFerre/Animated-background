@@ -322,3 +322,163 @@ public sealed class RvmLabModel : LabModel
         foreach (var z in _zeros) z?.Dispose();
     }
 }
+
+/// <summary>
+/// MODNet con mejoras para webcam, cada una con su interruptor en la escena (<see cref="CutoutLab"/>):
+///  - <see cref="HighRes"/>: entrada a 896×512 (lado corto a 512, el tamaño para el que se hizo MODNet)
+///    en vez de 512×288; ve más detalle (manos, dedos) a cambio de más GPU.
+///  - <see cref="Stabilize"/>: donde la imagen no se mueve, el recorte solo cambia poco a poco (una
+///    silla quieta detrás no parpadea); donde se mueve (una mano), cambia al momento. Sin ella, la
+///    misma mezcla con el anterior que las demás redes.
+///  - <see cref="Clean"/>: curva en el alfa que quita los semitransparentes flojos del fondo y
+///    rellena los casi opacos de la persona.
+///  - <see cref="Fuse"/>: combina con MediaPipe Selfie (la red actual, 256×144): solo se queda lo que
+///    tiene a la persona de MediaPipe cerca.
+/// </summary>
+public sealed class ImprovedModnetLabModel : LabModel
+{
+    const int PassStabilize = 2, PassFuse = 3; // CutoutLab.shader
+    // Ritmo donde nada se mueve (~0,5 s en llegar), umbral de movimiento (ruido de una webcam) y
+    // cuánto sube el ritmo por unidad de movimiento sobre el umbral.
+    static readonly Vector4 StabilizeParams = new(0.08f, 0.03f, 12f, 0f);
+    static readonly Vector4 FuseParams = new(0.05f, 0.3f, 0f, 0f);
+    static readonly int StabilizeId = Shader.PropertyToID("_Stabilize");
+    static readonly int GuideTexelId = Shader.PropertyToID("_GuideTexel");
+    static readonly int PrevGuideId = Shader.PropertyToID("_PrevGuide");
+    static readonly int SelfieId = Shader.PropertyToID("_Selfie");
+    static readonly int SelfieTexelId = Shader.PropertyToID("_SelfieTexel");
+    static readonly int FuseId = Shader.PropertyToID("_Fuse");
+
+    public bool HighRes = true, Stabilize = true, Clean = true, Fuse;
+
+    sealed class Net
+    {
+        public readonly int Width, Height;
+        public readonly Worker Worker;
+        public readonly Tensor<float> Input;
+        public Net(ModelAsset asset, int width, int height)
+        {
+            Width = width; Height = height;
+            Worker = new Worker(ModelLoader.Load(asset), Backend);
+            Input = new Tensor<float>(new TensorShape(1, 3, height, width));
+        }
+        public void Dispose() { Worker.Dispose(); Input.Dispose(); }
+    }
+
+    readonly Net _small, _large, _selfie;
+    readonly Material _lab;
+    RenderTexture _guide, _prevGuide, _raw, _fused, _selfieGuide, _selfieMask;
+    readonly RenderTexture[] _masks = new RenderTexture[2];
+    int _current, _width;
+    bool _hasHistory;
+
+    public ImprovedModnetLabModel(Shader composite, Shader lab)
+        : base("MODNet mejorado", "Apache 2.0", "", composite)
+    {
+        _lab = new Material(lab) { hideFlags = HideFlags.DontSave };
+        var small = LoadModel("MODNet.onnx");
+        var large = LoadModel("MODNet896.onnx");
+        var selfie = Resources.Load<ModelAsset>("SelfieSegmenter");
+        if (small == null || large == null) { Error = "faltan Models/MODNet.onnx y MODNet896.onnx"; return; }
+        _small = new Net(small, 512, 288);
+        _large = new Net(large, 896, 512);
+        if (selfie != null) _selfie = new Net(selfie, PersonSegmenter.Width, PersonSegmenter.Height);
+        _selfieGuide = NewTexture(PersonSegmenter.Width, PersonSegmenter.Height, RenderTextureFormat.ARGBHalf, "Selfie guide");
+        _selfieMask = NewTexture(PersonSegmenter.Width, PersonSegmenter.Height, RenderTextureFormat.RHalf, "Selfie mask");
+    }
+
+    /// <summary>Lo que hace ahora, para el recuadro.</summary>
+    public string Settings
+    {
+        get
+        {
+            var net = HighRes ? _large : _small;
+            var parts = new System.Collections.Generic.List<string> { net != null ? $"matting {net.Width}×{net.Height}" : "matting" };
+            if (Stabilize) parts.Add("estable");
+            if (Clean) parts.Add("limpio");
+            if (Fuse) parts.Add("con MediaPipe");
+            return string.Join(", ", parts);
+        }
+    }
+
+    protected override void Schedule(RenderTexture frame)
+    {
+        var net = HighRes ? _large : _small;
+        if (_width != net.Width) Allocate(net);
+
+        // Imagen reducida (y la del fotograma anterior, para ver qué se mueve).
+        Command.Blit(_guide, _prevGuide);
+        Command.SetGlobalVector(BlurTexelId, new Vector4(1f / net.Width, 1f / net.Height));
+        Command.Blit(frame, _guide, Material, PassDownsample);
+        Command.ToTensor(_guide, net.Input);
+        Command.ScheduleWorker(net.Worker, net.Input);
+        Command.RenderToTexture(net.Worker.PeekOutput() as Tensor<float>, _raw);
+
+        var mask = _raw;
+        if (Fuse && _selfie != null)
+        {
+            Command.SetGlobalVector(BlurTexelId, new Vector4(1f / _selfie.Width, 1f / _selfie.Height));
+            Command.Blit(frame, _selfieGuide, Material, PassDownsample);
+            Command.ToTensor(_selfieGuide, _selfie.Input);
+            Command.ScheduleWorker(_selfie.Worker, _selfie.Input);
+            Command.RenderToTexture(_selfie.Worker.PeekOutput() as Tensor<float>, _selfieMask);
+            _lab.SetTexture(SelfieId, _selfieMask);
+            _lab.SetVector(SelfieTexelId, new Vector4(1f / _selfie.Width, 1f / _selfie.Height));
+            _lab.SetVector(FuseId, FuseParams);
+            Command.Blit(_raw, _fused, _lab, PassFuse);
+            mask = _fused;
+        }
+
+        int next = 1 - _current;
+        if (Stabilize && _hasHistory)
+        {
+            _lab.SetTexture(HistoryId, _masks[_current]);
+            _lab.SetTexture(GuideId, _guide);
+            _lab.SetTexture(PrevGuideId, _prevGuide);
+            _lab.SetVector(GuideTexelId, new Vector4(1f / net.Width, 1f / net.Height));
+            _lab.SetVector(StabilizeId, StabilizeParams);
+            Command.Blit(mask, _masks[next], _lab, PassStabilize);
+        }
+        else
+        {
+            Command.SetGlobalTexture(HistoryId, _masks[_current]);
+            Command.SetGlobalVector(TemporalId, _hasHistory ? TemporalBlend : Vector4.one);
+            Command.Blit(mask, _masks[next], Material, PassTemporal);
+        }
+        _current = next;
+        _hasHistory = true;
+
+        var refine = PersonCompositor.RefineParams;
+        Material.SetTexture(MaskId, _masks[_current]);
+        Material.SetTexture(GuideId, _guide);
+        Material.SetVector(MaskSizeId, new Vector4(net.Width, net.Height, 1f / net.Width, 1f / net.Height));
+        Material.SetVector(RefineId, new Vector4(refine.x, refine.y, Clean ? 0.15f : 0f, Clean ? 0.85f : 1f));
+        Command.Blit(frame, Matte, Material, PassRefine);
+    }
+
+    // Texturas a la resolución de la red elegida (al cambiarla se empieza de cero).
+    void Allocate(Net net)
+    {
+        Release(_guide, _prevGuide, _raw, _fused, _masks[0], _masks[1]);
+        _guide = NewTexture(net.Width, net.Height, RenderTextureFormat.ARGBHalf, "Guide MODNet+");
+        _prevGuide = NewTexture(net.Width, net.Height, RenderTextureFormat.ARGBHalf, "Previous guide MODNet+");
+        _raw = NewTexture(net.Width, net.Height, RenderTextureFormat.RHalf, "Raw MODNet+");
+        _fused = NewTexture(net.Width, net.Height, RenderTextureFormat.RHalf, "Fused MODNet+");
+        _masks[0] = NewTexture(net.Width, net.Height, RenderTextureFormat.RHalf, "Mask MODNet+");
+        _masks[1] = NewTexture(net.Width, net.Height, RenderTextureFormat.RHalf, "Mask MODNet+");
+        _width = net.Width;
+        _hasHistory = false;
+    }
+
+    public override void Reset() => _hasHistory = false;
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        _small?.Dispose();
+        _large?.Dispose();
+        _selfie?.Dispose();
+        Release(_guide, _prevGuide, _raw, _fused, _masks[0], _masks[1], _selfieGuide, _selfieMask);
+        UnityEngine.Object.Destroy(_lab);
+    }
+}

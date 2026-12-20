@@ -8,6 +8,8 @@ Unity's Inference Engine can load, in Assets/CutoutLab/Models/ (not committed: s
   MODNet.onnx     MODNet, webcam checkpoint (Apache 2.0). Fixed to 512x288, with its (x - 0.5) / 0.5
                   normalisation built in.
                   in  input [1,3,288,512] RGB 0-1     out output [1,1,288,512] alpha
+  MODNet896.onnx  The same at 896x512: the shorter side at 512, the size MODNet was made for (its demo
+                  resizes the image that way). Used by the improved MODNet of the lab.
   SelfieMulticlass.tflite   MediaPipe Selfie Multiclass 256x256 (Apache 2.0), unchanged: Unity imports LiteRT.
                   in  [1,256,256,3] RGB 0-1           out [1,256,256,6] class scores, softmax gives probabilities (0 = background)
 
@@ -121,12 +123,11 @@ def prepare_rvm():
 
 
 # --- MODNet ------------------------------------------------------------------------------------------
-def prepare_modnet():
-    if done("MODNet.onnx"):
+def prepare_modnet(W, H, file):
+    if done(file):
         return
     import torch
     import torch.nn as nn
-    W, H = 512, 288
     import importlib.util
     # modnet_onnx.py imports src.models.backbones from the repo root. The repo's onnx/ folder would
     # clash with the onnx module, so the file is loaded directly.
@@ -156,15 +157,15 @@ def prepare_modnet():
     x = torch.from_numpy(nchw(picture))
     with torch.no_grad():
         expected = wrapped(x).numpy()
-    dst = os.path.join(OUT, "MODNet.onnx")
+    dst = os.path.join(OUT, file)
     torch.onnx.export(wrapped, x, dst, input_names=["input"], output_names=["output"], opset_version=17, dynamo=False)
     import onnxslim
     onnx.save(onnxslim.slim(onnx.load(dst)), dst)
     got = ort.InferenceSession(dst).run(None, {"input": nchw(picture)})[0]
     diff = np.abs(got - expected).max()
-    print(f"MODNet: ONNX vs PyTorch max alpha difference {diff:.2e}")
+    print(f"{file}: ONNX vs PyTorch max alpha difference {diff:.2e}")
     assert diff < 1e-3
-    report("MODNet", got[0, 0], truth)
+    report(file, got[0, 0], truth)
 
 
 # --- MediaPipe Selfie Multiclass ------------------------------------------------------------------------
@@ -193,6 +194,7 @@ def prepare_multiclass():
 
 
 prepare_rvm()
-prepare_modnet()
+prepare_modnet(512, 288, "MODNet.onnx")
+prepare_modnet(896, 512, "MODNet896.onnx")
 prepare_multiclass()
 print("done:", OUT)

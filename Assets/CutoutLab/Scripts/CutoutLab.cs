@@ -22,6 +22,17 @@ using UnityEngine.Rendering;
 /// </summary>
 public sealed class CutoutLab : MonoBehaviour
 {
+    /// <summary>Qué redes se comparan.</summary>
+    public enum LabSet
+    {
+        /// <summary>La actual y las tres candidatas (Assets/Scenes/CutoutLab.unity).</summary>
+        All,
+        /// <summary>RVM, MODNet mejorado y MODNet tal cual (Assets/Scenes/CutoutLabModnetRvm.unity).</summary>
+        ModnetVsRvm,
+    }
+
+    public LabSet Set = LabSet.All;
+
     const int W = LabModel.FrameWidth, H = LabModel.FrameHeight;
     const int CameraWidth = 1920, CameraHeight = 1080, CameraFps = 30;
     const float FrameInterval = 1f / CameraFps;
@@ -37,6 +48,7 @@ public sealed class CutoutLab : MonoBehaviour
     static readonly string[] BackdropResources = { null, "Thumbnails/CozyRoom", "Thumbnails/FireflyForest" };
 
     static CutoutLab _instance;
+    ImprovedModnetLabModel _improved;
 
     /// <summary>Sale la persona de prueba y no hay ninguna webcam abierta (para las capturas de prueba).</summary>
     public static bool ShowingTestPerson => _instance != null && _instance._camera == null;
@@ -66,7 +78,7 @@ public sealed class CutoutLab : MonoBehaviour
     int _bandCount;
     float _nextMetrics, _nextTiming;
 
-    GUIStyle _label, _small;
+    GUIStyle _label, _small, _help, _toggle;
 
     void Awake() => _instance = this;
 
@@ -86,10 +98,19 @@ public sealed class CutoutLab : MonoBehaviour
         _testPerson = Resources.Load<Texture2D>("TestPerson");
         _sceneBackground = Resources.Load<Texture2D>("Thumbnails/FloatingIslands");
 
-        _models.Add(new CurrentLabModel(compositeShader));
-        _models.Add(new RvmLabModel(compositeShader));
-        _models.Add(new ModnetLabModel(compositeShader));
-        _models.Add(new MulticlassLabModel(compositeShader));
+        if (Set == LabSet.ModnetVsRvm)
+        {
+            _models.Add(new RvmLabModel(compositeShader));
+            _models.Add(_improved = new ImprovedModnetLabModel(compositeShader, _lab.shader));
+            _models.Add(new ModnetLabModel(compositeShader));
+        }
+        else
+        {
+            _models.Add(new CurrentLabModel(compositeShader));
+            _models.Add(new RvmLabModel(compositeShader));
+            _models.Add(new ModnetLabModel(compositeShader));
+            _models.Add(new MulticlassLabModel(compositeShader));
+        }
         foreach (var m in _models)
         {
             _stats.Add(new Stats());
@@ -324,6 +345,8 @@ public sealed class CutoutLab : MonoBehaviour
     {
         _label ??= new GUIStyle(GUI.skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, richText = true };
         _small ??= new GUIStyle(GUI.skin.label) { fontSize = 13, richText = true };
+        _help ??= new GUIStyle(_small) { wordWrap = true };
+        _toggle ??= new GUIStyle(GUI.skin.toggle) { fontSize = 15, fontStyle = FontStyle.Bold };
         float top = 64;
         var area = new Rect(0, top, Screen.width, Screen.height - top);
 
@@ -333,6 +356,8 @@ public sealed class CutoutLab : MonoBehaviour
             float w = area.width / 2, h = area.height / 2;
             for (int i = 0; i < _views.Count; i++)
                 DrawTile(i, Fit(new Rect(area.x + (i % 2) * w, area.y + (i / 2) * h, w, h)));
+            // Con tres redes, el cuarto hueco lleva los interruptores del MODNet mejorado.
+            if (_views.Count == 3 && _improved != null) DrawOptions(Fit(new Rect(area.x + w, area.y + h, w, h)));
         }
         DrawBar();
     }
@@ -371,7 +396,7 @@ public sealed class CutoutLab : MonoBehaviour
         string title = $"{m.Name}  <color=#ffd27a>{m.License}</color>";
         string line = m.Error != null
             ? $"<color=#ff8080>{m.Error}</color>"
-            : $"{m.Detail} · GPU {s.GpuMs:F1} ms";
+            : $"{(m is ImprovedModnetLabModel improved ? improved.Settings : m.Detail)} · GPU {s.GpuMs:F1} ms";
         string metrics = _camera == null && s.Iou >= 0
             ? $"IoU {s.Iou:F4} · error {s.Mae * 100:F2} % · borde {s.EdgeMae * 100:F1} %" +
               (s.Flicker >= 0 ? $" · parpadeo {s.Flicker * 100:F2} %" : "")
@@ -390,6 +415,33 @@ public sealed class CutoutLab : MonoBehaviour
             _solo = _solo >= 0 ? -1 : i;
             e.Use();
         }
+    }
+
+    void DrawOptions(Rect rect)
+    {
+        GUI.color = new Color(1, 1, 1, 0.06f);
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        GUILayout.BeginArea(new Rect(rect.x + 16, rect.y + 12, rect.width - 32, rect.height - 24));
+        GUILayout.Label("MODNet mejorado", _label);
+        var m = _improved;
+        m.HighRes = Option(m.HighRes, "Resolución 896×512",
+            "La imagen con el lado corto a 512, el tamaño para el que se hizo MODNet (la normal va a 512×288). Más detalle en manos y dedos; más GPU.");
+        m.Stabilize = Option(m.Stabilize, "Estabilizar según el movimiento",
+            "Donde la imagen no se mueve, el recorte cambia poco a poco (la silla de detrás no parpadea); donde se mueve, al momento (la mano).");
+        m.Clean = Option(m.Clean, "Limpiar semitransparentes",
+            "Quita restos flojos del fondo y rellena lo casi opaco de la persona.");
+        m.Fuse = Option(m.Fuse, "Combinar con MediaPipe",
+            "Solo deja lo que tiene a la persona de la red actual cerca. Quita fondo colado, pero puede cortar una mano que MediaPipe no ve.");
+        GUILayout.EndArea();
+    }
+
+    bool Option(bool value, string title, string help)
+    {
+        GUILayout.Space(6);
+        bool changed = GUILayout.Toggle(value, " " + title, _toggle);
+        GUILayout.Label(help, _help);
+        return changed;
     }
 
     static Rect Fit(Rect r)

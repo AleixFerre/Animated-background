@@ -12,15 +12,24 @@ la red que recorta a la persona. Pasa el mismo fotograma por cuatro redes y las 
 
 RVM es GPL-3.0: si se elige, Matte Studio entero tendría que distribuirse como GPL.
 
+Una segunda escena, `Assets/Scenes/CutoutLabModnetRvm.unity`, compara RVM con **MODNet mejorado** y con
+MODNet tal cual. El MODNet mejorado tiene cuatro interruptores en el hueco libre de la cuadrícula:
+
+- **Resolución 896×512**: el lado corto a 512, el tamaño para el que se hizo MODNet (más detalle en manos; más GPU).
+- **Estabilizar según el movimiento**: donde la imagen no cambia, el recorte solo cambia poco a poco (una
+  silla quieta no parpadea); donde cambia (una mano moviéndose), al momento.
+- **Limpiar semitransparentes**: curva en el alfa (de 0,15 a 0,85).
+- **Combinar con MediaPipe**: solo deja lo que tiene a la persona de la red actual cerca.
+
 ## Preparar los modelos
 
 Los modelos 2–4 no están en el repositorio: van en `Assets/CutoutLab/Models/` (en `.gitignore`).
-`Tools/PersonSegmentation/prepare_comparison_models.py` los deja listos a partir de los originales
+`Tools/PersonSegmentation/prepare_comparison_models.py` los deja listos (también MODNet a 896×512) a partir de los originales
 (enlaces en el propio script) y comprueba cada uno con onnxruntime antes de escribirlo.
 
 ## Uso
 
-1. Abrir `Assets/Scenes/CutoutLab.unity` (se regenera con *Tools › Animated Background › Build Cutout Lab Scene*) y darle a Play.
+1. Abrir `Assets/Scenes/CutoutLab.unity` o `CutoutLabModnetRvm.unity` (se regeneran con *Tools › Animated Background › Build Cutout Lab Scenes*) y darle a Play.
 2. Arriba: la fuente (persona de prueba o una webcam), qué hay detrás de la persona de prueba y la vista:
    - **Escena**: la persona sobre un fondo de Matte Studio (sin la iluminación del programa).
    - **Máscara**: el alfa en blanco y negro (lo mejor para ver el pelo y los bordes).
