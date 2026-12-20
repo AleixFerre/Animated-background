@@ -263,7 +263,7 @@
         "title": "Corpus scene",
         "pieces": 1,
         "anims": 1,
-        "sceneFormat": 1,
+        "sceneFormat": 2,
         "environment": "env/sunset"
       }
     },

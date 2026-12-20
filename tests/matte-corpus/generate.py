@@ -599,7 +599,7 @@ def build_cases():
          matte(defaults), facts(pieces=1, anims=2, scene_format=2))
     case("good/param-float32-min.matte", "ok", "param_float32_limit",
          "Pulse period 0.2, its minimum: parameters are compared as float32, and 0.2 as float32 is exactly the limit 0.2f.",
-         matte(scene([piece(anims=[anim("anim/pulse", amount=0.08, period=0.2, phase=0)])])), facts(pieces=1, anims=1))
+         matte(scene([piece(anims=[anim("anim/pulse", amount=0.08, period=0.2, phase=0)])])), facts(pieces=1, anims=1, scene_format=2))
     case("good/format2-without-anims.matte", "ok", "format2_without_anims",
          "Format 2 with no animations, and a piece with an empty anims list.",
          matte(scene([piece(anims=[]), piece("islands/small", (10, 5, 120))], fmt=2)), facts(pieces=2, scene_format=2))
