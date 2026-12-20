@@ -67,13 +67,12 @@ jobs:
       # Only true/false comes out of this step, never a value.
       - id: secrets
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: |
           unity=true
-          [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ] || unity=false
+          [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ] || unity=false
           echo "unity=$unity" >> "$GITHUB_OUTPUT"
           echo "butler=$([ -n "$BUTLER_API_KEY" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       # Head branch of the pull request that made this commit (works for merge and squash merges).
@@ -106,7 +105,7 @@ jobs:
           if [ "$RELEASE" != true ]; then
             msg="No release: $REASON."
           elif [ "$UNITY" != true ]; then
-            msg="No release: the Unity secrets (UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD) are not set in the release environment. See .github/SECRETS.md."
+            msg="No release: the Unity secrets (UNITY_EMAIL, UNITY_PASSWORD) are not set in the release environment. See .github/SECRETS.md."
           else
             run=true
             msg="Releasing $VERSION: $REASON."
@@ -173,7 +172,8 @@ jobs:
           restore-keys: Library-StandaloneWindows64-
       - uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          # Personal license: GameCI activates a seat with the Unity account on the runner. A
+          # license file made on your own PC (UNITY_LICENSE) doesn't work: it's bound to that machine.
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:

@@ -30,8 +30,7 @@ lists their names and how to get them. It never contains a value, and no value g
 
 | Name | Needed for | How to get it |
 |---|---|---|
-| `UNITY_LICENSE` | Building the player with Unity (job `player`) | The full contents of your Unity license file. Activate Unity on your PC with Unity Hub (sign in, then Preferences → Licenses). On Windows the file is `C:\ProgramData\Unity\Unity_lic.ulf`. Paste the whole file, XML included. See the GameCI activation guide: https://game.ci/docs/github/activation |
-| `UNITY_EMAIL` | Same job | The email of your Unity account. |
+| `UNITY_EMAIL` | Building the player with Unity (job `player`). GameCI activates a Personal seat with it on the runner | The email of your Unity account. |
 | `UNITY_PASSWORD` | Same job | The password of your Unity account. |
 | `BUTLER_API_KEY` | Pushing the build to itch.io (job `itch`) | https://itch.io/user/settings/api-keys → **Generate new API key**. Don't reuse the key from `butler login` on your PC: generate one for CI so you can revoke it on its own. |
 | `VT_API_KEY` | Optional VirusTotal scan of the release files (job `release`) | Create a free account on https://www.virustotal.com, then open your profile → **API key**. Without this secret the scan is skipped and the release still goes out. The free key has rate limits, and scans are public. |
