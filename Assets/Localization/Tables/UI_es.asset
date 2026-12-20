@@ -116,6 +116,100 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 180388626438
     m_Localized: "Matte Studio sigue funcionando. Para cerrarlo, abre el men\xFA (Tab) y elige Salir."
+  - m_Id: 235015999840256
+    m_Localized: Editor de escenas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171904
+    m_Localized: Piezas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171905
+    m_Localized: Capacidad {0} %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171906
+    m_Localized: Deshacer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171907
+    m_Localized: Rehacer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171908
+    m_Localized: Duplicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171909
+    m_Localized: Borrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171910
+    m_Localized: Guardar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171911
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171912
+    m_Localized: Borrador guardado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171913
+    m_Localized: "La escena est\xE1 llena"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171914
+    m_Localized: 'No se pudo leer el borrador: empiezas uno nuevo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171915
+    m_Localized: "<b>Clic</b> elegir   <b>Arrastrar</b> mover\n<b>Rueda</b> acercar / alejar\n<b>May\xFAs + rueda</b> tama\xF1o   <b>Q E</b> girar\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>Ctrl+Z / Y</b> deshacer / rehacer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171916
+    m_Localized: Isla grande
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171917
+    m_Localized: Isla mediana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171918
+    m_Localized: "Isla peque\xF1a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171919
+    m_Localized: Pino 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171920
+    m_Localized: Pino 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171921
+    m_Localized: Pino 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171922
+    m_Localized: Arbusto redondo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171923
+    m_Localized: Arbusto con flores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171924
+    m_Localized: Nube alargada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171925
+    m_Localized: Nube esponjosa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171926
+    m_Localized: Sol
     m_Metadata:
       m_Items: []
   references:

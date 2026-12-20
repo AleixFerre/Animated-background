@@ -116,6 +116,108 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 180388626438
     m_Localized: "O Matte Studio continua funcionando. Para fech\xE1-lo, abra o menu (Tab) e escolha Sair."
+  - m_Id: 235015999840256
+    m_Localized: Editor de cenas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171904
+    m_Localized: "Pe\xE7as"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171905
+    m_Localized: Capacidade {0} %
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171906
+    m_Localized: Desfazer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171907
+    m_Localized: Refazer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171908
+    m_Localized: Duplicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171909
+    m_Localized: Excluir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171910
+    m_Localized: Salvar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171911
+    m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171912
+    m_Localized: Rascunho salvo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171913
+    m_Localized: "A cena est\xE1 cheia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171914
+    m_Localized: "N\xE3o foi poss\xEDvel ler o rascunho: come\xE7ando um novo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171915
+    m_Localized: '<b>Clique</b> escolher   <b>Arrastar</b> mover
+
+      <b>Roda</b> aproximar / afastar
+
+      <b>Shift + roda</b> tamanho   <b>Q E</b> girar
+
+      <b>Del</b> excluir   <b>Ctrl+D</b> duplicar
+
+      <b>Ctrl+Z / Y</b> desfazer / refazer'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171916
+    m_Localized: Ilha grande
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171917
+    m_Localized: "Ilha m\xE9dia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171918
+    m_Localized: Ilha pequena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171919
+    m_Localized: Pinheiro 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171920
+    m_Localized: Pinheiro 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171921
+    m_Localized: Pinheiro 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171922
+    m_Localized: Arbusto redondo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171923
+    m_Localized: Arbusto florido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171924
+    m_Localized: Nuvem alongada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171925
+    m_Localized: Nuvem fofa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 235016050171926
+    m_Localized: Sol
     m_Metadata:
       m_Items: []
   references:

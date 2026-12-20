@@ -50,6 +50,9 @@ MinVersion=10.0
 ; Wizard pages: licenses (accept), then the credits of the third-party 3D models and textures.
 LicenseFile={#SourceDir}\LICENSES.txt
 InfoBeforeFile={#SourceDir}\CREDITS.txt
+; The setup.exe's own icon; the app, its shortcuts and the uninstall entry take theirs from the app exe.
+; Made from Tools\Icon\MatteStudioIcon.svg by Tools\Icon\render_icon.py.
+SetupIconFile=MatteStudio.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 OutputDir={#OutputDir}

@@ -19,6 +19,10 @@ using UnityEngine.SceneManagement;
 ///
 /// Las escenas también se eligen con miniaturas en el menú (<see cref="ControlMenu"/>), que es
 /// quien enseña el aviso con el nombre: solo en la ventana, no en la videollamada.
+///
+/// La escena del editor de escenas (<see cref="EditorSceneName"/>) va la última en la lista y no es un
+/// fondo: no entra en el recorrido ni en el menú, y mientras está abierta las teclas no cambian de escena.
+/// Se entra con <see cref="OpenEditor"/> y se vuelve al fondo de antes con <see cref="ExitEditor"/>.
 /// </summary>
 // _instance lo pone Install en cada arranque.
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -26,7 +30,11 @@ public sealed class SceneSwitcher : MonoBehaviour
 {
     const string LastSceneKey = "AnimatedBackground.LastScene";
 
+    /// <summary>La escena del editor de escenas (la última de la lista de build).</summary>
+    public const string EditorSceneName = "SceneEditor";
+
     static SceneSwitcher _instance;
+    static int _returnIndex;
     AsyncOperation loading;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -36,10 +44,40 @@ public sealed class SceneSwitcher : MonoBehaviour
         var go = new GameObject(nameof(SceneSwitcher));
         DontDestroyOnLoad(go);
         _instance = go.AddComponent<SceneSwitcher>();
+        _returnIndex = 0;
         SceneManager.sceneLoaded += (_, _) => SceneTransition.BeginBlend();
     }
 
-    public static int SceneCount => SceneManager.sceneCountInBuildSettings;
+    /// <summary>Cuántos fondos hay: las escenas de la lista de build menos la del editor.</summary>
+    public static int SceneCount => EditorBuildIndex >= 0 ? EditorBuildIndex : SceneManager.sceneCountInBuildSettings;
+
+    // La escena del editor si está (la última de la lista); si no, -1.
+    static int EditorBuildIndex
+    {
+        get
+        {
+            int last = SceneManager.sceneCountInBuildSettings - 1;
+            return last >= 0 && SceneName(last) == EditorSceneName ? last : -1;
+        }
+    }
+
+    /// <summary>Está abierto el editor de escenas.</summary>
+    public static bool InEditor => SceneManager.GetActiveScene().name == EditorSceneName;
+
+    /// <summary>Abre el editor de escenas; al salir (<see cref="ExitEditor"/>) se vuelve a este fondo.</summary>
+    public static void OpenEditor()
+    {
+        if (_instance == null || InEditor || EditorBuildIndex < 0) return;
+        int current = SceneManager.GetActiveScene().buildIndex;
+        _returnIndex = current >= 0 && current < SceneCount ? current : 0;
+        _instance.LoadBuildIndex(EditorBuildIndex);
+    }
+
+    /// <summary>Sale del editor de escenas al fondo que había antes de entrar.</summary>
+    public static void ExitEditor()
+    {
+        if (_instance != null && InEditor) _instance.Load(_returnIndex);
+    }
 
     /// <summary>Nombre del archivo de la escena (también el de su miniatura en Resources/Thumbnails).</summary>
     public static string SceneName(int buildIndex) =>
@@ -77,7 +115,7 @@ public sealed class SceneSwitcher : MonoBehaviour
     void Update()
     {
         var keyboard = Keyboard.current;
-        if (keyboard == null || SceneCount < 2) return;
+        if (keyboard == null || SceneCount < 2 || InEditor) return;
 
         if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame ||
             keyboard.pageDownKey.wasPressedThisFrame)
@@ -105,14 +143,14 @@ public sealed class SceneSwitcher : MonoBehaviour
     /// <summary>Siguiente (+1) o anterior (-1) escena, dando la vuelta al final de la lista.</summary>
     public void Step(int direction)
     {
-        int current = Mathf.Max(0, SceneManager.GetActiveScene().buildIndex);
+        int current = Mathf.Clamp(SceneManager.GetActiveScene().buildIndex, 0, SceneCount - 1);
         Load(((current + direction) % SceneCount + SceneCount) % SceneCount);
     }
 
-    /// <summary>Carga la escena con ese índice de build. Ignora pulsaciones mientras otra carga sigue en curso.</summary>
+    /// <summary>Carga el fondo con ese índice de build. Ignora pulsaciones mientras otra carga sigue en curso.</summary>
     public void Load(int buildIndex)
     {
-        if (loading != null && !loading.isDone) return;
+        if (Loading) return;
         if (buildIndex < 0 || buildIndex >= SceneCount) return;
 
         string name = SceneName(buildIndex);
@@ -126,6 +164,14 @@ public sealed class SceneSwitcher : MonoBehaviour
             PlayerPrefs.SetString(LastSceneKey, name);
             PlayerPrefs.Save();
         }
+        LoadBuildIndex(buildIndex);
+    }
+
+    bool Loading => loading != null && !loading.isDone;
+
+    void LoadBuildIndex(int buildIndex)
+    {
+        if (Loading || buildIndex == SceneManager.GetActiveScene().buildIndex) return;
         // Mientras carga, la escena actual sigue en pantalla y se guarda su última imagen para
         // fundirla sobre la nueva (SceneTransition).
         SceneTransition.BeginCapture();

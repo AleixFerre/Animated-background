@@ -87,7 +87,64 @@ public sealed class PersonCompositor : MonoBehaviour
     public static string[] Cameras() =>
         Array.ConvertAll(Array.FindAll(WebCamTexture.devices, d => !IsOwnCamera(d.name)), d => d.name);
 
-    static bool IsOwnCamera(string name) => Array.Exists(OwnCameraNames, own => name.Contains(own));
+    static bool IsOwnCamera(string name) =>
+        Array.Exists(OwnCameraNames, own => name.Contains(own)) || Array.IndexOf(OwnCameraRegisteredNames(), name) >= 0;
+
+    static string[] _ownRegisteredNames;
+
+    // En Windows nuestra cámara se reconoce también por el CLSID del filtro Unity Capture
+    // (Tools/VirtualCamera/Source/UnityCaptureFilter.cpp; cambia el final según 32/64 bits y el número de
+    // cámara): se buscan los nombres con que está registrada, así sigue siendo la nuestra aunque se
+    // registrara con otro nombre en una versión anterior. WebCamTexture solo da el nombre, no el id.
+    static string[] OwnCameraRegisteredNames()
+    {
+        if (_ownRegisteredNames != null) return _ownRegisteredNames;
+        var names = new System.Collections.Generic.List<string>();
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+        try { WindowsOwnCameraNames(names); }
+        catch (Exception e) { Debug.LogWarning($"No se pudo leer el registro de cámaras: {e.Message}"); }
+#endif
+        return _ownRegisteredNames = names.ToArray();
+    }
+
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+    const string OwnCameraClsidPrefix = "{5C2CD55C-92AD-4999-8666-912BD3E7";
+    const string VideoInputDevices = @"CLSID\{860BB310-5D01-11d0-BD3B-00A0C911CE86}\Instance";
+    static readonly IntPtr HKEY_CLASSES_ROOT = new(unchecked((int)0x80000000));
+    const int KEY_READ = 0x20019;
+
+    [System.Runtime.InteropServices.DllImport("advapi32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int RegOpenKeyExW(IntPtr hKey, string subKey, int options, int samDesired, out IntPtr result);
+    [System.Runtime.InteropServices.DllImport("advapi32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int RegEnumKeyExW(IntPtr hKey, int index, System.Text.StringBuilder name, ref int nameLength,
+        IntPtr reserved, IntPtr cls, IntPtr clsLength, IntPtr lastWrite);
+    [System.Runtime.InteropServices.DllImport("advapi32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int RegGetValueW(IntPtr hKey, string subKey, string value, int flags, IntPtr type,
+        System.Text.StringBuilder data, ref int dataBytes);
+    [System.Runtime.InteropServices.DllImport("advapi32.dll")]
+    static extern int RegCloseKey(IntPtr hKey);
+
+    static void WindowsOwnCameraNames(System.Collections.Generic.List<string> names)
+    {
+        if (RegOpenKeyExW(HKEY_CLASSES_ROOT, VideoInputDevices, 0, KEY_READ, out var key) != 0) return;
+        try
+        {
+            for (int i = 0; ; i++)
+            {
+                var clsid = new System.Text.StringBuilder(64);
+                int length = clsid.Capacity;
+                if (RegEnumKeyExW(key, i, clsid, ref length, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero) != 0) break;
+                if (!clsid.ToString().StartsWith(OwnCameraClsidPrefix, StringComparison.OrdinalIgnoreCase)) continue;
+                var name = new System.Text.StringBuilder(256);
+                int bytes = name.Capacity * 2;
+                const int RRF_RT_REG_SZ = 0x2;
+                if (RegGetValueW(key, clsid.ToString(), "FriendlyName", RRF_RT_REG_SZ, IntPtr.Zero, name, ref bytes) == 0)
+                    names.Add(name.ToString());
+            }
+        }
+        finally { RegCloseKey(key); }
+    }
+#endif
 
     /// <summary>Usa la persona de prueba (true) o la webcam elegida (false).</summary>
     public static void UseTestPerson(bool testPerson)

@@ -52,10 +52,10 @@ public sealed class SceneThumbnails : AssetPostprocessor
         if (EditorApplication.timeSinceStartup < _captureAt) return;
         Capture(SceneUtility.GetScenePathByBuildIndex(_next));
         _next++;
-        if (_next < SceneManager.sceneCountInBuildSettings) { LoadNext(); return; }
+        if (_next < SceneSwitcher.SceneCount) { LoadNext(); return; }
         Finish();
         AssetDatabase.Refresh();
-        Debug.Log($"SceneThumbnails: {SceneManager.sceneCountInBuildSettings} miniaturas en {Folder}");
+        Debug.Log($"SceneThumbnails: {SceneSwitcher.SceneCount} miniaturas en {Folder}");
     }
 
     static void Abort(PlayModeStateChange change)
