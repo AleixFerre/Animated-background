@@ -18,7 +18,8 @@ using UnityEngine.UI;
 /// (<see cref="Toast"/>). Se crea solo al arrancar, como <see cref="SceneSwitcher"/>.
 ///
 /// Sigue la marca Vivistage (la misma que la página de itch.io): fuente Inter
-/// (Resources/Fonts, licencia OFL), el nombre "Vivistage" en Stardom (ITF Free Font License),
+/// (Resources/Fonts, licencia OFL), el nombre "Vivistage" como imagen (Resources/Brand/Wordmark.png,
+/// hecha con la fuente Stardom; la fuente no va en el proyecto porque su licencia no lo permite),
 /// fondos #14161B / #1E2027, texto #E8E6E3 (todo el texto, siempre claro) y menta aurora #8FF0C8
 /// solo para títulos y acentos: la marca, los encabezados, lo elegido, el resalte al pasar el ratón
 /// y la raya de los avisos. Los textos que se ven están en inglés.
@@ -41,7 +42,7 @@ public sealed class ControlMenu : MonoBehaviour
 
     static ControlMenu _instance;
 
-    Font _font, _fontStrong, _fontLogo;
+    Font _font, _fontStrong;
     GameObject _panel;
     GameObject _openButton;
     RectTransform _cameraRow;
@@ -88,8 +89,6 @@ public sealed class ControlMenu : MonoBehaviour
         _fontStrong = Resources.Load<Font>("Fonts/Inter-SemiBold");
         if (_font == null) _font = builtin;
         if (_fontStrong == null) _fontStrong = _font;
-        _fontLogo = Resources.Load<Font>("Fonts/Stardom-Regular");
-        if (_fontLogo == null) _fontLogo = _fontStrong;
         Build();
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
@@ -282,9 +281,7 @@ public sealed class ControlMenu : MonoBehaviour
         var brand = new GameObject("Marca", typeof(RectTransform)).GetComponent<RectTransform>();
         brand.SetParent(panel, false);
         Place(brand, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(ContentWidth, 28f));
-        var wordmark = Label(brand, "Vivistage", 22, TextAnchor.MiddleLeft, Accent);
-        wordmark.font = _fontLogo;
-        wordmark.rectTransform.offsetMin = wordmark.rectTransform.offsetMax = Vector2.zero;
+        Wordmark(brand);
 
         Heading(panel, "Scene", -44f);
         var grid = new GameObject("Escenas", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -321,6 +318,30 @@ public sealed class ControlMenu : MonoBehaviour
             12, TextAnchor.MiddleCenter, TextColor);
 
         _panel.SetActive(false);
+    }
+
+    // El nombre "Vivistage" es una imagen hecha a WordmarkPixelsPerUnit píxeles por unidad del menú
+    // (nítida hasta 4K). Si faltara, se escribe con Inter.
+    const float WordmarkPixelsPerUnit = 4f;
+    static readonly Vector2 WordmarkOffset = new(-1f, -3.75f); // misma posición que tenía el texto
+
+    void Wordmark(RectTransform brand)
+    {
+        var texture = Resources.Load<Texture2D>("Brand/Wordmark");
+        if (texture == null)
+        {
+            var fallback = Label(brand, "Vivistage", 22, TextAnchor.MiddleLeft, Accent, strong: true);
+            fallback.rectTransform.offsetMin = fallback.rectTransform.offsetMax = Vector2.zero;
+            return;
+        }
+
+        var rect = new GameObject("Vivistage", typeof(RectTransform)).GetComponent<RectTransform>();
+        rect.SetParent(brand, false);
+        Place(rect, new Vector2(0f, 1f), WordmarkOffset,
+            new Vector2(texture.width, texture.height) / WordmarkPixelsPerUnit);
+        var image = rect.gameObject.AddComponent<RawImage>();
+        image.texture = texture;
+        image.raycastTarget = false;
     }
 
     (Image frame, Text label) SceneCell(Transform parent, int buildIndex)
