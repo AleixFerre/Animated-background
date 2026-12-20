@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-String-Tables-Portuguese (Brazil) (pt-BR)
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-String-Tables-Portuguese (Brazil) (pt-BR)
+  m_GUID: 9fa488ddc510020489d10fc4fa76c129
+  m_SerializeEntries:
+  - m_GUID: 0600a770de1f6ee43a43a7c71ad9a704
+    m_Address: UI_pt-BR
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-pt-BR
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: fa7072a96096b0e44bd54d70cbd0f1da, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: feac143e72e4bc44ba4aafd9a5f8aa6e, type: 2}
+    - {fileID: 11400000, guid: ac1c065ee3177a846a21c5b502423ab1, type: 2}
+    m_SchemaDisplayOrder:
+    - "Localization-String-Tables-Portugu\xEAs (Brasil)_BundledAssetGroupSchema"
+    - "Localization-String-Tables-Portugu\xEAs (Brasil)_ContentUpdateGroupSchema"
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

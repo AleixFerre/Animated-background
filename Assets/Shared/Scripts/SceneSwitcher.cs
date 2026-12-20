@@ -45,20 +45,12 @@ public sealed class SceneSwitcher : MonoBehaviour
     public static string SceneName(int buildIndex) =>
         System.IO.Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(buildIndex));
 
-    /// <summary>Nombre para enseñar en el menú.</summary>
+    /// <summary>Nombre para enseñar en el menú, en el idioma elegido: la clave "scene.&lt;archivo&gt;" de la
+    /// tabla "UI" (<see cref="UiText"/>). Una escena sin traducir sale con el nombre del archivo.</summary>
     public static string DisplayName(int buildIndex)
     {
         string name = SceneName(buildIndex);
-        return name switch
-        {
-            "AuroraLake" => "Aurora Lake",
-            "FireflyForest" => "Firefly Forest",
-            "NeonCity" => "Neon City",
-            "FloatingIslands" => "Floating Islands",
-            "Underwater" => "Underwater",
-            "CozyRoom" => "Cozy Room",
-            _ => name,
-        };
+        return UiText.TryGet("scene." + name, out var display) ? display : name;
     }
 
     /// <summary>Carga la escena con ese índice de build (desde el menú).</summary>
@@ -124,7 +116,8 @@ public sealed class SceneSwitcher : MonoBehaviour
         if (buildIndex < 0 || buildIndex >= SceneCount) return;
 
         string name = SceneName(buildIndex);
-        ControlMenu.Toast($"{DisplayName(buildIndex)}      {ControlMenu.KeyHint("← →")}  change scene      {ControlMenu.KeyHint("Tab")}  menu");
+        ControlMenu.Toast($"{DisplayName(buildIndex)}      {ControlMenu.KeyHint("← →")}  {UiText.Get("keys.change_scene")}      " +
+                          $"{ControlMenu.KeyHint("Tab")}  {UiText.Get("keys.menu")}");
 
         if (buildIndex == SceneManager.GetActiveScene().buildIndex) return;
 

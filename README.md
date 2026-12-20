@@ -38,9 +38,12 @@ Then pick **"Fondo animado"** as the camera in your video call app.
 
 | Key | Action |
 |---|---|
-| Tab / Menu button | Open the menu: scenes and camera |
+| Tab / Menu button | Open the menu: scenes, camera and language |
 | Left / Right | Previous / next scene |
 | P | Show or hide yourself |
+
+Languages: English, Spanish, Portuguese (Brazil) and Simplified Chinese. Vivistage starts in your
+Windows language if it's one of these (English otherwise); change it at the top right of the menu.
 
 ### Verify your download
 
@@ -94,7 +97,7 @@ Studio with C++). See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
 
 ## Credits
 
-Vivistage uses CC0 and CC-BY 3.0 3D models and textures, the Inter font and Unity Capture.
+Vivistage uses CC0 and CC-BY 3.0 3D models and textures, the Inter and Noto Sans SC fonts and Unity Capture.
 Full list of authors, sources and licenses: [CREDITS.md](CREDITS.md).
 
 ## License

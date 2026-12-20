@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 10016a6acf405a740b7905b243bc2a11, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2536497152
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2595217408
+    m_Localized: Scene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2595217409
+    m_Localized: Camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2595217410
+    m_Localized: "Looking for cameras in NVIDIA Broadcast\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411712
+    m_Localized: NVIDIA Broadcast isn't responding. Open it, then reopen this menu to pick a camera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411713
+    m_Localized: NVIDIA Broadcast cuts you out of the selected camera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411714
+    m_Localized: NVIDIA Broadcast didn't accept the green background.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411715
+    m_Localized: "Switching to {0}\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411716
+    m_Localized: NVIDIA Broadcast couldn't switch to {0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411717
+    m_Localized: Test person
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411718
+    m_Localized: close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411719
+    m_Localized: change scene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411720
+    m_Localized: show or hide the person
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411721
+    m_Localized: menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411722
+    m_Localized: NVIDIA Broadcast isn't responding. Open it so you show up in the scene.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411723
+    m_Localized: Aurora Lake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411724
+    m_Localized: Cozy Room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411725
+    m_Localized: Firefly Forest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411726
+    m_Localized: Floating Islands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411727
+    m_Localized: Neon City
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411728
+    m_Localized: Underwater
+    m_Metadata:
+      m_Items: []
+  - m_Id: 163136397312
+    m_Localized: English
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

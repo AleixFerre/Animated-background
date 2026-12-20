@@ -1,8 +1,11 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -23,7 +26,9 @@ using UnityEngine.UI;
 /// en el proyecto porque su licencia no lo permite),
 /// fondos #14161B / #1E2027, texto #E8E6E3 (todo el texto, siempre claro) y menta aurora #8FF0C8
 /// solo para títulos y acentos: la marca, los encabezados, lo elegido, el resalte al pasar el ratón
-/// y la raya de los avisos. Los textos que se ven están en inglés.
+/// y la raya de los avisos. Los textos salen traducidos de la tabla "UI" (<see cref="UiText"/>); arriba
+/// a la derecha se elige el idioma. Inter no tiene letras chinas: las pone Noto Sans SC, su fuente de
+/// reserva (Resources/Fonts).
 /// </summary>
 // _instance lo pone Install y lo quita OnDestroy.
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -47,6 +52,7 @@ public sealed class ControlMenu : MonoBehaviour
     Font _font, _fontStrong;
     GameObject _panel;
     GameObject _openButton;
+    RectTransform _openBox;
     RectTransform _cameraRow;
     RectTransform _toastBox;
     Text _cameraStatus;
@@ -57,6 +63,12 @@ public sealed class ControlMenu : MonoBehaviour
     BroadcastCameras.Device[] _cameras;
     readonly List<(Image frame, Text label)> _sceneCells = new();
     readonly List<(Image frame, Text label, BroadcastCameras.Device device)> _cameraButtons = new();
+    readonly List<(Image frame, Text label, Locale locale)> _languageButtons = new();
+    // Textos que se vuelven a escribir al cambiar de idioma.
+    readonly List<(Text label, Func<string> text)> _texts = new();
+    // Lo que dice la línea de estado de las cámaras, para traducirla otra vez si cambia el idioma.
+    string _statusKey;
+    object _statusArg;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -99,12 +111,47 @@ public sealed class ControlMenu : MonoBehaviour
         if (_fontStrong == null) _fontStrong = _font;
         Build();
         SceneManager.sceneLoaded += OnSceneLoaded;
+        if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged += OnLanguageChanged;
     }
 
     void OnDestroy()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
+        if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged -= OnLanguageChanged;
         if (_instance == this) _instance = null;
+    }
+
+    // ---------- idioma ----------
+
+    void OnLanguageChanged(Locale locale)
+    {
+        foreach (var (label, text) in _texts) label.text = text();
+        FitOpenButton();
+        SetStatus(_statusKey, _statusArg);
+        RebuildCameraButtons();
+        RefreshLanguages();
+        _toastUntil = 0f; // un aviso que quedara a medias estaría en el idioma de antes
+    }
+
+    // Escribe el texto ahora y otra vez cada vez que cambie el idioma.
+    Text Localized(Text label, Func<string> text)
+    {
+        label.text = text();
+        _texts.Add((label, text));
+        return label;
+    }
+
+    void RefreshLanguages()
+    {
+        var current = UiText.Current;
+        foreach (var (frame, label, locale) in _languageButtons) Paint(frame, label, locale == current);
+    }
+
+    void SetStatus(string key, object arg = null)
+    {
+        _statusKey = key;
+        _statusArg = arg;
+        _cameraStatus.text = key == null ? "" : arg == null ? UiText.Get(key) : UiText.Get(key, arg);
     }
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode) => RefreshScenes();
@@ -161,21 +208,19 @@ public sealed class ControlMenu : MonoBehaviour
     {
         if (_busy) return;
         _busy = true;
-        _cameraStatus.text = "Looking for cameras in NVIDIA Broadcast…";
+        SetStatus("camera.searching");
         BroadcastCameras.List(cameras =>
         {
             _busy = false;
             if (this == null) return;
             _cameras = cameras;
-            _cameraStatus.text = cameras == null
-                ? "NVIDIA Broadcast isn't responding. Open it, then reopen this menu to pick a camera."
-                : "NVIDIA Broadcast cuts you out of the selected camera.";
+            SetStatus(cameras == null ? "camera.not_responding" : "camera.ready");
             RebuildCameraButtons();
             // Por si Broadcast aún no respondía al arrancar: se vuelve a poner el fondo verde.
             if (cameras != null && !PersonCompositor.UsingTestPerson)
                 BroadcastGreenScreen.Apply(ok =>
                 {
-                    if (!ok && this != null) _cameraStatus.text = "NVIDIA Broadcast didn't accept the green background.";
+                    if (!ok && this != null) SetStatus("camera.green_rejected");
                 });
         });
     }
@@ -193,7 +238,7 @@ public sealed class ControlMenu : MonoBehaviour
                 var (frame, label) = CameraButton(device.name, () => PickCamera(captured));
                 _cameraButtons.Add((frame, label, device));
             }
-        var (testFrame, testLabel) = CameraButton("Test person", PickTestPerson);
+        var (testFrame, testLabel) = CameraButton(UiText.Get("camera.test_person"), PickTestPerson);
         _cameraButtons.Add((testFrame, testLabel, null));
         RefreshCameraSelection();
     }
@@ -221,7 +266,7 @@ public sealed class ControlMenu : MonoBehaviour
             return;
         }
         _busy = true;
-        _cameraStatus.text = $"Switching to {device.name}…";
+        SetStatus("camera.switching", device.name);
         BroadcastCameras.Activate(device, ok =>
         {
             _busy = false;
@@ -230,9 +275,9 @@ public sealed class ControlMenu : MonoBehaviour
             {
                 foreach (var other in _cameras) other.active = other == device;
                 PersonCompositor.UseTestPerson(false);
-                _cameraStatus.text = "NVIDIA Broadcast cuts you out of the selected camera.";
+                SetStatus("camera.ready");
             }
-            else _cameraStatus.text = $"NVIDIA Broadcast couldn't switch to {device.name}.";
+            else SetStatus("camera.switch_failed", device.name);
             RefreshCameraSelection();
         });
     }
@@ -263,8 +308,10 @@ public sealed class ControlMenu : MonoBehaviour
 
         // Botón para abrir el menú, arriba a la derecha, con una raya menta a la izquierda.
         var open = Box("Abrir menú", transform, FloatingColor);
-        var openLabel = Label(open, "Menu  " + KeyHint("Tab"), 13, TextAnchor.MiddleCenter, TextColor);
-        Place(open, new Vector2(1f, 1f), new Vector2(-10f, -10f), new Vector2(openLabel.preferredWidth + 30f, 28f));
+        _openBox = open;
+        Localized(Label(open, "", 13, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("menu.open") + "  " + KeyHint("Tab"));
+        Place(open, new Vector2(1f, 1f), new Vector2(-10f, -10f), new Vector2(0f, 28f));
+        FitOpenButton();
         AccentBar(open);
         AddButton(open.gameObject, () => SetOpen(true));
         _openButton = open.gameObject;
@@ -290,8 +337,9 @@ public sealed class ControlMenu : MonoBehaviour
         brand.SetParent(panel, false);
         Place(brand, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(ContentWidth, 28f));
         Wordmark(brand);
+        LanguageButtons(brand);
 
-        Heading(panel, "Scene", -44f);
+        Heading(panel, "Escena", () => UiText.Get("heading.scene"), -44f);
         var grid = new GameObject("Escenas", typeof(RectTransform)).GetComponent<RectTransform>();
         grid.SetParent(panel, false);
         Place(grid, new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(ContentWidth, 2f * CellHeight + 12f));
@@ -303,7 +351,7 @@ public sealed class ControlMenu : MonoBehaviour
         layout.childAlignment = TextAnchor.UpperCenter;
         for (int i = 0; i < SceneSwitcher.SceneCount; i++) _sceneCells.Add(SceneCell(grid, i));
 
-        Heading(panel, "Camera", -396f);
+        Heading(panel, "Cámara", () => UiText.Get("heading.camera"), -396f);
         _cameraRow = new GameObject("Cámaras", typeof(RectTransform)).GetComponent<RectTransform>();
         _cameraRow.SetParent(panel, false);
         Place(_cameraRow, new Vector2(0.5f, 1f), new Vector2(0f, -426f), new Vector2(920f, 34f));
@@ -322,8 +370,9 @@ public sealed class ControlMenu : MonoBehaviour
         var footer = new GameObject("Teclas", typeof(RectTransform)).GetComponent<RectTransform>();
         footer.SetParent(panel, false);
         Place(footer, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(920f, 22f));
-        Label(footer, $"{KeyHint("Tab")} / {KeyHint("Esc")}  close        {KeyHint("← →")}  change scene        {KeyHint("P")}  show or hide the person",
-            12, TextAnchor.MiddleCenter, TextColor);
+        Localized(Label(footer, "", 12, TextAnchor.MiddleCenter, TextColor), () =>
+            $"{KeyHint("Tab")} / {KeyHint("Esc")}  {UiText.Get("keys.close")}        " +
+            $"{KeyHint("← →")}  {UiText.Get("keys.change_scene")}        {KeyHint("P")}  {UiText.Get("keys.toggle_person")}");
 
         _panel.SetActive(false);
     }
@@ -378,7 +427,8 @@ public sealed class ControlMenu : MonoBehaviour
         caption.pivot = new Vector2(0.5f, 0f);
         caption.offsetMin = Vector2.zero;
         caption.offsetMax = new Vector2(0f, CaptionHeight);
-        var label = Label(caption, SceneSwitcher.DisplayName(buildIndex), 13, TextAnchor.MiddleCenter, TextColor, strong: true);
+        var label = Localized(Label(caption, "", 13, TextAnchor.MiddleCenter, TextColor, strong: true),
+            () => SceneSwitcher.DisplayName(buildIndex));
         return (cell.GetComponent<Image>(), label);
     }
 
@@ -391,13 +441,50 @@ public sealed class ControlMenu : MonoBehaviour
         return (box.GetComponent<Image>(), label);
     }
 
-    void Heading(RectTransform parent, string text, float y)
+    void Heading(RectTransform parent, string name, Func<string> text, float y)
     {
-        var rect = new GameObject(text, typeof(RectTransform)).GetComponent<RectTransform>();
+        var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
         rect.SetParent(parent, false);
         Place(rect, new Vector2(0.5f, 1f), new Vector2(0f, y), new Vector2(ContentWidth, 24f));
-        var label = Label(rect, text.ToUpperInvariant(), 12, TextAnchor.MiddleLeft, Accent, strong: true);
+        var label = Localized(Label(rect, "", 12, TextAnchor.MiddleLeft, Accent, strong: true), () => text().ToUpperInvariant());
         label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+    }
+
+    // El ancho del botón "Menu" sigue al texto, que cambia con el idioma.
+    void FitOpenButton()
+    {
+        var label = _openBox.GetComponentInChildren<Text>();
+        _openBox.sizeDelta = new Vector2(label.preferredWidth + 30f, _openBox.sizeDelta.y);
+    }
+
+    // Idiomas arriba a la derecha, en la fila de la marca, cada uno con su nombre en su idioma
+    // ("Español", "简体中文"…, la clave "language.name" de cada tabla), así se encuentra el propio aunque no
+    // se entienda el que está puesto.
+    void LanguageButtons(RectTransform brand)
+    {
+        var languages = new GameObject("Idiomas", typeof(RectTransform)).GetComponent<RectTransform>();
+        languages.SetParent(brand, false);
+        languages.anchorMin = Vector2.zero;
+        languages.anchorMax = Vector2.one;
+        languages.offsetMin = new Vector2(0f, 2f);
+        languages.offsetMax = new Vector2(0f, -2f);
+        var row = languages.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.spacing = 6f;
+        row.childAlignment = TextAnchor.MiddleRight;
+        row.childControlWidth = row.childControlHeight = true;
+        row.childForceExpandWidth = false;
+        row.childForceExpandHeight = true;
+
+        foreach (var locale in UiText.Languages)
+        {
+            var box = Box(locale.Identifier.Code, languages, Surface);
+            var captured = locale;
+            AddButton(box.gameObject, () => UiText.Choose(captured));
+            var label = Label(box, UiText.NativeName(locale), 12, TextAnchor.MiddleCenter, TextColor);
+            box.gameObject.AddComponent<LayoutElement>().preferredWidth = label.preferredWidth + 24f;
+            _languageButtons.Add((box.GetComponent<Image>(), label, locale));
+        }
+        RefreshLanguages();
     }
 
     // Raya menta fina en el borde izquierdo de un recuadro.

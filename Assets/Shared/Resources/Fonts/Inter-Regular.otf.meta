@@ -10,7 +10,8 @@ TrueTypeFontImporter:
   includeFontData: 1
   fontNames:
   - Inter
-  fallbackFontReferences: []
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: c685ac6a45f616747b8f526425545e4f, type: 3}
   customCharacters: 
   fontRenderingMode: 0
   ascentCalculationMode: 1

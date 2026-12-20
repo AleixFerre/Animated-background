@@ -126,6 +126,10 @@ It includes Microsoft's DirectShow base classes (`streams.*`), as shipped with U
 
 - **Inter** by Rasmus Andersson (The Inter Project Authors), used for the app's interface text.
   SIL Open Font License 1.1 (see `Assets/Shared/Resources/Fonts/Inter-LICENSE.txt`). https://github.com/rsms/inter
+- **Noto Sans SC** (© 2014-2021 Adobe), the fallback of Inter for the Simplified Chinese interface.
+  Only a subset of its characters is included (`NotoSansSC-Subset.otf`, made with
+  `Tools/Fonts/subset_noto_sc.py`). SIL Open Font License 1.1, no Reserved Font Name
+  (see `Assets/Shared/Resources/Fonts/NotoSansSC-LICENSE.txt`). https://github.com/notofonts/noto-cjk
 - **Vivistage wordmark** set in Stardom by Indian Type Foundry (https://www.fontshare.com/fonts/stardom).
   Only the outlines of the word, as a vector drawing (`Assets/Shared/Resources/VivistageWordmark.svg`),
   are included. The font itself is not distributed with Vivistage or in this repository, as its

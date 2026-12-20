@@ -1,0 +1,226 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: 10016a6acf405a740b7905b243bc2a11
+  m_Entries:
+  - m_Id: 2536497152
+    m_Key: menu.open
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042841
+  - m_Id: 2595217408
+    m_Key: heading.scene
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042842
+  - m_Id: 2595217409
+    m_Key: heading.camera
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042843
+  - m_Id: 2595217410
+    m_Key: camera.searching
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042844
+  - m_Id: 2599411712
+    m_Key: camera.not_responding
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042845
+  - m_Id: 2599411713
+    m_Key: camera.ready
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042846
+  - m_Id: 2599411714
+    m_Key: camera.green_rejected
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042847
+  - m_Id: 2599411715
+    m_Key: camera.switching
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042848
+  - m_Id: 2599411716
+    m_Key: camera.switch_failed
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042849
+  - m_Id: 2599411717
+    m_Key: camera.test_person
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042850
+  - m_Id: 2599411718
+    m_Key: keys.close
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042851
+  - m_Id: 2599411719
+    m_Key: keys.change_scene
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042852
+  - m_Id: 2599411720
+    m_Key: keys.toggle_person
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042853
+  - m_Id: 2599411721
+    m_Key: keys.menu
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042854
+  - m_Id: 2599411722
+    m_Key: toast.broadcast_not_responding
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042855
+  - m_Id: 2599411723
+    m_Key: scene.AuroraLake
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042856
+  - m_Id: 2599411724
+    m_Key: scene.CozyRoom
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042857
+  - m_Id: 2599411725
+    m_Key: scene.FireflyForest
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042858
+  - m_Id: 2599411726
+    m_Key: scene.FloatingIslands
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042859
+  - m_Id: 2599411727
+    m_Key: scene.NeonCity
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042860
+  - m_Id: 2599411728
+    m_Key: scene.Underwater
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042861
+  - m_Id: 163136397312
+    m_Key: language.name
+    m_Metadata:
+      m_Items:
+      - rid: 3304097755887042867
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 3304097755887042834
+  references:
+    version: 2
+    RefIds:
+    - rid: 3304097755887042834
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797733154063
+    - rid: 3304097755887042841
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Button that opens the menu (followed by the key Tab).
+    - rid: 3304097755887042842
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Section heading over the scene thumbnails (shown in capitals).
+    - rid: 3304097755887042843
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Section heading over the camera buttons (shown in capitals).
+    - rid: 3304097755887042844
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Status line while the camera list is loaded.
+    - rid: 3304097755887042845
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Status line when NVIDIA Broadcast is closed.
+    - rid: 3304097755887042846
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Status line when the cameras are listed: Broadcast removes the background around the user.'
+    - rid: 3304097755887042847
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Status line when Broadcast refuses the green background image.
+    - rid: 3304097755887042848
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: '{0} is the camera''s device name.'
+    - rid: 3304097755887042849
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: '{0} is the camera''s device name.'
+    - rid: 3304097755887042850
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Camera button: a built-in picture of a person, used instead of the real camera.'
+    - rid: 3304097755887042851
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Key hint after Tab / Esc.
+    - rid: 3304097755887042852
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Key hint after the arrow keys.
+    - rid: 3304097755887042853
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Key hint after P.
+    - rid: 3304097755887042854
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Key hint after Tab, in the scene-change notice.
+    - rid: 3304097755887042855
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Notice when NVIDIA Broadcast is closed and the real camera is chosen.
+    - rid: 3304097755887042856
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Scene name: a mountain lake under the northern lights.'
+    - rid: 3304097755887042857
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Scene name: a warm room with a rainy window.'
+    - rid: 3304097755887042858
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Scene name: a night forest with fireflies.'
+    - rid: 3304097755887042859
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Scene name: islands floating in the sky.'
+    - rid: 3304097755887042860
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Scene name: a futuristic city at night.'
+    - rid: 3304097755887042861
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: 'Scene name: a coral reef under the sea.'
+    - rid: 3304097755887042867
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: The name of this language, written in this language. Shown on its button in the language selector.

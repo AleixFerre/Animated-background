@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_pt-BR
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pt-BR
+  m_SharedData: {fileID: 11400000, guid: 10016a6acf405a740b7905b243bc2a11, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2536497152
+    m_Localized: Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2595217408
+    m_Localized: Cena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2595217409
+    m_Localized: "C\xE2mera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2595217410
+    m_Localized: "Procurando c\xE2meras no NVIDIA Broadcast\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411712
+    m_Localized: "O NVIDIA Broadcast n\xE3o est\xE1 respondendo. Abra-o e reabra este menu para escolher uma c\xE2mera."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411713
+    m_Localized: "O NVIDIA Broadcast recorta voc\xEA da c\xE2mera selecionada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411714
+    m_Localized: "O NVIDIA Broadcast n\xE3o aceitou o fundo verde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411715
+    m_Localized: "Mudando para {0}\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411716
+    m_Localized: "O NVIDIA Broadcast n\xE3o conseguiu mudar para {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411717
+    m_Localized: Pessoa de teste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411718
+    m_Localized: fechar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411719
+    m_Localized: trocar de cena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411720
+    m_Localized: mostrar ou ocultar a pessoa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411721
+    m_Localized: menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411722
+    m_Localized: "O NVIDIA Broadcast n\xE3o est\xE1 respondendo. Abra-o para aparecer na cena."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411723
+    m_Localized: Lago da aurora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411724
+    m_Localized: Cantinho aconchegante
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411725
+    m_Localized: Floresta de vaga-lumes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411726
+    m_Localized: Ilhas flutuantes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411727
+    m_Localized: Cidade neon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411728
+    m_Localized: Fundo do mar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 163136397312
+    m_Localized: "Portugu\xEAs (Brasil)"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

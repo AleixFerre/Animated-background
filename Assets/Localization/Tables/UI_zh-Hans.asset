@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_zh-Hans
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: zh-Hans
+  m_SharedData: {fileID: 11400000, guid: 10016a6acf405a740b7905b243bc2a11, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2536497152
+    m_Localized: "\u83DC\u5355"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2595217408
+    m_Localized: "\u573A\u666F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2595217409
+    m_Localized: "\u6444\u50CF\u5934"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2595217410
+    m_Localized: "\u6B63\u5728 NVIDIA Broadcast \u4E2D\u67E5\u627E\u6444\u50CF\u5934\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411712
+    m_Localized: "NVIDIA Broadcast \u6CA1\u6709\u54CD\u5E94\u3002\u8BF7\u5148\u6253\u5F00\u5B83\uFF0C\u518D\u91CD\u65B0\u6253\u5F00\u6B64\u83DC\u5355\u6765\u9009\u62E9\u6444\u50CF\u5934\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411713
+    m_Localized: "NVIDIA Broadcast \u4F1A\u4ECE\u6240\u9009\u6444\u50CF\u5934\u4E2D\u62A0\u51FA\u4F60\u7684\u4EBA\u50CF\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411714
+    m_Localized: "NVIDIA Broadcast \u672A\u63A5\u53D7\u7EFF\u8272\u80CC\u666F\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411715
+    m_Localized: "\u6B63\u5728\u5207\u6362\u5230 {0}\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411716
+    m_Localized: "NVIDIA Broadcast \u65E0\u6CD5\u5207\u6362\u5230 {0}\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411717
+    m_Localized: "\u6D4B\u8BD5\u4EBA\u7269"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411718
+    m_Localized: "\u5173\u95ED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411719
+    m_Localized: "\u5207\u6362\u573A\u666F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411720
+    m_Localized: "\u663E\u793A\u6216\u9690\u85CF\u4EBA\u7269"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411721
+    m_Localized: "\u83DC\u5355"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411722
+    m_Localized: "NVIDIA Broadcast \u6CA1\u6709\u54CD\u5E94\u3002\u8BF7\u6253\u5F00\u5B83\uFF0C\u8BA9\u4F60\u51FA\u73B0\u5728\u573A\u666F\u4E2D\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411723
+    m_Localized: "\u6781\u5149\u6E56"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411724
+    m_Localized: "\u6E29\u99A8\u623F\u95F4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411725
+    m_Localized: "\u8424\u706B\u866B\u68EE\u6797"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411726
+    m_Localized: "\u6D6E\u7A7A\u5C9B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411727
+    m_Localized: "\u9713\u8679\u4E4B\u57CE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2599411728
+    m_Localized: "\u6D77\u5E95\u4E16\u754C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 163136397312
+    m_Localized: "\u7B80\u4F53\u4E2D\u6587"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
