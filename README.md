@@ -2,7 +2,7 @@
 
 **Vivistage** is a free Windows app that puts you inside a live, animated 3D scene in your video calls.
 NVIDIA Broadcast cuts you out of your webcam, Vivistage relights you to match the scene, and the result
-appears as a webcam called **"Fondo animado"** that you can pick in Teams, Zoom, Meet, Discord or OBS.
+appears as a webcam called **"Vivistage Camera"** that you can pick in Teams, Zoom, Meet, Discord or OBS.
 
 ## Scenes
 
@@ -40,7 +40,7 @@ Download the latest version from [GitHub Releases](../../releases/latest)
   administrator rights), then start `Vivistage.exe`. To remove it, run `VirtualCamera\Uninstall.bat`
   and delete the folder.
 
-Then pick **"Fondo animado"** as the camera in your video call app.
+Then pick **"Vivistage Camera"** as the camera in your video call app.
 
 | Key | Action |
 |---|---|
@@ -73,7 +73,7 @@ and itch.io ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
             Vivistage (Unity): animated 3D scene + remove green + relight you
                                       │  shared memory
                                       v
-            "Fondo animado" virtual camera (DirectShow filter) ──> Teams / Zoom / Meet / ...
+            "Vivistage Camera" virtual camera (DirectShow filter) ──> Teams / Zoom / Meet / ...
 ```
 
 Vivistage talks to NVIDIA Broadcast through Broadcast's local server on `127.0.0.1:18100` to list

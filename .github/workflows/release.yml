@@ -281,7 +281,7 @@ jobs:
             fi
             echo "Built in public by [GitHub Actions]($RUN_URL) from commit $GITHUB_SHA."
             echo
-            echo "- **Vivistage-$VERSION-setup.exe**: installer (recommended). Registers the \"Fondo animado\" camera and adds an uninstaller."
+            echo "- **Vivistage-$VERSION-setup.exe**: installer (recommended). Registers the \"Vivistage Camera\" camera and adds an uninstaller."
             echo "- **Vivistage-$VERSION-portable.zip**: no install. See README.txt inside."
             echo
             echo "Requires Windows 10/11 64-bit and an NVIDIA RTX GPU with [NVIDIA Broadcast](https://www.nvidia.com/broadcast)."

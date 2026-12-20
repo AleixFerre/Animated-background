@@ -4,7 +4,7 @@ Version {VERSION}
 
 Vivistage puts you inside a live, animated 3D scene in your video calls.
 NVIDIA Broadcast cuts you out of your webcam, Vivistage places you in the
-scene and sends the result to a virtual camera called "Fondo animado" that
+scene and sends the result to a virtual camera called "Vivistage Camera" that
 you can pick in Teams, Discord, Zoom, Google Meet and other apps.
 
 Prefer the installer (Vivistage-{VERSION}-setup.exe) if you can: it does
@@ -29,11 +29,11 @@ SETUP
    Vivistage sets its "Background Replacement" for you.
 
 3. Run VirtualCamera\Install.bat once. It asks for administrator permissions
-   and registers the "Fondo animado" virtual camera.
+   and registers the "Vivistage Camera" virtual camera.
 
 4. Run Vivistage.exe. It starts NVIDIA Broadcast if it is not running yet.
 
-5. In Teams / Discord / Zoom / Meet, choose the camera "Fondo animado".
+5. In Teams / Discord / Zoom / Meet, choose the camera "Vivistage Camera".
 
 
 CONTROLS (in the Vivistage window)

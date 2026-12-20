@@ -22,7 +22,7 @@
 #define RepoUrl "https://github.com/AleixFerre/Animated-background"
 ; The virtual camera: Unity Capture DirectShow filter (MIT), built from Tools\VirtualCamera\Source.
 #define CameraDll "{app}\VirtualCamera\UnityCaptureFilter64.dll"
-#define CameraName "Fondo animado"
+#define CameraName "Vivistage Camera"
 
 [Setup]
 ; Never change AppId: Windows uses it to recognise upgrades and the uninstaller.

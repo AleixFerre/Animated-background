@@ -116,7 +116,7 @@ License: CC0. The script is `Tools/TestPerson/render_test_person.py`.
 
 ## Virtual camera
 
-The "Fondo animado" virtual camera (`Tools/VirtualCamera`) is
+The "Vivistage Camera" virtual camera (`Tools/VirtualCamera`) is
 [Unity Capture](https://github.com/schellingb/UnityCapture) by Bernhard Schelling, based on
 [UnityCam](https://github.com/mrayy/UnityCam) by MHD Yamen Saraiji; MIT License
 (see `Tools/VirtualCamera/LICENSE-UnityCapture.txt`). Modified here to show a waiting image.

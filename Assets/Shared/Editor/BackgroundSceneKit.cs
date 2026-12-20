@@ -13,7 +13,7 @@ using Object = UnityEngine.Object;
 // Shared helpers for the editor scripts that build each animated-background scene.
 // Every scene follows the same contract: a camera renders into the 1280x720
 // Output RenderTexture (PersonCompositor adds the person and VirtualCamera sends it to the
-// "Fondo animado" camera), and a screen-space canvas previews it in the window. Scene content is organised in
+// "Vivistage Camera"), and a screen-space canvas previews it in the window. Scene content is organised in
 // "slots": a GameObject that will hold the real asset, with a child named "Placeholder"
 // that holds the primitives standing in for it until then.
 public static class BackgroundSceneKit

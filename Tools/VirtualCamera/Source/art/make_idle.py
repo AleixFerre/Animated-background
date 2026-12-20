@@ -1,10 +1,12 @@
 """Genera idle.png, la pantalla de espera de la camara virtual (islas desenfocadas, camara
-tachada y texto). Uso: python make_idle.py <captura de la escena 16:9> <salida.png>"""
+tachada, "Vivistage Camera" y "Waiting for Vivistage..."). Uso: python make_idle.py <captura de la escena 16:9> <salida.png>"""
 import sys
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 W, H, SS = 1920, 1080, 4  # el icono se dibuja a 4x y se reduce, para suavizar bordes
 FONTS = "C:/Windows/Fonts/"
+import os
+INTER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../Assets/Shared/Resources/Fonts/")
 
 src, out = sys.argv[1], sys.argv[2]
 bg = Image.open(src).convert("RGB").resize((W, H), Image.LANCZOS)
@@ -41,10 +43,11 @@ icon.putalpha(mask.point(lambda v: v * 0.92))
 layer.alpha_composite(icon, ((W - mask.width) // 2, int(H * 0.40) - mask.height // 2))
 
 d = ImageDraw.Draw(layer)
-title = ImageFont.truetype(FONTS + "segoeuil.ttf", 92)
-sub = ImageFont.truetype(FONTS + "segoeui.ttf", 36)
-d.text((W / 2, H * 0.585), "Fondo animado", font=title, fill=(238, 236, 246, 255), anchor="mm")
-d.text((W / 2, H * 0.665), "Esperando imagen\u2026", font=sub, fill=(170, 168, 200, 255), anchor="mm")
+# Textos con Inter (OFL, la fuente de la app); titulo en el menta de la marca.
+title = ImageFont.truetype(INTER + "Inter-SemiBold.otf", 84)
+sub = ImageFont.truetype(INTER + "Inter-Regular.otf", 36)
+d.text((W / 2, H * 0.585), "Vivistage Camera", font=title, fill=(0x8F, 0xF0, 0xC8, 255), anchor="mm")
+d.text((W / 2, H * 0.665), "Waiting for Vivistage\u2026", font=sub, fill=(214, 220, 226, 255), anchor="mm")
 
 img = bg.convert("RGBA")
 img.alpha_composite(layer)
