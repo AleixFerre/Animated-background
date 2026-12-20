@@ -173,10 +173,6 @@ MonoBehaviour:
     m_Key: editor.load_failed
     m_Metadata:
       m_Items: []
-  - m_Id: 235016050171915
-    m_Key: editor.help
-    m_Metadata:
-      m_Items: []
   - m_Id: 235016050171916
     m_Key: piece.islands/large
     m_Metadata:
@@ -219,6 +215,234 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 235016050171926
     m_Key: piece.sky/sun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314770919424
+    m_Key: editor.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862464
+    m_Key: editor.rotate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862465
+    m_Key: editor.scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862466
+    m_Key: editor.camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862467
+    m_Key: editor.fov
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862468
+    m_Key: editor.reset_camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862469
+    m_Key: editor.person
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862470
+    m_Key: editor.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862471
+    m_Key: category.islands
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862472
+    m_Key: category.trees
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862473
+    m_Key: category.plants
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862474
+    m_Key: category.rocks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862475
+    m_Key: category.sky
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862476
+    m_Key: category.city
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862477
+    m_Key: category.sea
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862478
+    m_Key: category.home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862479
+    m_Key: piece.sky/moon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862480
+    m_Key: piece.trees/fir-a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862481
+    m_Key: piece.trees/fir-b
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862482
+    m_Key: piece.trees/fir-c
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862483
+    m_Key: piece.trees/dead
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862484
+    m_Key: piece.plants/fern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862485
+    m_Key: piece.plants/mushrooms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862486
+    m_Key: piece.plants/stump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862487
+    m_Key: piece.plants/log
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862488
+    m_Key: piece.rocks/mossy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862489
+    m_Key: piece.rocks/boulder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862490
+    m_Key: piece.rocks/rock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862491
+    m_Key: piece.city/tower-pointed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862492
+    m_Key: piece.city/tower-spire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862493
+    m_Key: piece.city/tower-round
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862494
+    m_Key: piece.city/tower-block
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862495
+    m_Key: piece.city/hover-car
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862496
+    m_Key: piece.city/neon-24h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862497
+    m_Key: piece.sea/tube-coral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862498
+    m_Key: piece.sea/branch-coral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862499
+    m_Key: piece.sea/anemone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862500
+    m_Key: piece.sea/seaweed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862501
+    m_Key: piece.sea/starfish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862502
+    m_Key: piece.sea/kelp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862503
+    m_Key: piece.sea/jellyfish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862504
+    m_Key: piece.home/plant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862505
+    m_Key: piece.home/books
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862506
+    m_Key: piece.home/teacup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862507
+    m_Key: piece.home/lamp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070936158208
+    m_Key: editor.import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906944
+    m_Key: editor.export
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906945
+    m_Key: editor.default_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906946
+    m_Key: matte.file_type
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906947
+    m_Key: matte.exported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906948
+    m_Key: matte.imported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906949
+    m_Key: matte.invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906950
+    m_Key: matte.too_big
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906951
+    m_Key: matte.newer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906952
+    m_Key: matte.write_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906953
+    m_Key: matte.read_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906954
+    m_Key: matte.no_dialog
     m_Metadata:
       m_Items: []
   m_Metadata:

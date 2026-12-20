@@ -154,10 +154,6 @@ MonoBehaviour:
     m_Localized: 'No se pudo leer el borrador: empiezas uno nuevo'
     m_Metadata:
       m_Items: []
-  - m_Id: 235016050171915
-    m_Localized: "<b>Clic</b> elegir   <b>Arrastrar</b> mover\n<b>Rueda</b> acercar / alejar\n<b>May\xFAs + rueda</b> tama\xF1o   <b>Q E</b> girar\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>Ctrl+Z / Y</b> deshacer / rehacer"
-    m_Metadata:
-      m_Items: []
   - m_Id: 235016050171916
     m_Localized: Isla grande
     m_Metadata:
@@ -200,6 +196,234 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 235016050171926
     m_Localized: Sol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314770919424
+    m_Localized: Mover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862464
+    m_Localized: Girar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862465
+    m_Localized: Escalar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862466
+    m_Localized: "C\xE1mara"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862467
+    m_Localized: "Campo {0}\xB0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862468
+    m_Localized: Encuadre inicial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862469
+    m_Localized: Persona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862470
+    m_Localized: "<b>PIEZAS</b>\n<b>Clic</b> elegir   <b>Arrastrar</b> mover   <b>Esc</b> ninguna\n<b>W E R</b> controles de mover / girar / escalar\n<b>Rueda</b> acercar / alejar   <b>May\xFAs + rueda</b> tama\xF1o\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>C\xC1MARA</b>  (se guarda con la escena)\n<b>Bot\xF3n derecho</b> mirar  + <b>W A S D Q E</b> volar\n<b>Bot\xF3n central</b> desplazar   <b>Rueda</b> (sin pieza) avanzar\n<b>P</b> mostrar / ocultar la persona\n<b>Ctrl+Z / Y</b> deshacer / rehacer   <b>Ctrl+S</b> guardar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862471
+    m_Localized: Islas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862472
+    m_Localized: "\xC1rboles"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862473
+    m_Localized: Plantas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862474
+    m_Localized: Rocas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862475
+    m_Localized: Cielo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862476
+    m_Localized: Ciudad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862477
+    m_Localized: Mar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862478
+    m_Localized: Casa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862479
+    m_Localized: Luna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862480
+    m_Localized: Abeto 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862481
+    m_Localized: Abeto 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862482
+    m_Localized: Abeto 3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862483
+    m_Localized: "\xC1rbol seco"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862484
+    m_Localized: Helecho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862485
+    m_Localized: Setas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862486
+    m_Localized: "Toc\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862487
+    m_Localized: Tronco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862488
+    m_Localized: Rocas con musgo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862489
+    m_Localized: Roca grande
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862490
+    m_Localized: Roca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862491
+    m_Localized: Torre puntiaguda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862492
+    m_Localized: Torre con aguja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862493
+    m_Localized: Torre redonda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862494
+    m_Localized: Torre cuadrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862495
+    m_Localized: Coche volador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862496
+    m_Localized: "Ne\xF3n 24H"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862497
+    m_Localized: Coral de tubo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862498
+    m_Localized: Coral ramificado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862499
+    m_Localized: "An\xE9mona"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862500
+    m_Localized: Algas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862501
+    m_Localized: Estrella de mar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862502
+    m_Localized: Kelp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862503
+    m_Localized: Medusa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862504
+    m_Localized: Planta en maceta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862505
+    m_Localized: Libros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862506
+    m_Localized: Taza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 253314812862507
+    m_Localized: "L\xE1mpara de pie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070936158208
+    m_Localized: Importar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906944
+    m_Localized: Exportar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906945
+    m_Localized: Mi escena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906946
+    m_Localized: Escena de Matte Studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906947
+    m_Localized: Guardado {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906948
+    m_Localized: Escena abierta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906949
+    m_Localized: "Ese archivo no es una escena v\xE1lida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906950
+    m_Localized: Ese archivo es demasiado grande
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906951
+    m_Localized: "Esa escena necesita un Matte Studio m\xE1s nuevo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906952
+    m_Localized: No se pudo guardar el archivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906953
+    m_Localized: No se pudo leer el archivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 256070973906954
+    m_Localized: No hay selector de archivos en este sistema
     m_Metadata:
       m_Items: []
   references:

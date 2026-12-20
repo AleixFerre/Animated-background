@@ -6,19 +6,25 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
-using UnityEngine.UI;
 
 /// <summary>
-/// Editor de escenas, primera versión. Se abre desde el menú (Tab › "Editor de escenas") y edita la escena
-/// tal como sale por la cámara virtual: la cámara no se mueve, se colocan piezas del catálogo
-/// (<see cref="PieceCatalog"/>) delante de ella.
+/// Editor de escenas. Se abre desde el menú (Tab › "Editor de escenas") y edita la escena tal como sale por
+/// la cámara virtual: piezas del catálogo (<see cref="PieceCatalog"/>) y la cámara del fondo.
 ///
-///   Clic                 elegir una pieza (clic en el vacío: ninguna)
-///   Arrastrar            moverla (a la misma distancia de la cámara)
+/// Piezas
+///   Clic                 elegir una (clic en el vacío: ninguna)      Esc     no elegir ninguna
+///   Arrastrar la pieza   moverla a la misma distancia de la cámara
+///   W / E / R            controles en pantalla para mover, girar o escalar (<see cref="SceneEditorGizmo"/>)
 ///   Rueda                acercarla / alejarla        Mayús + rueda   más grande / más pequeña
-///   Q / E                girarla                     Supr            borrarla
-///   Ctrl+D               duplicarla                  Ctrl+Z / Ctrl+Y deshacer / rehacer
-///   Ctrl+S               guardar                     Esc             no elegir ninguna
+///   Supr                 borrarla                    Ctrl+D          duplicarla
+/// Cámara (lo que se ve en la videollamada; se guarda con la escena)
+///   Botón derecho        mirar alrededor; con él pulsado, W A S D / Q E para moverla (Mayús: más rápido)
+///   Botón central        desplazarla                 Rueda sin pieza elegida: adelante / atrás
+///   Panel                campo de visión y "Encuadre inicial"
+/// Ctrl+Z / Ctrl+Y deshacer / rehacer, Ctrl+S guardar.
+/// Exportar / Importar: la escena como archivo .matte (<see cref="MattePackage"/>), en SceneEditorController.Files.cs.
+///
+/// La persona sale oculta mientras se edita (botón "Persona" para verla); al salir vuelve como estaba.
 ///
 /// La escena es un <see cref="SceneDoc"/> (solo datos). Se guarda como borrador en
 /// persistentDataPath/Drafts/draft.json cada 10 s si ha cambiado, al salir y con Ctrl+S, y se vuelve a
@@ -26,7 +32,7 @@ using UnityEngine.UI;
 /// La barra de capacidad es lo que ocupa ese JSON frente a <see cref="SceneDoc.MaxBytes"/>: llena, no
 /// deja añadir más piezas.
 /// </summary>
-public sealed class SceneEditorController : MonoBehaviour
+public sealed partial class SceneEditorController : MonoBehaviour
 {
     [SerializeField] PieceCatalog catalog;
     [SerializeField] Camera viewCamera;
@@ -35,19 +41,12 @@ public sealed class SceneEditorController : MonoBehaviour
 
     const int UndoSteps = 100;
     const float AutosaveSeconds = 10f;
-    // Varios pasos de rueda o de tecla seguidos son un solo paso de deshacer.
+    // Varios pasos de rueda, de tecla o de arrastre seguidos son un solo paso de deshacer.
     const float GestureMergeSeconds = 0.6f;
     const float MinDistance = 3f, MaxDistance = 900f;
     const float MinScale = 0.05f, MaxScale = 50f;
-    const float TurnDegrees = 15f;
-
-    // Colores de la marca (los mismos que ControlMenu).
-    static readonly Color Background = new Color32(0x14, 0x16, 0x1B, 0xFF);
-    static readonly Color Surface = new Color32(0x1E, 0x20, 0x27, 0xFF);
-    static readonly Color Accent = new Color32(0x8F, 0xF0, 0xC8, 0xFF);
-    static readonly Color TextColor = new Color32(0xE8, 0xE6, 0xE3, 0xFF);
-    static readonly Color PanelColor = new(Background.r, Background.g, Background.b, 0.88f);
-    static readonly Color FullColor = new Color32(0xF0, 0x8F, 0x8F, 0xFF);
+    // Cámara: grados por píxel al mirar, metros por píxel al desplazar, m/s al volar y metros por paso de rueda.
+    const float LookSpeed = 0.15f, PanSpeed = 0.05f, FlySpeed = 15f, DollyStep = 3f, FastFactor = 4f;
 
     static string DraftPath => Path.Combine(Application.persistentDataPath, "Drafts", "draft.json");
 
@@ -61,36 +60,42 @@ public sealed class SceneEditorController : MonoBehaviour
     string _gesture;
     float _gestureAt;
 
+    // Arrastrar una pieza por su cuerpo.
     bool _dragging, _dragMoved;
     string _dragBefore;
     Plane _dragPlane;
     Vector3 _dragOffset;
 
-    Font _font, _fontStrong;
-    RectTransform _canvas, _selection;
-    Image _capacityFill;
-    Text _capacityText;
-    readonly List<(Text label, Func<string> text)> _texts = new();
+    // Arrastrar un control en pantalla.
+    SceneEditorGizmo _gizmo;
+    string _gizmoBefore;
+    bool _gizmoMoved;
+
+    bool _personWasVisible;
 
     void Awake()
     {
-        _font = Resources.Load<Font>("Fonts/Inter-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        _fontStrong = Resources.Load<Font>("Fonts/Inter-SemiBold") ?? _font;
         _root = new GameObject("Pieces").transform;
         BuildInterface();
+        _gizmo = new SceneEditorGizmo(_canvas, ToCanvas);
         if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged += OnLanguageChanged;
     }
 
     void Start()
     {
+        // La persona tapa justo lo que se está colocando: oculta mientras se edita.
+        _personWasVisible = PersonCompositor.Visible;
+        PersonCompositor.Visible = false;
         LoadDraft();
         Rebuild();
+        ApplyCamera();
         RefreshCapacity();
     }
 
     void OnDestroy()
     {
         if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged -= OnLanguageChanged;
+        PersonCompositor.Visible = _personWasVisible;
         if (_dirty) SaveDraft();
     }
 
@@ -113,26 +118,69 @@ public sealed class SceneEditorController : MonoBehaviour
         if (ControlMenu.IsOpen)
         {
             _dragging = false;
+            _gizmo.EndDrag();
             return;
         }
+        HandleCamera();
         HandleMouse();
         HandleKeys();
     }
 
-    void LateUpdate() => UpdateSelectionFrame();
+    void LateUpdate()
+    {
+        UpdateSelectionFrame();
+        var mouse = Mouse.current;
+        Vector2? pointer = mouse != null && ScreenToCanvas(mouse.position.ReadValue()) is Vector2 p ? p : null;
+        _gizmo.Update(_selected >= 0 && !ControlMenu.IsOpen ? _pieces[_selected] : null, viewCamera, pointer);
+        RefreshToggles();
+    }
 
     void HandleMouse()
     {
         var mouse = Mouse.current;
         if (mouse == null) return;
         bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
-        bool inView = ViewportPoint(mouse.position.ReadValue(), out var viewport);
+        var screen = mouse.position.ReadValue();
+        bool inView = ViewportPoint(screen, out var viewport);
+        var ray = viewCamera.ViewportPointToRay(viewport);
+        var canvasPoint = ScreenToCanvas(screen) ?? Vector2.zero;
 
         if (mouse.leftButton.wasPressedThisFrame && !overUi && inView)
         {
-            Select(Pick(viewport));
-            if (_selected >= 0) BeginDrag(viewport);
+            if (_selected >= 0 && _gizmo.BeginDrag(_doc.pieces[_selected], ray, canvasPoint))
+            {
+                _gizmoBefore = _doc.ToJson();
+                _gizmoMoved = false;
+            }
+            else
+            {
+                Select(Pick(viewport));
+                if (_selected >= 0) BeginDrag(viewport);
+            }
         }
+
+        if (_gizmo.Dragging)
+        {
+            if (mouse.leftButton.isPressed)
+            {
+                var data = _doc.pieces[_selected];
+                _gizmo.Drag(data, ray, canvasPoint);
+                data.scale = Mathf.Clamp(data.scale, MinScale, MaxScale);
+                data.Round();
+                Apply(_selected);
+                _gizmoMoved = true;
+            }
+            else
+            {
+                _gizmo.EndDrag();
+                if (_gizmoMoved)
+                {
+                    Remember(_gizmoBefore);
+                    Changed();
+                }
+            }
+        }
+
         if (_dragging)
         {
             if (mouse.leftButton.isPressed) Drag(viewport);
@@ -140,11 +188,12 @@ public sealed class SceneEditorController : MonoBehaviour
         }
 
         float scroll = mouse.scroll.ReadValue().y;
-        if (_selected >= 0 && !_dragging && !overUi && inView && Mathf.Abs(scroll) > 0.01f)
+        if (!_dragging && !_gizmo.Dragging && !overUi && inView && Mathf.Abs(scroll) > 0.01f && !mouse.rightButton.isPressed)
         {
             float steps = Mathf.Sign(scroll);
-            var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.shiftKey.isPressed) Resize(Mathf.Pow(1.08f, steps));
+            bool shift = Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
+            if (_selected < 0) Dolly(steps * DollyStep * (shift ? FastFactor : 1f));
+            else if (shift) Resize(Mathf.Pow(1.08f, steps));
             else Push(Mathf.Pow(0.92f, steps));
         }
     }
@@ -153,6 +202,8 @@ public sealed class SceneEditorController : MonoBehaviour
     {
         var keyboard = Keyboard.current;
         if (keyboard == null) return;
+        // Con el botón derecho pulsado las letras mueven la cámara (HandleCamera).
+        if (Mouse.current != null && Mouse.current.rightButton.isPressed) return;
         bool ctrl = keyboard.ctrlKey.isPressed;
 
         if (ctrl && keyboard.zKey.wasPressedThisFrame)
@@ -165,9 +216,105 @@ public sealed class SceneEditorController : MonoBehaviour
         else if (ctrl && keyboard.dKey.wasPressedThisFrame) Duplicate();
         else if (keyboard.deleteKey.wasPressedThisFrame || keyboard.backspaceKey.wasPressedThisFrame) Delete();
         else if (keyboard.escapeKey.wasPressedThisFrame) Select(-1);
-        else if (!ctrl && keyboard.qKey.wasPressedThisFrame) Turn(-TurnDegrees);
-        else if (!ctrl && keyboard.eKey.wasPressedThisFrame) Turn(TurnDegrees);
+        else if (!ctrl && keyboard.wKey.wasPressedThisFrame) SetMode(SceneEditorGizmo.Mode.Move);
+        else if (!ctrl && keyboard.eKey.wasPressedThisFrame) SetMode(SceneEditorGizmo.Mode.Rotate);
+        else if (!ctrl && keyboard.rKey.wasPressedThisFrame) SetMode(SceneEditorGizmo.Mode.Scale);
     }
+
+    void SetMode(SceneEditorGizmo.Mode mode)
+    {
+        if (!_gizmo.Dragging) _gizmo.CurrentMode = mode;
+    }
+
+    // ---------- cámara ----------
+
+    void HandleCamera()
+    {
+        var mouse = Mouse.current;
+        var keyboard = Keyboard.current;
+        if (mouse == null || _dragging || _gizmo.Dragging) return;
+        bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+        bool inView = ViewportPoint(mouse.position.ReadValue(), out _);
+        var delta = mouse.delta.ReadValue();
+        bool fast = keyboard != null && keyboard.shiftKey.isPressed;
+
+        // Mirar (y volar) con el botón derecho; empieza solo si se pulsó sobre la escena.
+        if (mouse.rightButton.wasPressedThisFrame) _looking = !overUi && inView;
+        if (!mouse.rightButton.isPressed) _looking = false;
+        if (_looking)
+        {
+            var move = Vector3.zero;
+            if (keyboard != null)
+            {
+                if (keyboard.wKey.isPressed) move += Vector3.forward;
+                if (keyboard.sKey.isPressed) move += Vector3.back;
+                if (keyboard.dKey.isPressed) move += Vector3.right;
+                if (keyboard.aKey.isPressed) move += Vector3.left;
+                if (keyboard.eKey.isPressed) move += Vector3.up;
+                if (keyboard.qKey.isPressed) move += Vector3.down;
+            }
+            if (delta.sqrMagnitude > 0f || move.sqrMagnitude > 0f)
+                EditCamera(camera =>
+                {
+                    float pitch = Mathf.Clamp(SignedAngle(camera.rotation.x) - delta.y * LookSpeed, -89f, 89f);
+                    float yaw = camera.rotation.y + delta.x * LookSpeed;
+                    camera.rotation = new Vector3(pitch, yaw, 0f);
+                    camera.position += Quaternion.Euler(camera.rotation) * move *
+                                       (FlySpeed * (fast ? FastFactor : 1f) * Time.unscaledDeltaTime);
+                });
+        }
+
+        // Desplazar con el botón central.
+        if (mouse.middleButton.wasPressedThisFrame) _panning = !overUi && inView;
+        if (!mouse.middleButton.isPressed) _panning = false;
+        if (_panning && delta.sqrMagnitude > 0f)
+            EditCamera(camera =>
+            {
+                var rotation = Quaternion.Euler(camera.rotation);
+                camera.position -= (rotation * Vector3.right * delta.x + rotation * Vector3.up * delta.y) *
+                                   (PanSpeed * (fast ? FastFactor : 1f));
+            });
+    }
+
+    bool _looking, _panning;
+
+    void Dolly(float metres) =>
+        EditCamera(camera => camera.position += Quaternion.Euler(camera.rotation) * Vector3.forward * metres);
+
+    void SetFov(float fov)
+    {
+        if (Mathf.Abs(fov - _doc.camera.fov) < 0.05f) return;
+        EditCamera(camera => camera.fov = fov);
+    }
+
+    void ResetCamera() => EditCamera(camera =>
+    {
+        camera.position = Vector3.zero;
+        camera.rotation = Vector3.zero;
+        camera.fov = SceneCamera.DefaultFov;
+    }, "camera-reset");
+
+    void EditCamera(Action<SceneCamera> change, string gesture = "camera")
+    {
+        if (gesture != _gesture || Time.unscaledTime - _gestureAt > GestureMergeSeconds) Remember(_doc.ToJson());
+        _gesture = gesture;
+        _gestureAt = Time.unscaledTime;
+        change(_doc.camera);
+        _doc.camera.Round();
+        ApplyCamera();
+        Changed();
+    }
+
+    void ApplyCamera()
+    {
+        viewCamera.transform.SetPositionAndRotation(_doc.camera.position, Quaternion.Euler(_doc.camera.rotation));
+        viewCamera.fieldOfView = _doc.camera.fov;
+        RefreshFov();
+    }
+
+    static float SignedAngle(float degrees) => degrees > 180f ? degrees - 360f : degrees;
+
+    // ---------- elegir ----------
 
     // El ratón sobre la imagen de la escena, en coordenadas de la cámara (0..1). False si está fuera.
     bool ViewportPoint(Vector2 screen, out Vector2 viewport)
@@ -199,7 +346,7 @@ public sealed class SceneEditorController : MonoBehaviour
         return best;
     }
 
-    // ---------- cambios ----------
+    // ---------- cambios en piezas ----------
 
     void BeginDrag(Vector2 viewport)
     {
@@ -249,13 +396,6 @@ public sealed class SceneEditorController : MonoBehaviour
     {
         var data = _doc.pieces[_selected];
         Edit("resize", () => data.scale = Mathf.Clamp(data.scale * factor, MinScale, MaxScale));
-    }
-
-    void Turn(float degrees)
-    {
-        if (_selected < 0) return;
-        var data = _doc.pieces[_selected];
-        Edit("turn", () => data.rotation.y += degrees);
     }
 
     // Un cambio en la pieza elegida; los seguidos del mismo tipo son un solo paso de deshacer.
@@ -345,6 +485,7 @@ public sealed class SceneEditorController : MonoBehaviour
     void Restore(List<string> from, List<string> to)
     {
         _dragging = false;
+        _gizmo.EndDrag();
         _gesture = null;
         if (from.Count == 0) return;
         to.Add(_doc.ToJson());
@@ -354,6 +495,7 @@ public sealed class SceneEditorController : MonoBehaviour
         int selected = _selected;
         _doc = doc;
         Rebuild();
+        ApplyCamera();
         Select(selected < _pieces.Count ? selected : -1);
         Changed();
     }
@@ -445,243 +587,5 @@ public sealed class SceneEditorController : MonoBehaviour
     {
         SaveDraft();
         SceneSwitcher.ExitEditor();
-    }
-
-    // ---------- interfaz ----------
-
-    void RefreshCapacity()
-    {
-        if (_capacityFill == null) return;
-        float used = Mathf.Clamp01((float)_doc.SizeBytes / SceneDoc.MaxBytes);
-        _capacityFill.rectTransform.anchorMax = new Vector2(used, 1f);
-        _capacityFill.color = used >= 0.95f ? FullColor : Accent;
-        _capacityText.text = UiText.Get("editor.capacity", Mathf.CeilToInt(used * 100f));
-    }
-
-    // Recuadro menta alrededor de la pieza elegida (en la ventana, no en la videollamada).
-    void UpdateSelectionFrame()
-    {
-        Vector2 min = default, max = default;
-        bool show = _selected >= 0 && !ControlMenu.IsOpen && ScreenRect(_pieces[_selected], out min, out max);
-        _selection.gameObject.SetActive(show);
-        if (!show) return;
-        _selection.anchoredPosition = min;
-        _selection.sizeDelta = max - min;
-    }
-
-    // Lo que ocupa la pieza en el lienzo del editor (las esquinas de la caja de sus mallas, proyectadas).
-    bool ScreenRect(Transform piece, out Vector2 min, out Vector2 max)
-    {
-        min = new Vector2(float.MaxValue, float.MaxValue);
-        max = new Vector2(float.MinValue, float.MinValue);
-        bool any = false;
-        var corners = new Vector3[4];
-        preview.GetWorldCorners(corners);
-        foreach (var renderer in piece.GetComponentsInChildren<Renderer>())
-        {
-            if (renderer is not (MeshRenderer or SkinnedMeshRenderer)) continue;
-            var b = renderer.bounds;
-            for (int i = 0; i < 8; i++)
-            {
-                var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
-                var viewport = viewCamera.WorldToViewportPoint(corner);
-                if (viewport.z <= 0f) continue;
-                // Del punto en la cámara (0..1) a la imagen de la ventana y de ahí al lienzo del editor.
-                var screen = Vector3.Lerp(Vector3.Lerp(corners[0], corners[3], viewport.x),
-                    Vector3.Lerp(corners[1], corners[2], viewport.x), viewport.y);
-                if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas, screen, null, out var local)) continue;
-                min = Vector2.Min(min, local);
-                max = Vector2.Max(max, local);
-                any = true;
-            }
-        }
-        return any;
-    }
-
-    // Medidas en la resolución de referencia (960×540), como el menú.
-    const float PanelWidth = 212f, Pad = 10f, RowHeight = 24f, Gap = 4f;
-
-    void BuildInterface()
-    {
-        var canvasGo = new GameObject("Scene Editor UI");
-        canvasGo.transform.SetParent(transform, false);
-        var canvas = canvasGo.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 50; // debajo del menú (100)
-        var scaler = canvasGo.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(960f, 540f);
-        scaler.matchWidthOrHeight = 0.5f;
-        canvasGo.AddComponent<GraphicRaycaster>();
-        _canvas = (RectTransform)canvasGo.transform;
-
-        // Recuadro de la pieza elegida: cuatro rayas, sin bloquear el ratón.
-        _selection = NewRect("Selección", _canvas);
-        _selection.anchorMin = _selection.anchorMax = new Vector2(0.5f, 0.5f);
-        _selection.pivot = Vector2.zero;
-        for (int side = 0; side < 4; side++)
-        {
-            var line = NewRect("Borde", _selection);
-            bool vertical = side < 2;
-            line.anchorMin = vertical ? new Vector2(side, 0f) : new Vector2(0f, side - 2);
-            line.anchorMax = vertical ? new Vector2(side, 1f) : new Vector2(1f, side - 2);
-            line.sizeDelta = vertical ? new Vector2(2f, 0f) : new Vector2(0f, 2f);
-            var image = line.gameObject.AddComponent<Image>();
-            image.color = Accent;
-            image.raycastTarget = false;
-        }
-        _selection.gameObject.SetActive(false);
-
-        // Panel a la izquierda, de arriba abajo.
-        var panel = NewRect("Panel", _canvas);
-        panel.anchorMin = Vector2.zero;
-        panel.anchorMax = new Vector2(0f, 1f);
-        panel.pivot = new Vector2(0f, 0.5f);
-        panel.offsetMin = Vector2.zero;
-        panel.offsetMax = new Vector2(PanelWidth, 0f);
-        panel.gameObject.AddComponent<Image>().color = PanelColor;
-
-        float y = -Pad;
-        Localized(Label(Row(panel, ref y, 22f), "", 15, TextAnchor.MiddleLeft, Accent, strong: true),
-            () => UiText.Get("menu.scene_editor"));
-
-        // Barra de capacidad.
-        _capacityText = Label(Row(panel, ref y, 18f), "", 12, TextAnchor.MiddleLeft, TextColor);
-        var bar = Row(panel, ref y, 8f);
-        bar.gameObject.AddComponent<Image>().color = Surface;
-        var fill = NewRect("Lleno", bar);
-        fill.anchorMin = Vector2.zero;
-        fill.anchorMax = new Vector2(0f, 1f);
-        fill.offsetMin = fill.offsetMax = Vector2.zero;
-        _capacityFill = fill.gameObject.AddComponent<Image>();
-        _capacityFill.raycastTarget = false;
-
-        y -= 8f;
-        Heading(panel, ref y, () => UiText.Get("editor.pieces"));
-        if (catalog != null)
-        {
-            var grid = Grid(panel, ref y, catalog.pieces.Length, 2);
-            foreach (var piece in catalog.pieces)
-            {
-                var captured = piece;
-                Button(grid, () => PieceCatalog.DisplayName(captured), () => Add(captured));
-            }
-        }
-
-        y -= 8f;
-        var actions = Grid(panel, ref y, 6, 3);
-        Button(actions, () => UiText.Get("editor.undo"), Undo);
-        Button(actions, () => UiText.Get("editor.redo"), Redo);
-        Button(actions, () => UiText.Get("editor.duplicate"), Duplicate);
-        Button(actions, () => UiText.Get("editor.delete"), Delete);
-        Button(actions, () => UiText.Get("editor.save"), Save);
-        Button(actions, () => UiText.Get("editor.exit"), Exit);
-
-        // Teclas, abajo del panel.
-        var help = NewRect("Teclas", panel);
-        help.anchorMin = Vector2.zero;
-        help.anchorMax = new Vector2(1f, 0f);
-        help.pivot = new Vector2(0.5f, 0f);
-        help.offsetMin = new Vector2(Pad, Pad);
-        help.offsetMax = new Vector2(-Pad, Pad + 96f);
-        var helpText = Localized(Label(help, "", 11, TextAnchor.LowerLeft, TextColor), () => UiText.Get("editor.help"));
-        helpText.rectTransform.offsetMin = helpText.rectTransform.offsetMax = Vector2.zero;
-        helpText.lineSpacing = 1.15f;
-    }
-
-    // Una fila de todo el ancho del panel bajo la anterior.
-    static RectTransform Row(RectTransform panel, ref float y, float height)
-    {
-        var row = NewRect("Fila", panel);
-        row.anchorMin = new Vector2(0f, 1f);
-        row.anchorMax = new Vector2(1f, 1f);
-        row.pivot = new Vector2(0.5f, 1f);
-        row.offsetMin = new Vector2(Pad, y - height);
-        row.offsetMax = new Vector2(-Pad, y);
-        y -= height + Gap;
-        return row;
-    }
-
-    void Heading(RectTransform panel, ref float y, Func<string> text)
-    {
-        var label = Localized(Label(Row(panel, ref y, 18f), "", 11, TextAnchor.MiddleLeft, Accent, strong: true),
-            () => text().ToUpperInvariant());
-        label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-    }
-
-    static RectTransform Grid(RectTransform panel, ref float y, int count, int columns)
-    {
-        int rows = Mathf.CeilToInt(count / (float)columns);
-        var rect = Row(panel, ref y, rows * RowHeight + (rows - 1) * Gap);
-        var grid = rect.gameObject.AddComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2((PanelWidth - 2f * Pad - (columns - 1) * Gap) / columns, RowHeight);
-        grid.spacing = new Vector2(Gap, Gap);
-        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = columns;
-        return rect;
-    }
-
-    void Button(RectTransform parent, Func<string> text, Action onClick)
-    {
-        var box = NewRect("Botón", parent);
-        box.gameObject.AddComponent<Image>().color = Surface;
-        var hover = NewRect("Resalte", box);
-        hover.anchorMin = Vector2.zero;
-        hover.anchorMax = Vector2.one;
-        hover.offsetMin = hover.offsetMax = Vector2.zero;
-        var overlay = hover.gameObject.AddComponent<Image>();
-        overlay.color = Accent;
-        overlay.raycastTarget = false;
-        var label = Localized(Label(box, "", 12, TextAnchor.MiddleCenter, TextColor), text);
-        // Los nombres largos ("Flowering bush", según el idioma) se encogen en vez de partirse.
-        label.horizontalOverflow = HorizontalWrapMode.Overflow;
-        label.resizeTextForBestFit = true;
-        label.resizeTextMinSize = 8;
-        label.resizeTextMaxSize = 12;
-
-        var button = box.gameObject.AddComponent<UnityEngine.UI.Button>();
-        button.targetGraphic = overlay;
-        var colors = button.colors;
-        colors.normalColor = colors.selectedColor = new Color(1f, 1f, 1f, 0f);
-        colors.highlightedColor = new Color(1f, 1f, 1f, 0.14f);
-        colors.pressedColor = new Color(1f, 1f, 1f, 0.26f);
-        colors.fadeDuration = 0.08f;
-        button.colors = colors;
-        button.navigation = new Navigation { mode = Navigation.Mode.None };
-        button.onClick.AddListener(() => onClick());
-    }
-
-    Text Localized(Text label, Func<string> text)
-    {
-        label.text = text();
-        _texts.Add((label, text));
-        return label;
-    }
-
-    Text Label(RectTransform parent, string text, int size, TextAnchor alignment, Color color, bool strong = false)
-    {
-        var rect = NewRect("Texto", parent);
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = new Vector2(4f, 0f);
-        rect.offsetMax = new Vector2(-4f, 0f);
-        var label = rect.gameObject.AddComponent<Text>();
-        label.font = strong ? _fontStrong : _font;
-        label.fontSize = size;
-        label.alignment = alignment;
-        label.color = color;
-        label.raycastTarget = false;
-        label.supportRichText = true;
-        label.horizontalOverflow = HorizontalWrapMode.Wrap;
-        label.verticalOverflow = VerticalWrapMode.Overflow;
-        label.text = text;
-        return label;
-    }
-
-    static RectTransform NewRect(string name, Transform parent)
-    {
-        var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-        rect.SetParent(parent, false);
-        return rect;
     }
 }
