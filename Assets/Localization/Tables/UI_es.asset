@@ -106,6 +106,34 @@ MonoBehaviour:
     m_Localized: "Espa\xF1ol"
     m_Metadata:
       m_Items: []
+  - m_Id: 180388626432
+    m_Localized: "Al cerrar la ventana:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626433
+    m_Localized: Minimizar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626434
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626435
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626436
+    m_Localized: Mostrar Vivistage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626437
+    m_Localized: Salir de Vivistage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 180388626438
+    m_Localized: "Vivistage sigue funcionando. Para cerrarlo, abre el men\xFA (Tab) y elige Salir."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

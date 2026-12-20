@@ -51,6 +51,11 @@ Then pick **"Vivistage Camera"** as the camera in your video call app.
 Languages: English, Spanish, Portuguese (Brazil) and Simplified Chinese. Vivistage starts in your
 Windows language if it's one of these (English otherwise); change it at the top right of the menu.
 
+Closing the window (X or Alt+F4) only minimizes Vivistage, so your call keeps its camera. To quit,
+use **Quit** at the top right of the menu or the Vivistage icon in the notification area (click:
+show; right-click: Quit Vivistage). To make the X quit instead, change "When the window is closed"
+at the bottom of the menu.
+
 ### Verify your download
 
 Every GitHub Release lists the SHA-256 hash of each file in its release notes and in

@@ -11,7 +11,9 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Menú del programa, solo en su ventana (no sale en la videollamada): el fondo, con una miniatura
-/// por escena, y la cámara, con las cámaras de NVIDIA Broadcast y la persona de prueba.
+/// por escena, y la cámara, con las cámaras de NVIDIA Broadcast y la persona de prueba. Abajo, qué
+/// hace la X de la ventana (minimizar o salir, <see cref="CloseToBackground"/>) y arriba a la
+/// derecha, "Salir", que cierra Vivistage de verdad.
 ///
 ///   Tab o el botón "Menu"   abrir / cerrar
 ///   Esc                     cerrar
@@ -54,6 +56,7 @@ public sealed class ControlMenu : MonoBehaviour
     GameObject _panel;
     GameObject _openButton;
     RectTransform _openBox;
+    RectTransform _quitBox;
     RectTransform _cameraRow;
     RectTransform _toastBox;
     Text _cameraStatus;
@@ -65,6 +68,9 @@ public sealed class ControlMenu : MonoBehaviour
     readonly List<(Image frame, Text label)> _sceneCells = new();
     readonly List<(Image frame, Text label, BroadcastCameras.Device device)> _cameraButtons = new();
     readonly List<(Image frame, Text label, Locale locale)> _languageButtons = new();
+    readonly List<(Image frame, Text label, bool minimize)> _closeButtons = new();
+    // Botones cuyo ancho sigue a su texto, que cambia con el idioma.
+    readonly List<(LayoutElement box, Text label)> _fitted = new();
     // Textos que se vuelven a escribir al cambiar de idioma.
     readonly List<(Text label, Func<string> text)> _texts = new();
     // Lo que dice la línea de estado de las cámaras, para traducirla otra vez si cambia el idioma.
@@ -127,7 +133,9 @@ public sealed class ControlMenu : MonoBehaviour
     void OnLanguageChanged(Locale locale)
     {
         foreach (var (label, text) in _texts) label.text = text();
-        FitOpenButton();
+        FitToText(_openBox);
+        FitToText(_quitBox);
+        foreach (var (box, label) in _fitted) box.preferredWidth = label.preferredWidth + 24f;
         SetStatus(_statusKey, _statusArg);
         RebuildCameraButtons();
         RefreshLanguages();
@@ -312,7 +320,7 @@ public sealed class ControlMenu : MonoBehaviour
         _openBox = open;
         Localized(Label(open, "", 13, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("menu.open") + "  " + KeyHint("Tab"));
         Place(open, new Vector2(1f, 1f), new Vector2(-10f, -10f), new Vector2(0f, 28f));
-        FitOpenButton();
+        FitToText(open);
         AccentBar(open);
         AddButton(open.gameObject, () => SetOpen(true));
         _openButton = open.gameObject;
@@ -332,6 +340,15 @@ public sealed class ControlMenu : MonoBehaviour
         panel.anchorMax = Vector2.one;
         panel.offsetMin = panel.offsetMax = Vector2.zero;
         _panel = panel.gameObject;
+
+        // "Salir" en el sitio del botón "Menú" (que con el menú abierto no se ve): cierra Vivistage
+        // aunque la X solo minimice.
+        _quitBox = Box("Salir", panel, Surface);
+        Localized(Label(_quitBox, "", 13, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("app.quit"));
+        Place(_quitBox, new Vector2(1f, 1f), new Vector2(-10f, -10f), new Vector2(0f, 28f));
+        FitToText(_quitBox);
+        AccentBar(_quitBox);
+        AddButton(_quitBox.gameObject, CloseToBackground.Quit);
 
         // Marca arriba, alineada con el contenido.
         var brand = new GameObject("Marca", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -371,11 +388,52 @@ public sealed class ControlMenu : MonoBehaviour
         var footer = new GameObject("Teclas", typeof(RectTransform)).GetComponent<RectTransform>();
         footer.SetParent(panel, false);
         Place(footer, new Vector2(0.5f, 0f), new Vector2(0f, 10f), new Vector2(920f, 22f));
-        Localized(Label(footer, "", 12, TextAnchor.MiddleCenter, TextColor), () =>
+        Localized(Label(footer, "", 12, TextAnchor.MiddleRight, TextColor), () =>
             $"{KeyHint("Tab")} / {KeyHint("Esc")}  {UiText.Get("keys.close")}        " +
             $"{KeyHint("← →")}  {UiText.Get("keys.change_scene")}        {KeyHint("P")}  {UiText.Get("keys.toggle_person")}");
+        CloseSetting(footer);
 
         _panel.SetActive(false);
+    }
+
+    // En la fila de las teclas, a la izquierda: "Al cerrar la ventana: [Minimizar] [Salir]".
+    void CloseSetting(RectTransform footer)
+    {
+        var setting = new GameObject("Al cerrar", typeof(RectTransform)).GetComponent<RectTransform>();
+        setting.SetParent(footer, false);
+        setting.anchorMin = Vector2.zero;
+        setting.anchorMax = Vector2.one;
+        setting.offsetMin = setting.offsetMax = Vector2.zero;
+        var row = setting.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.spacing = 6f;
+        row.childAlignment = TextAnchor.MiddleLeft;
+        row.childControlWidth = row.childControlHeight = true;
+        row.childForceExpandWidth = false;
+        row.childForceExpandHeight = true;
+
+        Localized(Label(setting, "", 12, TextAnchor.MiddleLeft, TextColor), () => UiText.Get("close.label"));
+        foreach (bool minimize in new[] { true, false })
+        {
+            var box = Box(minimize ? "Minimizar" : "Salir", setting, Surface);
+            AddButton(box.gameObject, () =>
+            {
+                CloseToBackground.MinimizeOnClose = minimize;
+                RefreshCloseSetting();
+            });
+            var label = Localized(Label(box, "", 12, TextAnchor.MiddleCenter, TextColor),
+                () => UiText.Get(minimize ? "close.minimize" : "close.quit"));
+            var element = box.gameObject.AddComponent<LayoutElement>();
+            element.preferredWidth = label.preferredWidth + 24f;
+            _fitted.Add((element, label));
+            _closeButtons.Add((box.GetComponent<Image>(), label, minimize));
+        }
+        RefreshCloseSetting();
+    }
+
+    void RefreshCloseSetting()
+    {
+        bool minimize = CloseToBackground.MinimizeOnClose;
+        foreach (var (frame, label, option) in _closeButtons) Paint(frame, label, option == minimize);
     }
 
     // El nombre "Vivistage" es un SVG (solo los contornos de las letras, sin la fuente). Unity lo
@@ -451,11 +509,11 @@ public sealed class ControlMenu : MonoBehaviour
         label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
     }
 
-    // El ancho del botón "Menu" sigue al texto, que cambia con el idioma.
-    void FitOpenButton()
+    // El ancho de los botones "Menú" y "Salir" sigue al texto, que cambia con el idioma.
+    static void FitToText(RectTransform box)
     {
-        var label = _openBox.GetComponentInChildren<Text>();
-        _openBox.sizeDelta = new Vector2(label.preferredWidth + 30f, _openBox.sizeDelta.y);
+        var label = box.GetComponentInChildren<Text>();
+        box.sizeDelta = new Vector2(label.preferredWidth + 30f, box.sizeDelta.y);
     }
 
     // Idiomas arriba a la derecha, en la fila de la marca, cada uno con su nombre en su idioma
