@@ -173,8 +173,13 @@ public sealed class PersonCompositor : MonoBehaviour
     {
         var keyboard = Keyboard.current;
         if (keyboard != null && keyboard.pKey.wasPressedThisFrame) _visible = !_visible;
-        // Cargar una escena para la cámara; se vuelve a poner en marcha.
-        if (_camera != null && !_camera.isPlaying) _camera.Play();
+        // En reposo (IdleMode: nadie usa la cámara virtual) se suelta la webcam, que apaga su luz;
+        // al volver se abre otra vez. Cargar una escena también la para: se vuelve a poner en marcha.
+        if (_camera != null && _camera.isPlaying != IdleMode.Rendering)
+        {
+            if (IdleMode.Rendering) _camera.Play();
+            else _camera.Stop();
+        }
     }
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode) => FindSceneLighting();
