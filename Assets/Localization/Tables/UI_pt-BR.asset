@@ -30,28 +30,16 @@ MonoBehaviour:
     m_Localized: "C\xE2mera"
     m_Metadata:
       m_Items: []
-  - m_Id: 2595217410
-    m_Localized: "Procurando c\xE2meras no NVIDIA Broadcast\u2026"
-    m_Metadata:
-      m_Items: []
   - m_Id: 2599411712
-    m_Localized: "O NVIDIA Broadcast n\xE3o est\xE1 respondendo. Abra-o e reabra este menu para escolher uma c\xE2mera."
+    m_Localized: "Nenhuma c\xE2mera encontrada. Conecte uma e reabra este menu."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411713
-    m_Localized: "O NVIDIA Broadcast recorta voc\xEA da c\xE2mera selecionada."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2599411714
-    m_Localized: "O NVIDIA Broadcast n\xE3o aceitou o fundo verde."
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2599411715
-    m_Localized: "Mudando para {0}\u2026"
+    m_Localized: "O Vivistage recorta voc\xEA da c\xE2mera selecionada, neste computador."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411716
-    m_Localized: "O NVIDIA Broadcast n\xE3o conseguiu mudar para {0}."
+    m_Localized: "{0} n\xE3o est\xE1 mostrando imagem. Feche outros apps que a usam ou escolha outra c\xE2mera."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411717
@@ -72,10 +60,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2599411721
     m_Localized: menu
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2599411722
-    m_Localized: "O NVIDIA Broadcast n\xE3o est\xE1 respondendo. Abra-o para aparecer na cena."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411723

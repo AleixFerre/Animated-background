@@ -30,28 +30,16 @@ MonoBehaviour:
     m_Localized: Camera
     m_Metadata:
       m_Items: []
-  - m_Id: 2595217410
-    m_Localized: "Looking for cameras in NVIDIA Broadcast\u2026"
-    m_Metadata:
-      m_Items: []
   - m_Id: 2599411712
-    m_Localized: NVIDIA Broadcast isn't responding. Open it, then reopen this menu to pick a camera.
+    m_Localized: No camera found. Connect one, then reopen this menu.
     m_Metadata:
       m_Items: []
   - m_Id: 2599411713
-    m_Localized: NVIDIA Broadcast cuts you out of the selected camera.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2599411714
-    m_Localized: NVIDIA Broadcast didn't accept the green background.
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2599411715
-    m_Localized: "Switching to {0}\u2026"
+    m_Localized: Vivistage cuts you out of the selected camera, on this computer.
     m_Metadata:
       m_Items: []
   - m_Id: 2599411716
-    m_Localized: NVIDIA Broadcast couldn't switch to {0}.
+    m_Localized: "{0} isn't giving any image. Close other apps that use it, or pick another camera."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411717
@@ -72,10 +60,6 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 2599411721
     m_Localized: menu
-    m_Metadata:
-      m_Items: []
-  - m_Id: 2599411722
-    m_Localized: NVIDIA Broadcast isn't responding. Open it so you show up in the scene.
     m_Metadata:
       m_Items: []
   - m_Id: 2599411723
