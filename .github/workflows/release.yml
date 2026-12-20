@@ -166,6 +166,7 @@ jobs:
     environment: release
     permissions:
       contents: read
+      actions: write # to delete old caches
     steps:
       # The Unity image is large; make room on the runner by deleting big preinstalled SDKs we don't
       # use. (Removing apt packages too, as jlumbroso/free-disk-space does, took ~3 minutes.)
@@ -178,8 +179,13 @@ jobs:
       - uses: actions/checkout@v7
         with:
           lfs: true
-      # Reuse Unity's import cache between runs.
-      - uses: actions/cache@v6
+      # Reuse Unity's import cache (Library) between runs. A cold import takes 30-50 minutes, a warm
+      # one ~5. The repo has 10 GB of cache and each Library is 0.7-1.1 GB, so only main saves it and
+      # keeps just the newest per platform (see the end of this job): otherwise new caches push out
+      # the ones the next release needs. Other branches and tags read main's.
+      - name: Restore Unity's import cache
+        id: library
+        uses: actions/cache/restore@v6
         with:
           path: Library
           key: Library-${{ matrix.targetPlatform }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
@@ -196,6 +202,21 @@ jobs:
           buildsPath: build # -> build/<targetPlatform>/
           versioning: Custom
           version: ${{ needs.plan.outputs.version }}
+      - name: Save Unity's import cache (main only)
+        if: github.ref == 'refs/heads/main' && steps.library.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: Library
+          key: ${{ steps.library.outputs.cache-primary-key }}
+      - name: Delete this platform's older caches (main only)
+        if: github.ref == 'refs/heads/main' && steps.library.outputs.cache-hit != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREFIX: Library-${{ matrix.targetPlatform }}-
+          KEEP: ${{ steps.library.outputs.cache-primary-key }}
+        run: |
+          gh cache list -R "$GITHUB_REPOSITORY" --ref refs/heads/main --key "$PREFIX" --limit 100 --json id,key \
+            --jq ".[] | select(.key != env.KEEP) | .id" | xargs -r -n1 gh cache delete -R "$GITHUB_REPOSITORY"
       - if: matrix.targetPlatform == 'StandaloneWindows64'
         uses: actions/upload-artifact@v7
         with:
