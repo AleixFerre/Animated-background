@@ -54,6 +54,7 @@ public sealed class ControlMenu : MonoBehaviour
     GameObject _panel;
     GameObject _openButton;
     RectTransform _openBox;
+    RectTransform _editorBox;
     RectTransform _cameraRow;
     RectTransform _toastBox;
     Text _cameraStatus;
@@ -100,6 +101,9 @@ public sealed class ControlMenu : MonoBehaviour
         _instance._toastUntil = Time.unscaledTime + ToastSeconds;
     }
 
+    /// <summary>El menú está abierto (tapa la ventana).</summary>
+    public static bool IsOpen => _instance != null && _instance._panel.activeSelf;
+
     /// <summary>Una tecla en negrita para los avisos y la línea de teclas (el texto va siempre en blanco).</summary>
     public static string KeyHint(string key) => $"<b>{key}</b>";
 
@@ -128,6 +132,7 @@ public sealed class ControlMenu : MonoBehaviour
     {
         foreach (var (label, text) in _texts) label.text = text();
         FitOpenButton();
+        FitEditorButton();
         SetStatus(_statusKey, _statusArg);
         RebuildCameraButtons();
         RefreshLanguages();
@@ -195,6 +200,12 @@ public sealed class ControlMenu : MonoBehaviour
         int current = SceneManager.GetActiveScene().buildIndex;
         for (int i = 0; i < _sceneCells.Count; i++)
             Paint(_sceneCells[i].frame, _sceneCells[i].label, i == current);
+    }
+
+    void OpenEditor()
+    {
+        SetOpen(false);
+        SceneSwitcher.OpenEditor();
     }
 
     void PickScene(int buildIndex)
@@ -341,6 +352,12 @@ public sealed class ControlMenu : MonoBehaviour
         LanguageButtons(brand);
 
         Heading(panel, "Escena", () => UiText.Get("heading.scene"), -44f);
+        // Editor de escenas, a la derecha del encabezado de las escenas.
+        _editorBox = Box("Editor de escenas", panel, Surface);
+        Localized(Label(_editorBox, "", 12, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("menu.scene_editor"));
+        Place(_editorBox, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(0f, 24f));
+        FitEditorButton();
+        AddButton(_editorBox.gameObject, OpenEditor);
         var grid = new GameObject("Escenas", typeof(RectTransform)).GetComponent<RectTransform>();
         grid.SetParent(panel, false);
         Place(grid, new Vector2(0.5f, 1f), new Vector2(0f, -72f), new Vector2(ContentWidth, 2f * CellHeight + 12f));
@@ -457,6 +474,14 @@ public sealed class ControlMenu : MonoBehaviour
     {
         var label = _openBox.GetComponentInChildren<Text>();
         _openBox.sizeDelta = new Vector2(label.preferredWidth + 30f, _openBox.sizeDelta.y);
+    }
+
+    // El botón del editor va pegado al borde derecho del contenido; su ancho sigue al texto.
+    void FitEditorButton()
+    {
+        float width = _editorBox.GetComponentInChildren<Text>().preferredWidth + 28f;
+        _editorBox.sizeDelta = new Vector2(width, _editorBox.sizeDelta.y);
+        _editorBox.anchoredPosition = new Vector2((ContentWidth - width) * 0.5f, _editorBox.anchoredPosition.y);
     }
 
     // Idiomas arriba a la derecha, en la fila de la marca, cada uno con su nombre en su idioma
