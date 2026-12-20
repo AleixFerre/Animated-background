@@ -4,17 +4,13 @@ using UnityEngine;
 
 /// <summary>
 /// Pone en NVIDIA Broadcast la "Sustitución de fondo" por verde puro, que es lo que quita
-/// <see cref="PersonCompositor"/>. Broadcast solo acepta la ruta de una imagen, así que el programa
-/// la escribe él mismo (green-screen.png en Application.persistentDataPath) y se la da a través del
-/// servidor local de Broadcast (get_broadcast_state y set_effects, como <see cref="BroadcastCameras"/>).
-/// Si ya la tiene puesta no cambia nada.
+/// <see cref="PersonCompositor"/>. Broadcast solo acepta la ruta de una imagen: va incluida en la
+/// build (Assets/StreamingAssets/green-screen.png, 1×1 de verde 0,255,0, que Broadcast estira) y se
+/// la da a través del servidor local de Broadcast (get_broadcast_state y set_effects, como
+/// <see cref="BroadcastCameras"/>). Si ya la tiene puesta no cambia nada.
 /// </summary>
 public static class BroadcastGreenScreen
 {
-    // El color exacto que quita el shader (Resources/PersonComposite.shader). Al ser de un solo
-    // color, basta una imagen de 1×1: Broadcast la estira al tamaño de la cámara.
-    static readonly Color32 Green = new(0, 255, 0, 255);
-    const int Size = 1;
     const string FileName = "green-screen.png";
 
     [Serializable] class Replace { public bool enabled; public string imagePath; }
@@ -25,36 +21,19 @@ public static class BroadcastGreenScreen
     [Serializable] class SetResult { public SetState structuredContent; public bool isError; }
     [Serializable] class SetResponse { public SetResult result; }
 
-    /// <summary>Ruta absoluta de la imagen verde (la crea si no está o no es la buena).</summary>
-    public static string WriteImage()
-    {
-        string path = Path.GetFullPath(Path.Combine(Application.persistentDataPath, FileName));
-        var texture = new Texture2D(Size, Size, TextureFormat.RGBA32, false);
-        var pixels = new Color32[Size * Size];
-        Array.Fill(pixels, Green);
-        texture.SetPixels32(pixels);
-        byte[] png = texture.EncodeToPNG();
-        UnityEngine.Object.DestroyImmediate(texture);
-
-        if (!File.Exists(path) || !png.AsSpan().SequenceEqual(File.ReadAllBytes(path)))
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(path));
-            File.WriteAllBytes(path, png);
-        }
-        return path;
-    }
+    /// <summary>Ruta absoluta de la imagen verde que viene con el programa.</summary>
+    public static string ImagePath => Path.GetFullPath(Path.Combine(Application.streamingAssetsPath, FileName));
 
     /// <summary>
     /// Deja la sustitución de fondo de Broadcast en la imagen verde. `done` recibe true si ya estaba
-    /// o se ha podido poner, y false si Broadcast no responde o no la acepta.
+    /// o se ha podido poner, y false si falta la imagen o Broadcast no responde o no la acepta.
     /// </summary>
     public static void Apply(Action<bool> done)
     {
-        string path;
-        try { path = WriteImage(); }
-        catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+        string path = ImagePath;
+        if (!File.Exists(path))
         {
-            Debug.LogWarning($"BroadcastGreenScreen: no se ha podido escribir la imagen verde ({e.Message}).");
+            Debug.LogWarning($"BroadcastGreenScreen: falta la imagen verde ({path}).");
             done(false);
             return;
         }
