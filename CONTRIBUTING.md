@@ -38,9 +38,9 @@ Portuguese - Brazil (`pt-BR`) and Simplified Chinese (`zh-Hans`). Code reads the
 - **Add a language**: Edit > Project Settings > Localization > Locale Generator, add the locale,
   give it a column in the **UI** table and fill every key, including `language.name` (the language's
   name in that language, shown in the menu's language selector). Map the system language to it in
-  `VivistageLocaleSelector.cs`. If its script isn't covered by Inter (Latin, Greek, Cyrillic), add an
+  `MatteStudioLocaleSelector.cs`. If its script isn't covered by Inter (Latin, Greek, Cyrillic), add an
   OFL font for it as a fallback of Inter (font import settings > Fallback Font References).
-- **Don't translate**: the name Vivistage, the virtual camera name "Vivistage Camera" (users have to
+- **Don't translate**: the name Matte Studio, the virtual camera name "Matte Studio Camera" (users have to
   find that exact name in their call app), "NVIDIA Broadcast", and key names such as Tab, Esc or P.
 - **Chinese characters**: the Chinese font is a subset of Noto Sans SC (about 4,000 common
   characters). If a new Chinese text shows a blank where a character should be, rebuild the subset

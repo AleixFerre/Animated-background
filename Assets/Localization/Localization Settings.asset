@@ -198,7 +198,7 @@ MonoBehaviour:
       data:
         m_CommandLineArgument: -language=
     - rid: 3304097755887042839
-      type: {class: VivistageLocaleSelector, ns: , asm: Assembly-CSharp}
+      type: {class: MatteStudioLocaleSelector, ns: , asm: Assembly-CSharp}
       data: 
     - rid: 3304097755887042840
       type: {class: SpecificLocaleSelector, ns: UnityEngine.Localization.Settings, asm: Unity.Localization}

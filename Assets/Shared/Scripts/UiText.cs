@@ -9,7 +9,7 @@ using UnityEngine.Localization.Settings;
 /// del paquete Localization de Unity (Assets/Localization): inglés (el original), español,
 /// portugués de Brasil y chino simplificado. Cómo cambiar o añadir una traducción: CONTRIBUTING.md.
 ///
-/// El idioma al arrancar lo elige <see cref="VivistageLocaleSelector"/> (el último elegido en el menú
+/// El idioma al arrancar lo elige <see cref="MatteStudioLocaleSelector"/> (el último elegido en el menú
 /// o, si no, el del sistema); en el menú (<see cref="ControlMenu"/>) se cambia con <see cref="Choose"/>.
 /// El chino se pinta con Noto Sans SC, que Inter tiene de fuente de reserva (Resources/Fonts).
 /// </summary>
@@ -19,7 +19,7 @@ public static class UiText
     public const string Table = "UI";
 
     /// <summary>Clave de PlayerPrefs con el código del idioma elegido en el menú (p. ej. "pt-BR").</summary>
-    public const string LanguagePrefKey = "Vivistage.Language";
+    public const string LanguagePrefKey = "MatteStudio.Language";
 
     // Los textos se piden sin esperar: la primera vez termina de cargar la configuración y la tabla.
     static bool Ready()

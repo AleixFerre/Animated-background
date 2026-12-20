@@ -1,6 +1,6 @@
 # Release secrets
 
-`.github/workflows/release.yml` builds and publishes Vivistage. It needs a few secrets. This file
+`.github/workflows/release.yml` builds and publishes Matte Studio. It needs a few secrets. This file
 lists their names and how to get them. It never contains a value, and no value goes in the repo.
 
 ## How GitHub protects them
@@ -54,7 +54,7 @@ The commit message (for a merge, the merge commit) or the merged branch name cho
 - Betas of the same version count up: `1.2.4-beta.1`, `1.2.4-beta.2`, … until `1.2.4` ships.
 - The workflow creates the tag (`v1.2.4-beta.2`, `v1.2.4`) together with the GitHub Release.
 - The version is the same everywhere: installer, file names
-  (`Vivistage-1.2.4-beta.2-setup.exe`, `Vivistage-1.2.4-beta.2-portable.zip`), release title and
+  (`MatteStudio-1.2.4-beta.2-setup.exe`, `MatteStudio-1.2.4-beta.2-portable.zip`), release title and
   butler's `--userversion`. For a beta, Windows shows the installed version as 1.2.4.
 - Only one release runs at a time, so two quick pushes can't take the same version number.
 
@@ -67,8 +67,8 @@ git commit -m "Version 1.3 [release]"             # 1.3.0
 git commit -m "Typo in a comment [skip release]"  # nothing
 ```
 
-**itch.io:** stable builds go to `aleixferre/vivistage:windows` and betas to
-`aleixferre/vivistage:windows-beta`. The beta channel shows up as a second upload on the game page
+**itch.io:** stable builds go to `aleixferre/matte-studio:windows` and betas to
+`aleixferre/matte-studio:windows-beta`. The beta channel shows up as a second upload on the game page
 after the first beta push. To keep it out of sight, edit the game on itch.io, go to Uploads and
 hide that upload in its options. Butler keeps updating it either way.
 

@@ -2,7 +2,7 @@ Noto Sans SC
 Copyright 2014-2021 Adobe (http://www.adobe.com/).
 Source: https://github.com/notofonts/noto-cjk (Sans/SubsetOTF/SC/NotoSansSC-Regular.otf, version 2.004).
 
-NotoSansSC-Subset.otf is a Modified Version of that font: only the characters Vivistage can show
+NotoSansSC-Subset.otf is a Modified Version of that font: only the characters Matte Studio can show
 are kept (Tools/Fonts/subset_noto_sc.py). It is distributed under the same license, below.
 
 This Font Software is licensed under the SIL Open Font License,
