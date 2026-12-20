@@ -33,7 +33,7 @@ Only the latest release is supported.
 
 No accounts, no ads, no update checks and no analytics code. You can check all of this in the source:
 the camera is opened in `Assets/Shared/Scripts/PersonCompositor.cs` and the person is cut out in
-`PersonSegmenter.cs`, with a model that ships with the app (`SelfieSegmenter.onnx`).
+`PersonSegmenter.cs`, with a model that ships with the app (`RVM.onnx`).
 
 ### The Unity engine
 

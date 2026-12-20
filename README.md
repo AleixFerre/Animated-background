@@ -78,16 +78,16 @@ and itch.io ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
 
 ```
  webcam ──> Matte Studio (Unity, all on the GPU):
-              person segmentation (small neural network, 256x144)
-              + edge refinement with the full-resolution image
+              person cut-out (video matting neural network, 1280x720)
               + animated 3D scene + relight you
                                       │  shared memory
                                       v
             "Matte Studio Camera" virtual camera (DirectShow filter) ──> Teams / Zoom / Meet / ...
 ```
 
-The cut-out is [MediaPipe Selfie Segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter)
-(Google, Apache 2.0), run with Unity's Inference Engine on your graphics card. It only runs while
+The cut-out is [Robust Video Matting](https://github.com/PeterL1n/RobustVideoMatting) (v1.0.0, Apache 2.0;
+see [CREDITS.md](CREDITS.md#person-segmentation-model)), run with Unity's Inference Engine on your
+graphics card. It remembers the previous frames, so the edge (hair included) stays steady. It only runs while
 the scene is being drawn, once per new camera frame, and your video never leaves your computer.
 
 ## Privacy & security
@@ -115,7 +115,7 @@ Studio with C++). See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
 ## Credits
 
 Matte Studio uses CC0 and CC-BY 3.0 3D models and textures, the Inter and Noto Sans SC fonts, Unity Capture
-and Google's MediaPipe Selfie Segmentation model.
+and the Robust Video Matting model.
 Full list of authors, sources and licenses: [CREDITS.md](CREDITS.md).
 
 ## License
