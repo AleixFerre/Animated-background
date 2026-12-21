@@ -1555,7 +1555,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 529170827304964
-    m_Localized: "<b>PIEZAS</b>\n<b>Clic</b> elegir   <b>Esc</b> ninguna   <b>F</b> encuadrarla\n<b>Q W E R</b> mano / mover / girar / escalar\n<b>Z</b> centro / pivote   <b>X</b> local / global\n<b>Ctrl</b> al arrastrar: en pasos   <b>May\xFAs</b> + W: plano de la pantalla\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>C\xC1MARA</b>  (se guarda con la escena)\n<b>Alt + izquierdo</b> orbitar   <b>Bot\xF3n central</b> desplazar\n<b>Rueda</b> acercar   <b>Alt + derecho</b> arrastrar para acercar\n<b>Bot\xF3n derecho</b> mirar  + <b>W A S D Q E</b> volar\n    (rueda: velocidad, <b>May\xFAs</b> m\xE1s r\xE1pido)\n<b>Flechas</b> volar\n<b>P</b> persona   <b>C</b> cat\xE1logo\n<b>Ctrl+Z / Y</b> deshacer / rehacer   <b>Ctrl+S</b> guardar"
+    m_Localized: "<b>PIEZAS</b>\n<b>Clic</b> elegir   <b>Esc</b> ninguna   <b>F</b> encuadrarla\n<b>Q W E R</b> mano / mover / girar / escalar\n<b>Z</b> centro / pivote   <b>X</b> local / global\n<b>Ctrl</b> al arrastrar: en pasos   <b>May\xFAs</b> + W: plano de la pantalla\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>C\xC1MARA</b>  (se guarda con la escena)\n<b>Alt + izquierdo</b> orbitar   <b>Bot\xF3n central</b> desplazar\n<b>Rueda</b> acercar   <b>Alt + derecho</b> arrastrar para acercar\n<b>Bot\xF3n derecho</b> mirar  + <b>W A S D Q E</b> volar\n    (rueda: velocidad, <b>May\xFAs</b> m\xE1s r\xE1pido)\n<b>Flechas</b> volar\n<b>C</b> cat\xE1logo\n<b>Ctrl+Z / Y</b> deshacer / rehacer   <b>Ctrl+S</b> guardar"
     m_Metadata:
       m_Items: []
   references:

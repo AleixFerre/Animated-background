@@ -345,7 +345,7 @@ public sealed partial class SceneEditorController
         _pivotIcon = IconButton(tools, PivotIcon, () => $"{UiText.Get(PivotName)}  <b>Z</b>", TogglePivot).icon;
         _spaceIcon = IconButton(tools, SpaceIcon, () => $"{UiText.Get(SpaceName)}  <b>X</b>", ToggleSpace).icon;
 
-        // La cámara: campo de visión, volver al encuadre de siempre, la persona y animar; la ayuda, y salir.
+        // La cámara: campo de visión, volver al encuadre de siempre y animar; la ayuda, y salir.
         var view = Group(bar, 1f, -6f);
         var fov = Slot(view, 150f, 24f);
         var fovLabel = NewRect("Campo de visión", fov);
@@ -355,8 +355,6 @@ public sealed partial class SceneEditorController
         _fovText = Label(fovLabel, "", 11, TextAnchor.MiddleLeft, TextColor);
         _fovSlider = Slider(fov, SceneCamera.MinFov, SceneCamera.MaxFov, SetFov, split: 0.44f);
         IconButton(view, "Icons/ResetView", () => UiText.Get("editor.reset_view"), ResetCamera);
-        IconButton(view, "Icons/Person", () => $"{UiText.Get("editor.person")}  <b>P</b>",
-            () => PersonCompositor.Visible = !PersonCompositor.Visible, () => PersonCompositor.Visible);
         IconButton(view, "Icons/Animate", () => UiText.Get("editor.animate"),
             () => PieceAnimator.Paused = !PieceAnimator.Paused, () => !PieceAnimator.Paused);
         Separator(view);

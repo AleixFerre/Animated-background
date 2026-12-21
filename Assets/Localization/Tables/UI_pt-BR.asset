@@ -1555,7 +1555,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 529170827304964
-    m_Localized: "<b>PE\xC7AS</b>\n<b>Clique</b> escolher   <b>Esc</b> nenhuma   <b>F</b> enquadrar\n<b>Q W E R</b> m\xE3o / mover / girar / escala\n<b>Z</b> centro / piv\xF4   <b>X</b> local / global\n<b>Ctrl</b> ao arrastar: em passos   <b>Shift</b> + W: plano da tela\n<b>Del</b> excluir   <b>Ctrl+D</b> duplicar\n<b>C\xC2MERA</b>  (salva com a cena)\n<b>Alt + esquerdo</b> orbitar   <b>Bot\xE3o do meio</b> deslocar\n<b>Roda</b> zoom   <b>Alt + direito</b> arrastar para zoom\n<b>Bot\xE3o direito</b> olhar  + <b>W A S D Q E</b> voar\n    (roda: velocidade, <b>Shift</b> mais r\xE1pido)\n<b>Setas</b> voar\n<b>P</b> pessoa   <b>C</b> cat\xE1logo\n<b>Ctrl+Z / Y</b> desfazer / refazer   <b>Ctrl+S</b> salvar"
+    m_Localized: "<b>PE\xC7AS</b>\n<b>Clique</b> escolher   <b>Esc</b> nenhuma   <b>F</b> enquadrar\n<b>Q W E R</b> m\xE3o / mover / girar / escala\n<b>Z</b> centro / piv\xF4   <b>X</b> local / global\n<b>Ctrl</b> ao arrastar: em passos   <b>Shift</b> + W: plano da tela\n<b>Del</b> excluir   <b>Ctrl+D</b> duplicar\n<b>C\xC2MERA</b>  (salva com a cena)\n<b>Alt + esquerdo</b> orbitar   <b>Bot\xE3o do meio</b> deslocar\n<b>Roda</b> zoom   <b>Alt + direito</b> arrastar para zoom\n<b>Bot\xE3o direito</b> olhar  + <b>W A S D Q E</b> voar\n    (roda: velocidade, <b>Shift</b> mais r\xE1pido)\n<b>Setas</b> voar\n<b>C</b> cat\xE1logo\n<b>Ctrl+Z / Y</b> desfazer / refazer   <b>Ctrl+S</b> salvar"
     m_Metadata:
       m_Items: []
   references:

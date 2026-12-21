@@ -1555,7 +1555,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 529170827304964
-    m_Localized: "<b>PIECES</b>\n<b>Click</b> select   <b>Esc</b> none   <b>F</b> frame it\n<b>Q W E R</b> hand / move / rotate / scale\n<b>Z</b> center / pivot   <b>X</b> local / global\n<b>Ctrl</b> while dragging: in steps   <b>Shift</b> + W: screen plane\n<b>Del</b> delete   <b>Ctrl+D</b> duplicate\n<b>CAMERA</b>  (saved with the scene)\n<b>Alt + left</b> orbit   <b>Middle button</b> pan\n<b>Wheel</b> zoom   <b>Alt + right</b> drag to zoom\n<b>Right button</b> look  + <b>W A S D Q E</b> fly\n    (wheel: fly speed, <b>Shift</b> faster)\n<b>Arrows</b> fly\n<b>P</b> person   <b>C</b> catalog\n<b>Ctrl+Z / Y</b> undo / redo   <b>Ctrl+S</b> save"
+    m_Localized: "<b>PIECES</b>\n<b>Click</b> select   <b>Esc</b> none   <b>F</b> frame it\n<b>Q W E R</b> hand / move / rotate / scale\n<b>Z</b> center / pivot   <b>X</b> local / global\n<b>Ctrl</b> while dragging: in steps   <b>Shift</b> + W: screen plane\n<b>Del</b> delete   <b>Ctrl+D</b> duplicate\n<b>CAMERA</b>  (saved with the scene)\n<b>Alt + left</b> orbit   <b>Middle button</b> pan\n<b>Wheel</b> zoom   <b>Alt + right</b> drag to zoom\n<b>Right button</b> look  + <b>W A S D Q E</b> fly\n    (wheel: fly speed, <b>Shift</b> faster)\n<b>Arrows</b> fly\n<b>C</b> catalog\n<b>Ctrl+Z / Y</b> undo / redo   <b>Ctrl+S</b> save"
     m_Metadata:
       m_Items: []
   references:
