@@ -109,7 +109,7 @@ by Device Lab; all via Poly Pizza, licensed under CC-BY 3.0 (https://creativecom
 ## Scene editor catalog
 
 Pieces of the scene editor's catalog that don't come from the backgrounds above: low-poly models by
-[Quaternius](https://quaternius.com), downloaded from Poly Pizza, all CC0 1.0. They were converted to FBX
+[Quaternius](https://quaternius.com) (and the TV by [Kenney](https://kenney.nl)), downloaded from Poly Pizza, all CC0 1.0. They were converted to FBX
 (skeletons left in rest pose, meshes merged, base moved to the origin) and scaled to real-world size;
 their shape is unchanged. Per-file list with links: `Assets/SceneEditor/Art/CREDITS.md`.
 
@@ -153,7 +153,7 @@ their shape is unchanged. Per-file list with links: `Assets/SceneEditor/Art/CRED
 | Round rug (Round Rug) | Quaternius | https://poly.pizza/m/ZYBzMHnSbM | CC0 1.0 |
 | Rug (Rug) | Quaternius | https://poly.pizza/m/7H5qKjuxVY | CC0 1.0 |
 | Radio (Radio) | Quaternius | https://poly.pizza/m/TPqvwkyWdV | CC0 1.0 |
-| TV (TV) | Quaternius | https://poly.pizza/m/mBGTVozH1u | CC0 1.0 |
+| TV (Television) | Kenney | https://poly.pizza/m/9trLeWoBek | CC0 1.0 |
 | Stone arch (Arch Round) | Quaternius | https://poly.pizza/m/B9QABewqLv | CC0 1.0 |
 | Column (Column) | Quaternius | https://poly.pizza/m/wLubNpOTX4 | CC0 1.0 |
 | Round column (Column Round) | Quaternius | https://poly.pizza/m/n8ZvVFcJhl | CC0 1.0 |

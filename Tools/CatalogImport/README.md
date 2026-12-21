@@ -1,6 +1,6 @@
 # Importar piezas al catálogo del editor
 
-Las piezas del catálogo que no salen de los fondos son modelos **CC0 de Quaternius** descargados de
+Las piezas del catálogo que no salen de los fondos son modelos **CC0 de Quaternius** (y la TV, de Kenney) descargados de
 [Poly Pizza](https://poly.pizza), todos del mismo estilo low-poly. Aquí no se modela nada: solo se convierten y se
 escalan a su tamaño real.
 
@@ -10,7 +10,7 @@ escalan a su tamaño real.
 - `download.py <carpeta>`: baja el GLB de cada pieza (despacio: Poly Pizza corta si se le piden muchas seguidas).
 - `convert.py`: en Blender, siempre headless, pasa cada GLB a `Assets/SceneEditor/Art/<Categoría>/<Nombre>.fbx`:
   esqueletos en reposo y sin animación, una sola malla, base en el origen y media vuelta para que mire a la cámara
-  (los GLB miran hacia +Z, que en Unity es de espaldas al editor). No cambia la forma.
+  (los GLB miran hacia +Z, que en Unity es de espaldas al editor; los de `FACING_CAMERA` ya miran hacia -Z). No cambia la forma.
 - `emit.py`: escribe las piezas en `SceneEditorSceneBuilder.cs` y sus textos en `SceneEditorStrings.cs` (entre las
   marcas `BEGIN/END Tools/CatalogImport`) y los créditos en `Assets/SceneEditor/Art/CREDITS.md` y `CREDITS.md`.
 

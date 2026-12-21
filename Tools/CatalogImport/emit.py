@@ -3,7 +3,7 @@ traducciones y los créditos. Uso: python Tools/CatalogImport/emit.py
 """
 import json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from pieces import PIECES, CATEGORIES, MODELS
+from pieces import PIECES, CATEGORIES, MODELS, AUTHORS
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
@@ -36,15 +36,15 @@ for pid, (title, en, es, pt, zh, (measure, metres)) in PIECES.items():
     last = cat
     builder.append(f'FromArt({cs(pid)}, {cs(en)}, "{pascal(cat)}/{pascal(slug)}", "{measure}", {metres}f),')
     strings.append("new[] { " + ", ".join(cs(x) for x in ("piece." + pid, en, es, pt, zh)) + " },")
-    credits.append(f"| `{pascal(cat)}/{pascal(slug)}.fbx` | {title} | Quaternius | https://poly.pizza/m/{MODELS[pid]} | CC0 1.0 |")
+    credits.append(f"| `{pascal(cat)}/{pascal(slug)}.fbx` | {title} | {AUTHORS.get(pid, 'Quaternius')} | https://poly.pizza/m/{MODELS[pid]} | CC0 1.0 |")
 
 replace_block(os.path.join(ROOT, "Assets/SceneEditor/Editor/SceneEditorSceneBuilder.cs"), builder, " " * 12)
 replace_block(os.path.join(ROOT, "Assets/SceneEditor/Editor/SceneEditorStrings.cs"), strings, " " * 8)
 
 header = """# Créditos de los assets del catálogo del editor
 
-Modelos descargados de [Poly Pizza](https://poly.pizza) en glTF, todos de **Quaternius** con licencia **CC0 1.0**
-(dominio público: no exige atribución, pero se le acredita igual). `Tools/CatalogImport/convert.py` los pasa a FBX
+Modelos descargados de [Poly Pizza](https://poly.pizza) en glTF, de **Quaternius** (y alguno de **Kenney**) con
+licencia **CC0 1.0** (dominio público: no exige atribución, pero se les acredita igual). `Tools/CatalogImport/convert.py` los pasa a FBX
 con Blender sin cambiar su forma: deja los esqueletos en reposo y sin animación, une las mallas en una y pone la base
 en el origen. El builder del editor solo los escala a su tamaño real. Los generan `Tools/CatalogImport` (ver su
 README): no editar a mano.
@@ -55,7 +55,7 @@ README): no editar a mano.
 open(os.path.join(ROOT, "Assets/SceneEditor/Art/CREDITS.md"), "w", encoding="utf-8", newline="\n").write(header + "\n".join(credits) + "\n")
 # Resumen en el CREDITS.md general (en inglés): una fila por pieza, con su enlace.
 summary = [ "| Model | Author | Source | License |", "|---|---|---|---|" ] + [
-    f"| {PIECES[pid][1]} ({PIECES[pid][0]}) | Quaternius | https://poly.pizza/m/{MODELS[pid]} | CC0 1.0 |" for pid in PIECES]
+    f"| {PIECES[pid][1]} ({PIECES[pid][0]}) | {AUTHORS.get(pid, 'Quaternius')} | https://poly.pizza/m/{MODELS[pid]} | CC0 1.0 |" for pid in PIECES]
 root = os.path.join(ROOT, "CREDITS.md")
 text = open(root, encoding="utf-8").read()
 a, b = text.index("<!-- BEGIN Tools/CatalogImport -->\n") + len("<!-- BEGIN Tools/CatalogImport -->\n"), text.index("<!-- END Tools/CatalogImport -->")

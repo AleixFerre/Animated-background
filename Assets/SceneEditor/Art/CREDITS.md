@@ -1,7 +1,7 @@
 # Créditos de los assets del catálogo del editor
 
-Modelos descargados de [Poly Pizza](https://poly.pizza) en glTF, todos de **Quaternius** con licencia **CC0 1.0**
-(dominio público: no exige atribución, pero se le acredita igual). `Tools/CatalogImport/convert.py` los pasa a FBX
+Modelos descargados de [Poly Pizza](https://poly.pizza) en glTF, de **Quaternius** (y alguno de **Kenney**) con
+licencia **CC0 1.0** (dominio público: no exige atribución, pero se les acredita igual). `Tools/CatalogImport/convert.py` los pasa a FBX
 con Blender sin cambiar su forma: deja los esqueletos en reposo y sin animación, une las mallas en una y pone la base
 en el origen. El builder del editor solo los escala a su tamaño real. Los generan `Tools/CatalogImport` (ver su
 README): no editar a mano.
@@ -45,7 +45,7 @@ README): no editar a mano.
 | `Home/RugRound.fbx` | Round Rug | Quaternius | https://poly.pizza/m/ZYBzMHnSbM | CC0 1.0 |
 | `Home/Rug.fbx` | Rug | Quaternius | https://poly.pizza/m/7H5qKjuxVY | CC0 1.0 |
 | `Home/Radio.fbx` | Radio | Quaternius | https://poly.pizza/m/TPqvwkyWdV | CC0 1.0 |
-| `Home/Tv.fbx` | TV | Quaternius | https://poly.pizza/m/mBGTVozH1u | CC0 1.0 |
+| `Home/Tv.fbx` | Television | Kenney | https://poly.pizza/m/9trLeWoBek | CC0 1.0 |
 | `Build/Arch.fbx` | Arch Round | Quaternius | https://poly.pizza/m/B9QABewqLv | CC0 1.0 |
 | `Build/Column.fbx` | Column | Quaternius | https://poly.pizza/m/wLubNpOTX4 | CC0 1.0 |
 | `Build/ColumnRound.fbx` | Column Round | Quaternius | https://poly.pizza/m/n8ZvVFcJhl | CC0 1.0 |
