@@ -232,11 +232,10 @@ their shape is unchanged. Per-file list with links: `Assets/SceneEditor/Art/CRED
 
 ## Test person
 
-The "Test person" image (`Assets/Shared/Resources/TestPerson.png`) was rendered in Blender for this
-project from the MakeHuman CC0 assets (base mesh, targets, skin, hair, eyebrows, eyelashes, eyes and
-clothes), using the [MakeHuman system assets pack](https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip)
-and the base mesh and targets from the [MPFB add-on](https://extensions.blender.org/add-ons/mpfb/).
-License: CC0. The script is `Tools/TestPerson/render_test_person.py`.
+The "Test person" image (`Assets/Shared/Resources/TestPerson.png`) is an illustration from
+[**Avataaars**](https://avataaars.com/) by Pablo Stanley (free for personal and commercial use), generated
+with [DiceBear](https://www.dicebear.com/styles/avataaars/) and rendered on green by
+`Tools/TestPerson/render_test_person.py` from `Tools/TestPerson/TestPerson.svg`.
 
 ## Person segmentation model
 

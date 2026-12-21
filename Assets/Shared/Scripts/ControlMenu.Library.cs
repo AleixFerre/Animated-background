@@ -5,8 +5,9 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // La Biblioteca, la primera sección del estudio (ver ControlMenu.cs):
-//   - arriba, lo que sale ahora en la llamada: su imagen en directo, el nombre, anterior / siguiente, mostrar a la
-//     persona y la cámara (que lleva a la sección Cámara);
+//   - en la cabecera, buscar en el Workshop y "Nueva escena" (abre el editor de escenas con una en blanco; las
+//     propias se abren con "Editar" en su tarjeta);
+//   - arriba, lo que sale ahora en la llamada: su imagen en directo, el nombre de la escena y la cámara que se usa;
 //   - debajo, todos los fondos en una sola rejilla, con filtros: los de Matte Studio, "Mis escenas" (Usar, Editar,
 //     Publicar) y los bajados del Workshop (Usar, Actualizar si hay versión nueva, Quitar), y un campo para buscar por
 //     nombre.
@@ -32,14 +33,11 @@ public sealed partial class ControlMenu
     // "Ahora en la llamada"
     RawImage _livePicture;
     RectTransform _onAir;
-    Text _liveName;
-    GameObject _stepButtons;
-    (Image frame, Text label) _personButton, _cameraButton;
-    bool _personShown;
+    Text _liveName, _liveCamera;
 
     void BuildLibrary(RectTransform root)
     {
-        var actions = SectionHeader(root, () => UiText.Get("nav.library"), () => UiText.Get("library.subtitle"));
+        var actions = SectionHeader(root, () => UiText.Get("nav.library"));
         LocalizedButton(actions, () => UiText.Get("library.search_workshop"), () => ShowSection(Section.Workshop));
         LocalizedButton(actions, () => "+  " + UiText.Get("menu.new_scene"), NewScene, accent: true);
 
@@ -94,33 +92,25 @@ public sealed partial class ControlMenu
         info.offsetMin = new Vector2(8f + pictureWidth + 18f, 8f);
         info.offsetMax = new Vector2(-14f, -10f);
 
-        Eyebrow(Strip(info, "Encabezado", 0f, 14f), () => UiText.Get("library.now"));
-        _liveName = Label(Strip(info, "Nombre", 16f, 24f), "", 18, TextAnchor.MiddleLeft, TextColor, strong: true);
+        // Centrado en alto junto a la imagen: el encabezado, el nombre de la escena y la cámara (con su icono).
+        const float top = 22f;
+        Eyebrow(Strip(info, "Encabezado", top, 14f), () => UiText.Get("library.now"));
+        _liveName = Label(Strip(info, "Nombre", top + 18f, 26f), "", 20, TextAnchor.MiddleLeft, TextColor, strong: true);
         _liveName.rectTransform.offsetMin = _liveName.rectTransform.offsetMax = Vector2.zero;
         _liveName.supportRichText = false; // títulos de otras personas
-        var subtitle = Localized(Label(Strip(info, "Cámara virtual", 40f, 14f), "", 11, TextAnchor.MiddleLeft, Muted),
-            () => UiText.Get("library.virtual_camera"));
-        subtitle.rectTransform.offsetMin = subtitle.rectTransform.offsetMax = Vector2.zero;
 
-        var buttons = Row(Strip(info, "Botones", 60f, 24f), "Botones", TextAnchor.MiddleLeft);
-        var step = new GameObject("Anterior y siguiente", typeof(RectTransform)).GetComponent<RectTransform>();
-        step.SetParent(buttons, false);
-        var stepRow = step.gameObject.AddComponent<HorizontalLayoutGroup>();
-        stepRow.spacing = 6f;
-        stepRow.childControlWidth = stepRow.childControlHeight = true;
-        stepRow.childForceExpandWidth = false;
-        stepRow.childForceExpandHeight = true;
-        step.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
-        LocalizedButton(step, () => "‹  " + UiText.Get("library.previous"), () => SceneSwitcher.Next(-1), color: ButtonColor);
-        LocalizedButton(step, () => UiText.Get("library.next") + "  ›", () => SceneSwitcher.Next(+1), color: ButtonColor);
-        _stepButtons = step.gameObject;
-        _personButton = RowButton(buttons, "", TogglePerson, color: ButtonColor);
-        _cameraButton = RowButton(buttons, "", () => ShowSection(Section.Camera), color: ButtonColor);
-
-        var keys = Localized(Label(Strip(info, "Teclas", 90f, 14f), "", 10, TextAnchor.MiddleLeft, Muted), () =>
-            $"{KeyHint("← →")}  {UiText.Get("keys.change_scene")}      {KeyHint("P")}  {UiText.Get("keys.toggle_person")}      " +
-            $"{KeyHint("Tab")}  {UiText.Get("keys.hide_studio")}");
-        keys.rectTransform.offsetMin = keys.rectTransform.offsetMax = Vector2.zero;
+        var cameraRow = Strip(info, "Cámara", top + 48f, 16f);
+        var icon = new GameObject("Icono", typeof(RectTransform)).GetComponent<RectTransform>();
+        icon.SetParent(cameraRow, false);
+        Place(icon, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(14f, 14f));
+        var iconImage = icon.gameObject.AddComponent<RawImage>();
+        iconImage.texture = Resources.Load<Texture2D>("Icons/Video");
+        iconImage.color = Muted;
+        iconImage.raycastTarget = false;
+        _liveCamera = Label(cameraRow, "", 12, TextAnchor.MiddleLeft, Muted);
+        _liveCamera.rectTransform.offsetMin = new Vector2(20f, 0f);
+        _liveCamera.rectTransform.offsetMax = Vector2.zero;
+        _liveCamera.supportRichText = false; // nombres de dispositivos
     }
 
     void OpenLibrary()
@@ -161,25 +151,27 @@ public sealed partial class ControlMenu
         _communityThumbnails.Clear();
     }
 
-    // Cada frame con la Biblioteca a la vista: la imagen en directo (la cámara de la escena cambia con la escena) y el
-    // botón de la persona, que también cambia con la tecla P.
+    // Cada frame con la Biblioteca a la vista: la imagen en directo (la cámara de la escena cambia con la escena) y la
+    // cámara que se usa (puede fallar o cambiar mientras tanto).
     void UpdateLibrary()
     {
         var output = Supersampler.LiveOutput;
         if (_livePicture.texture != output) _livePicture.texture = output;
         _livePicture.color = output != null ? Color.white : Background;
-        if (_personShown != PersonCompositor.Visible) RefreshPersonButton();
+        string camera = CurrentCameraName();
+        if (_liveCamera.text != camera) _liveCamera.text = camera;
     }
 
     void RefreshLiveInfo()
     {
         _liveName.text = CurrentSceneTitle();
-        _stepButtons.SetActive(!SceneSwitcher.InEditor); // en el editor las flechas mueven la escena, no cambian de fondo
-        RefreshPersonButton();
-        string camera = PersonCompositor.UsingTestPerson ? UiText.Get("camera.test_person")
-            : PersonCompositor.CameraName ?? UiText.Get("library.no_camera");
-        SetButtonText(_cameraButton, camera + "  ›");
+        _liveCamera.text = CurrentCameraName();
     }
+
+    static string CurrentCameraName() =>
+        PersonCompositor.UsingNoCamera ? UiText.Get("library.no_camera")
+        : PersonCompositor.UsingTestPerson ? UiText.Get("camera.test_person")
+        : PersonCompositor.CameraName ?? UiText.Get("library.no_camera");
 
     static string CurrentSceneTitle()
     {
@@ -190,19 +182,6 @@ public sealed partial class ControlMenu
         }
         int index = SceneManager.GetActiveScene().buildIndex;
         return index >= 0 && index < SceneSwitcher.SceneCount ? SceneSwitcher.DisplayName(index) : "";
-    }
-
-    void TogglePerson()
-    {
-        PersonCompositor.Visible = !PersonCompositor.Visible;
-        RefreshPersonButton();
-    }
-
-    void RefreshPersonButton()
-    {
-        _personShown = PersonCompositor.Visible;
-        SetButtonText(_personButton, UiText.Get(_personShown ? "library.person_on" : "library.person_off"));
-        _personButton.label.color = _personShown ? Accent : TextColor;
     }
 
     static void SetButtonText((Image frame, Text label) button, string text)

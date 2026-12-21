@@ -36,7 +36,7 @@ using UnityEngine.Localization.Settings;
 /// Ctrl+Z / Ctrl+Y deshacer / rehacer, Ctrl+S guardar.
 /// Exportar / Importar: la escena como archivo .matte (<see cref="MattePackage"/>), en SceneEditorController.Files.cs.
 ///
-/// La persona sale oculta mientras se edita (botón "Persona" para verla); al salir vuelve como estaba.
+/// La persona sale oculta mientras se edita (tapa lo que se coloca); al salir vuelve como estaba.
 ///
 /// La escena es un <see cref="SceneDoc"/> (solo datos). Se guarda en "Mis escenas", con su miniatura, cada 10 s si
 /// ha cambiado, al salir y con Ctrl+S. Deshacer guarda una copia del JSON antes de cada cambio (hasta 100).

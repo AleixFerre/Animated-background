@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// La sección Cámara del estudio (ver ControlMenu.cs): a la izquierda las webcams del ordenador (las da Unity al
-// momento) y la persona de prueba, con una línea que dice si la elegida da imagen; a la derecha la imagen que sale por
-// la cámara virtual y "Mostrar a la persona" (tecla P).
+// La sección Cámara del estudio (ver ControlMenu.cs): a la izquierda de dónde sale la persona: las webcams del
+// ordenador (las da Unity al momento), la persona de prueba y "Sin cámara" (solo el fondo: la webcam se cierra), con
+// una línea que avisa si no hay cámara o la elegida no da imagen; a la derecha, la imagen que sale por la cámara
+// virtual.
 public sealed partial class ControlMenu
 {
     static readonly Color SelectedRow = new Color32(0x1F, 0x2A, 0x27, 0xFF);
@@ -13,16 +14,17 @@ public sealed partial class ControlMenu
     RectTransform _cameraList;
     Text _cameraStatus;
     RawImage _cameraPicture;
-    (Image frame, Text label) _showPersonButton;
     string[] _cameras = Array.Empty<string>();
-    readonly List<(Image frame, Image dot, string name)> _cameraRows = new(); // name null: persona de prueba
+    // La fuente de cada fila: una webcam, la persona de prueba o ninguna.
+    enum Source { Webcam, TestPerson, None }
+    readonly List<(Image frame, Image dot, Source source, string name)> _cameraRows = new();
     // Lo que dice la línea de estado, para traducirla otra vez si cambia el idioma.
     string _statusKey;
     object _statusArg;
 
     void BuildCamera(RectTransform root)
     {
-        SectionHeader(root, () => UiText.Get("nav.camera"), () => UiText.Get("camera.subtitle"));
+        SectionHeader(root, () => UiText.Get("nav.camera"));
         float top = HeaderHeight + 10f;
 
         // Izquierda: de dónde sale la persona.
@@ -47,7 +49,7 @@ public sealed partial class ControlMenu
         _cameraStatus = Label(status, "", 11, TextAnchor.LowerLeft, Muted);
         _cameraStatus.horizontalOverflow = HorizontalWrapMode.Wrap;
 
-        // Derecha: lo que sale y la persona.
+        // Derecha: lo que sale por la cámara virtual.
         var right = Fill(root, "Imagen", top, 0f);
         right.anchorMin = new Vector2(0.5f, 0f);
         var preview = Box("En directo", right, Background);
@@ -59,50 +61,21 @@ public sealed partial class ControlMenu
         fitter.aspectMode = AspectRatioFitter.AspectMode.WidthControlsHeight;
         fitter.aspectRatio = 16f / 9f;
         _cameraPicture = LivePicture(preview);
-
-        var person = new GameObject("Persona", typeof(RectTransform)).GetComponent<RectTransform>();
-        person.SetParent(right, false);
-        person.anchorMin = Vector2.zero;
-        person.anchorMax = new Vector2(1f, 0f);
-        person.pivot = new Vector2(0.5f, 0f);
-        person.offsetMin = Vector2.zero;
-        person.offsetMax = new Vector2(0f, 58f);
-        var controls = SettingRow(person, () => UiText.Get("camera.show_person"), () => UiText.Get("camera.show_person_hint"));
-        _showPersonButton = RowButton(controls, "", TogglePersonSetting, color: ButtonColor);
     }
 
-    void OpenCamera()
-    {
-        RefreshCameras();
-        RefreshShowPerson();
-    }
+    void OpenCamera() => RefreshCameras();
 
     void UpdateCamera()
     {
         var output = Supersampler.LiveOutput;
         if (_cameraPicture.texture != output) _cameraPicture.texture = output;
         _cameraPicture.color = output != null ? Color.white : Background;
-        if (_personShown != PersonCompositor.Visible) RefreshShowPerson();
     }
 
     void CameraLanguageChanged()
     {
         SetStatus(_statusKey, _statusArg);
         RebuildCameraRows();
-        RefreshShowPerson();
-    }
-
-    void TogglePersonSetting()
-    {
-        PersonCompositor.Visible = !PersonCompositor.Visible;
-        RefreshShowPerson();
-    }
-
-    void RefreshShowPerson()
-    {
-        _personShown = PersonCompositor.Visible;
-        SetButtonText(_showPersonButton, UiText.Get(_personShown ? "settings.on" : "settings.off"));
-        Paint(_showPersonButton.frame, _showPersonButton.label, _personShown, ButtonColor);
     }
 
     void SetStatus(string key, object arg = null)
@@ -121,9 +94,10 @@ public sealed partial class ControlMenu
 
     void RefreshCameraStatus()
     {
-        if (_cameras.Length == 0 && !PersonCompositor.UsingTestPerson) SetStatus("camera.none");
-        else if (PersonCompositor.CameraFailed && !PersonCompositor.UsingTestPerson) SetStatus("camera.open_failed", PersonCompositor.CameraName);
-        else SetStatus("camera.ready");
+        bool webcam = !PersonCompositor.UsingTestPerson && !PersonCompositor.UsingNoCamera;
+        if (_cameras.Length == 0 && webcam) SetStatus("camera.none");
+        else if (PersonCompositor.CameraFailed && webcam) SetStatus("camera.open_failed", PersonCompositor.CameraName);
+        else SetStatus(null); // todo bien: nada que decir
     }
 
     void RebuildCameraRows()
@@ -133,14 +107,15 @@ public sealed partial class ControlMenu
         foreach (var name in _cameras)
         {
             var captured = name;
-            CameraRow(name, null, () => PickCamera(captured), name);
+            CameraRow(name, () => PickCamera(captured), Source.Webcam, name);
         }
-        CameraRow(UiText.Get("camera.test_person"), UiText.Get("camera.test_person_hint"), PickTestPerson, null);
+        CameraRow(UiText.Get("camera.test_person"), PickTestPerson, Source.TestPerson, null);
+        CameraRow(UiText.Get("library.no_camera"), PickNoCamera, Source.None, null);
         RefreshCameraSelection();
     }
 
-    // Una fila de la lista: un punto (lleno si es la elegida), el nombre y, si hay, una explicación a la derecha.
-    void CameraRow(string text, string hint, UnityEngine.Events.UnityAction onClick, string name)
+    // Una fila de la lista: un punto (lleno si es la elegida) y el nombre.
+    void CameraRow(string text, UnityEngine.Events.UnityAction onClick, Source source, string name)
     {
         var row = Box(text, _cameraList, Surface);
         row.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
@@ -152,21 +127,16 @@ public sealed partial class ControlMenu
         var label = Label(row, text, 13, TextAnchor.MiddleLeft, TextColor, strong: true);
         label.supportRichText = false; // nombres de dispositivos
         label.rectTransform.offsetMin = new Vector2(34f, 0f);
-        if (hint != null)
-        {
-            var note = Label(row, hint, 11, TextAnchor.MiddleRight, Muted);
-            note.rectTransform.offsetMax = new Vector2(-12f, 0f);
-        }
-        _cameraRows.Add((row.GetComponent<Image>(), dotImage, name));
+        _cameraRows.Add((row.GetComponent<Image>(), dotImage, source, name));
     }
 
     void RefreshCameraSelection()
     {
-        bool test = PersonCompositor.UsingTestPerson;
+        var chosen = PersonCompositor.UsingNoCamera ? Source.None : PersonCompositor.UsingTestPerson ? Source.TestPerson : Source.Webcam;
         string current = PersonCompositor.CameraName;
-        foreach (var (frame, dot, name) in _cameraRows)
+        foreach (var (frame, dot, source, name) in _cameraRows)
         {
-            bool on = name == null ? test : !test && name == current;
+            bool on = source == chosen && (source != Source.Webcam || name == current);
             frame.color = on ? SelectedRow : Surface;
             dot.color = on ? Accent : ButtonColor;
         }
@@ -175,6 +145,13 @@ public sealed partial class ControlMenu
     void PickTestPerson()
     {
         PersonCompositor.UseTestPerson(true);
+        RefreshCameraStatus();
+        RefreshCameraSelection();
+    }
+
+    void PickNoCamera()
+    {
+        PersonCompositor.UseNoCamera();
         RefreshCameraStatus();
         RefreshCameraSelection();
     }

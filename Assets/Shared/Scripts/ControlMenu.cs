@@ -10,16 +10,16 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// La ventana de Matte Studio (no sale en la videollamada): el estudio, con una barra a la izquierda y cinco
+/// La ventana de Matte Studio (no sale en la videollamada): el estudio, con una barra a la izquierda y cuatro
 /// secciones:
 ///   - Biblioteca (ControlMenu.Library.cs): lo que sale ahora en la llamada, con su imagen en directo, y todos los
 ///     fondos en una rejilla: los de Matte Studio, "Mis escenas" (<see cref="MyScenes"/>) y los bajados del Workshop
-///     (<see cref="CommunityScenes"/>), con filtros;
-///   - Editor: abre el editor de escenas (<see cref="SceneSwitcher.OpenEditor"/>);
+///     (<see cref="CommunityScenes"/>), con filtros. El editor de escenas (<see cref="SceneSwitcher.OpenEditor"/>) no es
+///     una sección (ocupa toda la ventana, sin la barra): lo abren "Nueva escena" y "Editar" en "Mis escenas";
 ///   - Workshop (ControlMenu.Workshop.cs): explorar, "Mis publicaciones" y la cuenta;
 ///   - Cámara (ControlMenu.Camera.cs): las webcams del ordenador, la persona de prueba y mostrar a la persona;
-///   - Ajustes (ControlMenu.Settings.cs): idioma, qué hace la X de la ventana (<see cref="CloseToBackground"/>), la
-///     versión y salir.
+///   - Ajustes (ControlMenu.Settings.cs): idioma, qué hace la X de la ventana (<see cref="CloseToBackground"/>) y la
+///     versión.
 ///
 ///   Tab o el botón "Menú"   enseñar / esconder el estudio (escondido se ve el fondo en toda la ventana)
 ///   Esc                     cerrar el diálogo abierto o esconder el estudio
@@ -29,7 +29,8 @@ using UnityEngine.UI;
 /// pinta el aviso con el nombre de la escena al cambiarla (<see cref="Toast"/>). Se crea solo al arrancar, como
 /// <see cref="SceneSwitcher"/>.
 ///
-/// Sigue la marca Matte Studio (la misma que la página de itch.io): fuente Inter (Resources/Fonts, licencia OFL),
+/// Sigue la marca Matte Studio (la misma que la página de itch.io): el nombre arriba de la barra en Stardom, como en el
+/// logo (Resources/MatteStudioWordmarkStacked.svg, de Tools/Brand/make_wordmark.py); el resto, en la fuente Inter (Resources/Fonts, licencia OFL),
 /// fondos #14161B / #1E2027, texto #E8E6E3 (claro siempre; el secundario, #A4A7AE) y menta aurora #8FF0C8 solo para
 /// títulos y acentos: la marca, lo elegido, el resalte al pasar el ratón y la raya de los avisos. Los iconos son de
 /// Lucide (Resources/Icons). Los textos salen traducidos de la tabla "UI" (<see cref="UiText"/>). Inter no tiene letras
@@ -39,14 +40,17 @@ using UnityEngine.UI;
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public sealed partial class ControlMenu : MonoBehaviour
 {
-    const float ReferenceWidth = 960f, ReferenceHeight = 540f;
+    // Todo el estudio se mide en esta resolución y se escala a la ventana: más grande, todo sale más pequeño (letra,
+    // cajas, barra) y caben más cosas. A 1280×720, la ventana mínima, la letra más pequeña (10) sale a unos 11 px.
+    const float ReferenceWidth = 1200f, ReferenceHeight = 675f;
     const float MinWindowWidth = 1280f, MinWindowHeight = 720f;
     const float ToastSeconds = 2.5f;
 
-    // Medidas en unidades de la resolución de referencia (960×540).
+    // Medidas en unidades de la resolución de referencia.
     const float RailWidth = 72f;            // la barra de las secciones
     const float SidePadding = 24f, TopPadding = 18f, BottomPadding = 14f;
-    const float HeaderHeight = 50f;         // título y subtítulo de cada sección
+    const float HeaderHeight = 34f;         // el título de cada sección
+    const float HeaderActionsTop = 2f, HeaderActionsHeight = 28f; // los botones a la derecha del título
     const float CardWidth = 184f;           // las tarjetas de fondos (Biblioteca y Workshop)
     const float CardPictureHeight = CardWidth * 9f / 16f;
     const float CardHeight = CardPictureHeight + 64f;
@@ -259,13 +263,6 @@ public sealed partial class ControlMenu : MonoBehaviour
         SceneSwitcher.OpenEditor(userScene);
     }
 
-    // El botón "Editor" de la barra: abre el editor (o vuelve a él si ya estaba abierto debajo del estudio).
-    void EditorNav()
-    {
-        if (SceneSwitcher.InEditor) SetOpen(false);
-        else OpenEditor();
-    }
-
     void NewScene()
     {
         try
@@ -310,11 +307,13 @@ public sealed partial class ControlMenu : MonoBehaviour
             events.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
         }
 
-        // Botón para abrir el estudio, arriba a la derecha, con una raya menta a la izquierda.
+        // Botón para abrir el estudio, arriba a la derecha, con una raya menta a la izquierda. Va a la misma altura y con
+        // el mismo borde derecho que los botones de la cabecera de una sección ("Nueva escena" en la Biblioteca): abrir
+        // y cerrar el estudio no mueve lo que hay bajo el ratón.
         var open = Box("Abrir el estudio", transform, FloatingColor);
         _openBox = open;
         Localized(Label(open, "", 13, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("menu.open") + "  " + KeyHint("Tab"));
-        Place(open, new Vector2(1f, 1f), new Vector2(-10f, -10f), new Vector2(0f, 28f));
+        Place(open, new Vector2(1f, 1f), new Vector2(-SidePadding, -TopPadding - HeaderActionsTop), new Vector2(0f, HeaderActionsHeight));
         FitToText(open);
         AccentBar(open);
         AddButton(open.gameObject, () => SetOpen(true));
@@ -360,7 +359,7 @@ public sealed partial class ControlMenu : MonoBehaviour
         _panel.SetActive(false);
     }
 
-    // La barra de la izquierda: la marca, las secciones (con el editor entre ellas) y "Salir" abajo del todo.
+    // La barra de la izquierda: la marca, las secciones y "Salir" abajo del todo.
     void Rail(RectTransform panel)
     {
         var rail = Box("Barra", panel, RailColor);
@@ -379,11 +378,9 @@ public sealed partial class ControlMenu : MonoBehaviour
         var brand = new GameObject("Marca", typeof(RectTransform)).GetComponent<RectTransform>();
         brand.SetParent(rail, false);
         brand.gameObject.AddComponent<LayoutElement>().preferredHeight = 44f;
-        var name = Label(brand, "Matte\nStudio", 12, TextAnchor.UpperCenter, Accent, strong: true);
-        name.lineSpacing = 0.9f;
+        Wordmark(brand);
 
         NavItem(rail, "Icons/Library", () => UiText.Get("nav.library"), () => ShowSection(Section.Library), Section.Library);
-        NavItem(rail, "Icons/Pen", () => UiText.Get("nav.editor"), EditorNav, null);
         NavItem(rail, "Icons/Globe", () => UiText.Get("nav.workshop"), () => ShowSection(Section.Workshop), Section.Workshop);
         NavItem(rail, "Icons/Video", () => UiText.Get("nav.camera"), () => ShowSection(Section.Camera), Section.Camera);
         NavItem(rail, "Icons/Settings", () => UiText.Get("nav.settings"), () => ShowSection(Section.Settings), Section.Settings);
@@ -394,6 +391,31 @@ public sealed partial class ControlMenu : MonoBehaviour
 
         // "Salir" cierra Matte Studio de verdad, aunque la X solo esconda la ventana.
         NavItem(rail, "Icons/Exit", () => UiText.Get("app.quit"), CloseToBackground.Quit, null);
+    }
+
+    // "Matte / Studio" en Stardom, en dos líneas y centrado arriba de la barra. Es un SVG (Stardom no se puede poner en
+    // el repositorio: solo sus contornos), que Unity convierte en textura con antialiasing (el Canvas no tiene MSAA).
+    // Si faltara, se escribe con Inter.
+    const float WordmarkWidth = 50f;
+
+    void Wordmark(RectTransform brand)
+    {
+        var sprite = Resources.Load<Sprite>("MatteStudioWordmarkStacked");
+        if (sprite == null)
+        {
+            var name = Label(brand, "Matte\nStudio", 12, TextAnchor.UpperCenter, Accent, strong: true);
+            name.lineSpacing = 0.9f;
+            return;
+        }
+
+        var rect = new GameObject("Matte Studio", typeof(RectTransform)).GetComponent<RectTransform>();
+        rect.SetParent(brand, false);
+        float aspect = sprite.rect.width / sprite.rect.height;
+        Place(rect, new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(WordmarkWidth, WordmarkWidth / aspect));
+        var image = rect.gameObject.AddComponent<Image>();
+        image.sprite = sprite;
+        image.preserveAspect = true;
+        image.raycastTarget = false;
     }
 
     // Un botón de la barra: el icono y su nombre debajo. Con sección, se pinta en menta mientras se ve esa sección.
@@ -418,20 +440,17 @@ public sealed partial class ControlMenu : MonoBehaviour
         if (section is Section s) _navItems.Add((item.GetComponent<Image>(), label, image, s));
     }
 
-    // Título y subtítulo arriba de una sección. Devuelve la fila de la derecha, para sus botones.
-    RectTransform SectionHeader(RectTransform root, Func<string> title, Func<string> subtitle)
+    // El título arriba de una sección. Devuelve la fila de la derecha, para sus botones.
+    RectTransform SectionHeader(RectTransform root, Func<string> title)
     {
         var header = Strip(root, "Cabecera", 0f, HeaderHeight);
         var titleBox = Strip(header, "Título", 0f, 30f);
         var titleLabel = Localized(Label(titleBox, "", 22, TextAnchor.MiddleLeft, TextColor, strong: true), title);
         titleLabel.rectTransform.offsetMin = titleLabel.rectTransform.offsetMax = Vector2.zero;
-        var subtitleBox = Strip(header, "Subtítulo", 32f, 16f);
-        var subtitleLabel = Localized(Label(subtitleBox, "", 12, TextAnchor.MiddleLeft, Muted), subtitle);
-        subtitleLabel.rectTransform.offsetMin = subtitleLabel.rectTransform.offsetMax = Vector2.zero;
 
         var actions = new GameObject("Acciones", typeof(RectTransform)).GetComponent<RectTransform>();
         actions.SetParent(header, false);
-        Place(actions, new Vector2(1f, 1f), new Vector2(0f, -2f), new Vector2(520f, 28f));
+        Place(actions, new Vector2(1f, 1f), new Vector2(0f, -HeaderActionsTop), new Vector2(520f, HeaderActionsHeight));
         var row = actions.gameObject.AddComponent<HorizontalLayoutGroup>();
         row.spacing = 8f;
         row.childAlignment = TextAnchor.MiddleRight;
