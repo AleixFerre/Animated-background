@@ -168,7 +168,9 @@ public sealed partial class ControlMenu
         _liveCamera.text = CurrentCameraName();
     }
 
-    static string CurrentCameraName() => PersonCompositor.UsingTestPerson ? UiText.Get("camera.test_person")
+    static string CurrentCameraName() =>
+        PersonCompositor.UsingNoCamera ? UiText.Get("library.no_camera")
+        : PersonCompositor.UsingTestPerson ? UiText.Get("camera.test_person")
         : PersonCompositor.CameraName ?? UiText.Get("library.no_camera");
 
     static string CurrentSceneTitle()

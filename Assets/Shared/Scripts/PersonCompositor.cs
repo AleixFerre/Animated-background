@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Diagnostics;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Profiling;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
@@ -25,8 +24,9 @@ using Debug = UnityEngine.Debug;
 /// La intensidad de cada cosa se ajusta por escena con <see cref="PersonLighting"/>.
 /// Si nadie pinta (persona oculta o nada que componer) la red no se ejecuta.
 ///
-/// Se crea solo al arrancar (como <see cref="SceneSwitcher"/>). Tecla P: mostrar u ocultar a la
-/// persona. Si no hay cámara no hace nada. Lo llama <see cref="Supersampler"/> tras cada fotograma.
+/// Se crea solo al arrancar (como <see cref="SceneSwitcher"/>). Si no hay cámara, o se elige "Sin cámara"
+/// (<see cref="UseNoCamera"/>: la webcam se cierra), no hace nada y sale solo el fondo. Lo llama
+/// <see cref="Supersampler"/> tras cada fotograma.
 ///
 /// En vez de la cámara puede usar la persona de prueba (Resources/TestPerson.png, una persona
 /// renderizada sobre verde, que se pone delante de una pared como si fuera una webcam y pasa por la
@@ -51,7 +51,7 @@ public sealed class PersonCompositor : MonoBehaviour
     const int PassBlur = 0, PassComposite = 1, PassFeedCamera = 2;
 
     public const string TestFeedPrefKey = "AnimatedBackground.PersonTestFeed";
-    const string SourcePrefKey = "AnimatedBackground.PersonSource"; // "test" o "camera" (solo el ejecutable)
+    const string SourcePrefKey = "AnimatedBackground.PersonSource"; // "test", "camera" o "none" (solo el ejecutable)
     const string CameraPrefKey = "MatteStudio.Camera";                 // nombre de la webcam elegida (solo el ejecutable)
 
     // Nuestra cámara virtual (y su nombre antiguo, por si sigue registrada así): usarla sería un bucle.
@@ -72,7 +72,11 @@ public sealed class PersonCompositor : MonoBehaviour
     /// <summary>La cámara elegida no da imagen (no existe, la usa otro programa o no hay permiso).</summary>
     public static bool CameraFailed => _instance != null && _instance._cameraFailed;
 
-    /// <summary>Persona visible (tecla P). Las miniaturas de las escenas se hacen sin ella.</summary>
+    /// <summary>Se ha elegido "Sin cámara": no se abre ninguna y sale solo el fondo.</summary>
+    public static bool UsingNoCamera => _instance != null && _instance._noCamera;
+
+    /// <summary>Persona visible. No es una opción para el usuario (para no salir está "Sin cámara"): el editor de
+    /// escenas la esconde mientras se edita y las miniaturas de las escenas se hacen sin ella.</summary>
     public static bool Visible
     {
         get => _instance != null && _instance._visible;
@@ -147,7 +151,9 @@ public sealed class PersonCompositor : MonoBehaviour
     {
         if (_instance == null || _instance._benchmark) return;
         // Ya está, salvo que se pida la cámara y no se pudiera abrir.
-        if (_instance._useTestPerson == testPerson && (testPerson || (_instance._camera != null && !_instance._cameraFailed))) return;
+        if (!_instance._noCamera && _instance._useTestPerson == testPerson &&
+            (testPerson || (_instance._camera != null && !_instance._cameraFailed))) return;
+        _instance._noCamera = false;
         _instance._useTestPerson = testPerson;
         _instance.Save();
         _instance.OpenSource();
@@ -158,8 +164,19 @@ public sealed class PersonCompositor : MonoBehaviour
     {
         if (_instance == null || _instance._benchmark) return;
         _instance._cameraName = name;
+        _instance._noCamera = false;
         _instance._useTestPerson = false;
         _instance._cameraFailed = false;
+        _instance.Save();
+        _instance.OpenSource();
+    }
+
+    /// <summary>"Sin cámara": cierra la webcam (se apaga su luz) y sale solo el fondo.</summary>
+    public static void UseNoCamera()
+    {
+        if (_instance == null || _instance._benchmark || _instance._noCamera) return;
+        _instance._noCamera = true;
+        _instance._useTestPerson = false;
         _instance.Save();
         _instance.OpenSource();
     }
@@ -181,6 +198,7 @@ public sealed class PersonCompositor : MonoBehaviour
     Light _key;
     bool _visible = true;
     bool _useTestPerson;
+    bool _noCamera;
 
     // Medida del coste (-mattestudio-timing / -mattestudio-benchmark).
     bool _timing, _benchmark;
@@ -239,10 +257,12 @@ public sealed class PersonCompositor : MonoBehaviour
 #if UNITY_EDITOR
         _useTestPerson = UnityEditor.EditorPrefs.GetBool(TestFeedPrefKey, true);
 #else
-        _useTestPerson = PlayerPrefs.GetString(SourcePrefKey, "camera") == "test";
+        string source = PlayerPrefs.GetString(SourcePrefKey, "camera");
+        _useTestPerson = source == "test";
+        _noCamera = source == "none";
         _cameraName = PlayerPrefs.GetString(CameraPrefKey, "");
 #endif
-        if (_benchmark) _useTestPerson = true; // midiendo nunca se abre la cámara
+        if (_benchmark) (_useTestPerson, _noCamera) = (true, false); // midiendo nunca se abre la cámara
         if (_timing)
         {
             _nextReport = Time.unscaledTime + 5f;
@@ -256,7 +276,7 @@ public sealed class PersonCompositor : MonoBehaviour
     void Save()
     {
         if (Application.isEditor) return;
-        PlayerPrefs.SetString(SourcePrefKey, _useTestPerson ? "test" : "camera");
+        PlayerPrefs.SetString(SourcePrefKey, _noCamera ? "none" : _useTestPerson ? "test" : "camera");
         if (!string.IsNullOrEmpty(_cameraName)) PlayerPrefs.SetString(CameraPrefKey, _cameraName);
         PlayerPrefs.Save();
     }
@@ -274,6 +294,7 @@ public sealed class PersonCompositor : MonoBehaviour
         if (string.IsNullOrEmpty(_cameraName) || Array.IndexOf(cameras, _cameraName) < 0)
             _cameraName = cameras.Length > 0 ? cameras[0] : null;
 
+        if (_noCamera) return; // solo el fondo
         if (_useTestPerson)
         {
             if (_testPerson == null) _testPerson = Resources.Load<Texture2D>("TestPerson");
@@ -327,8 +348,6 @@ public sealed class PersonCompositor : MonoBehaviour
 
     void Update()
     {
-        var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.pKey.wasPressedThisFrame && !ControlMenu.Typing) _visible = !_visible;
         if (_timing) _cpu.Restart();
 
         if (_camera != null)
