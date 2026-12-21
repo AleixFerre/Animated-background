@@ -149,7 +149,8 @@ la app las rechazan.
 ## Catálogo
 
 `Catalog/PieceCatalog.asset`, que hace el builder copiando objetos de las escenas de los fondos (sin los scripts que los
-desplazan; los que solo los animan en su sitio se quedan). **Los ids no se cambian ni se borran nunca**: las escenas
+mueven solos, como el vaivén de las islas: en el editor una pieza solo se mueve con las animaciones que se le ponen; se
+quedan los que la animan sin moverla, como el balanceo de plantas y algas o las luces que parpadean). **Los ids no se cambian ni se borran nunca**: las escenas
 guardadas los usan. La categoría es lo que va antes de la `/` y sale como pestaña (solo texto, subrayada la elegida) en
 el catálogo; debajo, las piezas de la categoría en una lista de dos columnas con barra de desplazamiento, cada una con su
 miniatura y el nombre. Los nombres traducidos son las claves `piece.<id>` y `category.<categoría>` de la tabla UI

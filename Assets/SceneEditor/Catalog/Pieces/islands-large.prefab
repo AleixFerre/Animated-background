@@ -287,7 +287,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2167931236743745061}
-  - component: {fileID: 5021978946605852841}
   m_Layer: 0
   m_Name: Rock_0
   m_TagString: Untagged
@@ -311,22 +310,6 @@ Transform:
   - {fileID: 8660051172213517028}
   m_Father: {fileID: 7881696177619990184}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5021978946605852841
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 801139467910252577}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3702e99e889d3ed438f43c55c29ef480, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IslandBob
-  amplitude: 0.35
-  period: 7
-  phase: 0.4
-  rockDegrees: 4
 --- !u!1 &843762569063603827
 GameObject:
   m_ObjectHideFlags: 0
@@ -2916,7 +2899,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 234160332361451819}
-  - component: {fileID: 6103728182506598937}
   m_Layer: 0
   m_Name: islands-large
   m_TagString: Untagged
@@ -2941,22 +2923,6 @@ Transform:
   - {fileID: 7881696177619990184}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6103728182506598937
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6808760927835254745}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3702e99e889d3ed438f43c55c29ef480, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IslandBob
-  amplitude: 0.6
-  period: 11
-  phase: 0
-  rockDegrees: 0.6
 --- !u!1 &6920672071248205950
 GameObject:
   m_ObjectHideFlags: 0
@@ -8050,7 +8016,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2460075592255289145}
-  - component: {fileID: 2071590423287687097}
   m_Layer: 0
   m_Name: Rock_1
   m_TagString: Untagged
@@ -8074,22 +8039,6 @@ Transform:
   - {fileID: 1041431014369185189}
   m_Father: {fileID: 7881696177619990184}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2071590423287687097
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8565796531135776307}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3702e99e889d3ed438f43c55c29ef480, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IslandBob
-  amplitude: 0.45
-  period: 9.3
-  phase: 2.3
-  rockDegrees: 4
 --- !u!1 &8571680019971027570
 GameObject:
   m_ObjectHideFlags: 0
@@ -8370,7 +8319,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7888096420174609434}
-  - component: {fileID: 3073136920974897971}
   m_Layer: 0
   m_Name: Rock_2
   m_TagString: Untagged
@@ -8394,19 +8342,3 @@ Transform:
   - {fileID: 782651487493874210}
   m_Father: {fileID: 7881696177619990184}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3073136920974897971
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9109756851134365848}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3702e99e889d3ed438f43c55c29ef480, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::IslandBob
-  amplitude: 0.55
-  period: 11.6
-  phase: 4.2
-  rockDegrees: 4
