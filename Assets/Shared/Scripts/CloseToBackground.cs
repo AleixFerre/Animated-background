@@ -129,6 +129,12 @@ public static class CloseToBackground
                 else Application.Quit();
                 return IntPtr.Zero;
             }
+            // Otra Matte Studio que se ha abierto (con un .matte o sin nada) y se cierra: esta se enseña.
+            if (OpenedFiles.Receive(message, lParam))
+            {
+                Show();
+                return (IntPtr)1;
+            }
             if (message == TrayMessage)
             {
                 uint mouse = (uint)lParam.ToInt64() & 0xFFFF;

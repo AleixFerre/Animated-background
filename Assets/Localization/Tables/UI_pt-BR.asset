@@ -1324,6 +1324,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 302800503300287
     m_Localized: Algo deu errado com o Workshop
+    m_Metadata:
+      m_Items: []
   - m_Id: 319002407591936
     m_Localized: "Cat\xE1logo"
     m_Metadata:
@@ -1350,6 +1352,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 319480033959939
     m_Localized: "Tremula\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328825874407424
+    m_Localized: Recarregar
     m_Metadata:
       m_Items: []
   references:

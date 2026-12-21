@@ -1069,7 +1069,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300219
-    m_Localized: 'The Workshop isn''t set up in this build of Matte Studio.'
+    m_Localized: The Workshop isn't set up in this build of Matte Studio.
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300220
@@ -1089,7 +1089,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300224
-    m_Localized: 'Every scene is reviewed before it appears, and downloads are checked against the Workshop''s signature.'
+    m_Localized: Every scene is reviewed before it appears, and downloads are checked against the Workshop's signature.
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300225
@@ -1161,11 +1161,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300242
-    m_Localized: 'Sign-in isn''t set up in this build of Matte Studio.'
+    m_Localized: Sign-in isn't set up in this build of Matte Studio.
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300243
-    m_Localized: 'You haven''t published anything yet. Use Publish on a scene in My scenes.'
+    m_Localized: You haven't published anything yet. Use Publish on a scene in My scenes.
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300244
@@ -1221,7 +1221,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300257
-    m_Localized: 'By publishing, you confirm the scene is your own work and let anyone download it to use in Matte Studio. It''s reviewed before it appears.'
+    m_Localized: By publishing, you confirm the scene is your own work and let anyone download it to use in Matte Studio. It's reviewed before it appears.
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300258
@@ -1253,7 +1253,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300265
-    m_Localized: 'What''s wrong with this scene?'
+    m_Localized: What's wrong with this scene?
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300266
@@ -1265,7 +1265,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300268
-    m_Localized: 'Write what''s wrong first'
+    m_Localized: Write what's wrong first
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300269
@@ -1281,7 +1281,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300272
-    m_Localized: 'Scenes waiting for review are deleted. Published scenes stay, without your name. Your scenes on this computer aren''t touched.'
+    m_Localized: Scenes waiting for review are deleted. Published scenes stay, without your name. Your scenes on this computer aren't touched.
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300273
@@ -1293,11 +1293,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300275
-    m_Localized: 'You''re signed in. You can close this tab and go back to Matte Studio.'
+    m_Localized: You're signed in. You can close this tab and go back to Matte Studio.
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300276
-    m_Localized: 'Sign-in didn''t finish. You can close this tab.'
+    m_Localized: Sign-in didn't finish. You can close this tab.
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300277
@@ -1309,11 +1309,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300279
-    m_Localized: 'Couldn''t sign in with Google'
+    m_Localized: Couldn't sign in with Google
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300280
-    m_Localized: 'The Workshop''s list couldn''t be verified'
+    m_Localized: The Workshop's list couldn't be verified
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300281
@@ -1321,7 +1321,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300282
-    m_Localized: 'Can''t reach the Workshop. Check your connection.'
+    m_Localized: Can't reach the Workshop. Check your connection.
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300283
@@ -1329,7 +1329,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300284
-    m_Localized: 'The original scene doesn''t allow remixes'
+    m_Localized: The original scene doesn't allow remixes
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300285
@@ -1337,11 +1337,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300286
-    m_Localized: 'That scene isn''t in the Workshop any more'
+    m_Localized: That scene isn't in the Workshop any more
     m_Metadata:
       m_Items: []
   - m_Id: 302800503300287
     m_Localized: Something went wrong with the Workshop
+    m_Metadata:
+      m_Items: []
   - m_Id: 319002407591936
     m_Localized: Catalog
     m_Metadata:
@@ -1368,6 +1370,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 319480033959939
     m_Localized: Flicker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328825874407424
+    m_Localized: Refresh
     m_Metadata:
       m_Items: []
   references:

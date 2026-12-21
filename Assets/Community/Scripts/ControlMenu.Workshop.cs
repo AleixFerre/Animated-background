@@ -72,6 +72,7 @@ public sealed partial class ControlMenu
         if (_workshop == null) return;
         RebuildAccount();
         if (_showPublications) LoadPublications();
+        else if (_lastPage != null) RenderGallery(_lastPage); // "Denunciar" sale o no según quién ha iniciado sesión
     }
 
     void WorkshopLanguageChanged()
@@ -279,6 +280,12 @@ public sealed partial class ControlMenu
             _fitted.Add((element, label));
             _workshopTabs.Add((box.GetComponent<Image>(), label, mine));
         }
+        var refresh = Box("Recargar", tabs, Surface);
+        AddButton(refresh.gameObject, RefreshWorkshop);
+        var refreshLabel = Localized(Label(refresh, "", 12, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("workshop.refresh"));
+        var refreshElement = refresh.gameObject.AddComponent<LayoutElement>();
+        refreshElement.preferredWidth = refreshLabel.preferredWidth + 24f;
+        _fitted.Add((refreshElement, refreshLabel));
         var search = new GameObject("Buscar", typeof(RectTransform)).GetComponent<RectTransform>();
         search.SetParent(bar, false);
         Place(search, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(300f, 24f));
@@ -375,6 +382,14 @@ public sealed partial class ControlMenu
         else LoadGallery(_page);
     }
 
+    // "Recargar": la pestaña que se ve, otra vez desde la API, y el índice firmado (retiradas y versiones nuevas).
+    void RefreshWorkshop()
+    {
+        if (_showPublications) LoadPublications();
+        else LoadGallery(_page);
+        SyncCommunity();
+    }
+
     void Search()
     {
         _query = _searchField.text.Trim();
@@ -450,8 +465,12 @@ public sealed partial class ControlMenu
             if (current) PickMine(scene.id);
             else Install(scene);
         });
-        CornerButton(cell, UiText.Get("workshop.report"), right: false, () => OpenReport(scene));
+        // Las propias no se denuncian: se retiran desde "Mis publicaciones".
+        if (!IsMine(scene)) CornerButton(cell, UiText.Get("workshop.report"), right: false, () => OpenReport(scene));
     }
+
+    static bool IsMine(WorkshopApi.Scene scene) =>
+        Workshop.Session != null && scene.author != null && !string.IsNullOrEmpty(scene.author.id) && scene.author.id == Workshop.Session.AuthorId;
 
     async void GalleryThumbnail(WorkshopApi.Scene scene, RawImage image)
     {

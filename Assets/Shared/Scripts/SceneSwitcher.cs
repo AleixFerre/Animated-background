@@ -40,6 +40,7 @@ public sealed class SceneSwitcher : MonoBehaviour
     const string UserScenePrefix = "user:";
 
     static SceneSwitcher _instance;
+    float _nextOpenForFile;
     // A dónde vuelve ExitEditor: una escena de "Mis escenas" (si no es null) o un fondo de la lista.
     static int _returnIndex;
     static string _returnUser;
@@ -191,6 +192,14 @@ public sealed class SceneSwitcher : MonoBehaviour
 
     void Update()
     {
+        // Un .matte abierto desde fuera (OpenedFiles): lo importa el editor de escenas.
+        if (OpenedFiles.Any && !InEditor && Time.unscaledTime >= _nextOpenForFile)
+        {
+            _nextOpenForFile = Time.unscaledTime + 3f; // mientras carga la escena del editor, no otra vez
+            OpenEditor();
+            return;
+        }
+
         var keyboard = Keyboard.current;
         if (keyboard == null || InEditor || ControlMenu.Typing || SceneCount + MyScenes.All.Count + CommunityScenes.All.Count < 2)
             return;

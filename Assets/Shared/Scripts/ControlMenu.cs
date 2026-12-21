@@ -201,6 +201,8 @@ public sealed partial class ControlMenu : MonoBehaviour
 
     void Update()
     {
+        if (OpenedFiles.Any && _panel.activeSelf) SetOpen(false); // se abre el editor para importarlo
+
         var keyboard = Keyboard.current;
         if (keyboard != null)
         {

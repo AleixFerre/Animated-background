@@ -62,6 +62,8 @@ SolidCompression=yes
 WizardStyle=modern
 ; Close a running Matte Studio before replacing its files.
 CloseApplications=yes
+; .matte scene files open with Matte Studio (see [Registry]): Explorer refreshes their icon and handler.
+ChangesAssociations=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -86,6 +88,16 @@ Source: "{#SourceDir}\VirtualCamera\UnityCaptureFilter64.dll"; DestDir: "{app}\V
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+
+[Registry]
+; .matte scenes (the Workshop's downloads and the editor's exports) open with Matte Studio, which imports them into
+; "My scenes" (Assets/Shared/Scripts/OpenedFiles.cs). HKA: HKLM, as the install is per machine. The uninstaller
+; removes the file type, and the extension's default value with it.
+Root: HKA; Subkey: "Software\Classes\.matte"; ValueType: string; ValueName: ""; ValueData: "MatteStudio.Scene"; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\.matte\OpenWithProgids"; ValueType: string; ValueName: "MatteStudio.Scene"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\MatteStudio.Scene"; ValueType: string; ValueName: ""; ValueData: "Matte Studio scene"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\MatteStudio.Scene\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"
+Root: HKA; Subkey: "Software\Classes\MatteStudio.Scene\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
 
 [Run]
 ; Register the virtual camera. This is not Inno's "regserver" flag on purpose: the camera takes its

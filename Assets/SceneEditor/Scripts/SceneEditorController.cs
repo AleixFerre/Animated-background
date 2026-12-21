@@ -150,6 +150,7 @@ public sealed partial class SceneEditorController : MonoBehaviour
 
     void Update()
     {
+        TakeOpenedFile();
         if (_dirty && Time.unscaledTime >= _autosaveAt) SaveScene(thumbnail: true);
         if (ControlMenu.IsOpen)
         {

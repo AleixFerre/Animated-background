@@ -155,6 +155,7 @@ public static class SceneEditorStrings
         new[] { "workshop.browse", "Explore", "Explorar", "Explorar", "浏览" },
         new[] { "workshop.search_hint", "Search scenes…", "Buscar escenas…", "Buscar cenas…", "搜索场景…" },
         new[] { "workshop.search", "Search", "Buscar", "Buscar", "搜索" },
+        new[] { "workshop.refresh", "Refresh", "Recargar", "Recarregar", "刷新" },
         new[] { "workshop.footer", "Every scene is reviewed before it appears, and downloads are checked against the Workshop's signature.", "Cada escena se revisa antes de salir y las descargas se comprueban con la firma del Workshop.", "Cada cena é revisada antes de aparecer, e os downloads são verificados com a assinatura do Workshop.", "每个场景在上架前都会经过审核，下载内容会用创意工坊的签名进行校验。" },
         new[] { "workshop.signed_in_as", "Signed in as {0}", "Sesión iniciada como {0}", "Conectado como {0}", "已登录：{0}" },
         new[] { "workshop.sign_out", "Sign out", "Cerrar sesión", "Sair", "退出登录" },
