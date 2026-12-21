@@ -19,15 +19,28 @@ appears as a webcam called **"Matte Studio Camera"** that you can pick in Teams,
   </tr>
 </table>
 
-The menu (only in the Matte Studio window, never in your call):
+## The studio
 
-<p align="center"><img src="docs/images/menu.jpg" alt="Matte Studio menu with scene thumbnails and camera choice" width="720"></p>
+Everything is in the Matte Studio window, never in your call. The **Library** has every background in one
+place: Matte Studio's, the ones you made and the ones you downloaded.
+
+<p align="center"><img src="docs/images/library.jpg" alt="Matte Studio Library: the background in the call and the background thumbnails" width="720"></p>
+
+**Make your own scenes.** "New scene" opens the scene editor: pick pieces from the catalog (plants,
+rocks, animals, buildings, furniture, lights, sea life and more), move, rotate and scale them, give them
+animations and save. Your scene shows up in the Library like any other.
+
+<p align="center"><img src="docs/images/editor.jpg" alt="Matte Studio scene editor with the piece catalog open" width="720"></p>
+
+**Share them in the Workshop.** Browse and install scenes made by other people, or sign in with Google
+and publish yours. Every scene is reviewed before it appears, and downloads are checked against the
+Workshop's signature.
 
 ## Requirements
 
 - Windows 10 or 11, 64-bit
 - A graphics card with compute shaders: any recent NVIDIA, AMD or Intel GPU (integrated ones too)
-- A webcam (or use the built-in "Test person" to try it without one)
+- A webcam (or pick "Test person" or "No camera" in Camera to try it without one)
 
 ## Install
 
@@ -50,17 +63,16 @@ Then pick **"Matte Studio Camera"** as the camera in your video call app.
 
 | Key | Action |
 |---|---|
-| Tab / Menu button | Open the menu: scenes, camera and language |
+| Tab / Menu button | Open the menu: Library, Workshop, Camera and Settings |
 | Left / Right | Previous / next scene |
-| P | Show or hide yourself |
 
 Languages: English, Spanish, Portuguese (Brazil) and Simplified Chinese. Matte Studio starts in your
-Windows language if it's one of these (English otherwise); change it at the top right of the menu.
+Windows language if it's one of these (English otherwise); change it in Settings.
 
 Closing the window (X or Alt+F4) only minimizes Matte Studio, so your call keeps its camera. To quit,
-use **Quit** at the top right of the menu or the Matte Studio icon in the notification area (click:
-show; right-click: Quit Matte Studio). To make the X quit instead, change "When the window is closed"
-at the bottom of the menu.
+use **Quit** at the bottom of the menu's sidebar or the Matte Studio icon in the notification area (click:
+show; right-click: Quit Matte Studio). To make the X quit instead, change "When you close the window (X)"
+in Settings.
 
 ### Verify your download
 
