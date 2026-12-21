@@ -92,6 +92,9 @@ nueva sale al azar y se guarda, así dos piezas iguales no se mueven a la vez.
   - Diferencias con Unity a propósito: la cámara no da la vuelta por arriba ni por abajo (±89°), una sola pieza
     elegida (sin recuadro de selección ni Mayús/Ctrl + clic), sin herramientas T / Y ni ajuste a vértices (V), y la
     selección usa la caja de las mallas, no los píxeles.
+- **Fotogramas**: los fondos van a 30 fps (lo que envía Teams; `FrameRateCap`), pero mientras se edita se dibuja a la
+  frecuencia de la pantalla (30–240; 60 si Windows no la da) para que mover la cámara y los controles vaya fluido.
+  Al salir del editor, o si la escena sale de fondo, vuelve a 30. La cámara virtual sigue recibiendo sus fotogramas.
 - **Persona**: oculta mientras se edita; el botón **Persona** (o P) la muestra. Al salir vuelve como estaba.
 - Ctrl+Z / Ctrl+Y deshacer y rehacer (100 pasos, también los cambios de cámara), Ctrl+S guardar.
 - La escena es un `SceneDoc` (`Scripts/SceneDoc.cs`): solo ids del catálogo con posición, giro, tamaño y animaciones, y la
