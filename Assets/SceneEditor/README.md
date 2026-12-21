@@ -126,6 +126,19 @@ hoguera, antorcha), **Construcción** (`build/…`: paredes, suelos, puertas, ve
 **Animales** (`animals/…`). Su lista (ids, modelo, nombres en los cuatro idiomas y tamaño real) es
 `Tools/CatalogImport/pieces.py`; ese README explica cómo añadir más. No se modelan: solo se convierten y se escalan.
 
+## Corpus de pruebas y catalog.json
+
+`tests/matte-corpus/` (en la raíz del repositorio) tiene archivos `.matte` buenos y malos y, en `expected.json`, lo que
+tiene que decir cada uno (`ok`, `invalid`, `too_big` o `newer`). Los pasan la app y la API del Workshop: si no opinan
+igual sobre un archivo, falla. En Unity: **Tools › Animated Background › Check matte corpus**
+(`Editor/MatteCorpusCheck.cs`), o en batchmode con `-executeMethod MatteCorpusCheck.RunFromCommandLine`. Si cambia una
+regla del formato, cambia a la vez en el código, en `tests/matte-corpus/generate.py` y en la API.
+
+`catalog/catalog.json` es lo que la API necesita para validar una escena sin Unity (topes, entornos, ids de las piezas y
+animaciones con sus ajustes). Lo escribe **Tools › Animated Background › Export catalog.json**
+(`Editor/CatalogJsonExporter.cs`) desde el catálogo y las constantes del código: hay que exportarlo y subirlo cada vez
+que cambien las piezas, las animaciones o un tope.
+
 ## Lo que falta (siguientes iteraciones)
 
 Presupuesto de rendimiento (coste por pieza), otros entornos además del atardecer, abrir un `.matte` con doble clic,

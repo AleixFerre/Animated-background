@@ -1,0 +1,18 @@
+{
+  "warning": "TEST KEYS FOR THE CORPUS ONLY. Derived from public strings in generate.py: anyone can sign with them. Never put them in a real build.",
+  "algorithm": "Ed25519 (RFC 8032) over the exact bytes of manifest.json; the signature is the 64-byte entry 'signature'.",
+  "trusted": [
+    {
+      "name": "corpus-test",
+      "seed": "52ba88d020ba6c55a14e0f19988d2384eb8a13dc7c402dc1854b37a0c4e83d32",
+      "publicKey": "2f5c07093777c25ab4b7ef541ca665cac1ee84d1073b0e41d3ef33bdcf1ed9d0"
+    }
+  ],
+  "untrusted": [
+    {
+      "name": "corpus-other",
+      "seed": "5020073f84c74fcddc49ad7c22c3b7c7cf81bccb2682ac8dc727c91b6e0dd386",
+      "publicKey": "aca3f25964bff405feefa059ab6c1c5f427533a324ec2d937a938af07b7de183"
+    }
+  ]
+}
