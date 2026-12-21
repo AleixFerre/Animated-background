@@ -503,6 +503,11 @@ public sealed partial class SceneEditorController
         _deleteLabel = MenuItem("Icons/Delete", () => UiText.Get("editor.delete"), DeleteScene, () => DeleteArmed);
         MenuItem("Icons/Import", () => UiText.Get("editor.import"), Import);
         MenuItem("Icons/Export", () => UiText.Get("editor.export"), Export);
+
+        // Empieza cerrado: OpenSceneMenu decide abrir o cerrar según esté. Recién hecho estaba activo, y el primer
+        // clic lo cerraba en vez de abrirlo.
+        _sceneBlocker.gameObject.SetActive(false);
+        _sceneMenu.gameObject.SetActive(false);
     }
 
     Text MenuItem(string icon, Func<string> text, Action onClick, Func<bool> keepOpen = null)
