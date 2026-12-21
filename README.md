@@ -38,7 +38,7 @@ Workshop's signature.
 
 ## Requirements
 
-- Windows 10 or 11, 64-bit, or Linux 64-bit (beta; the camera uses v4l2loopback)
+- Windows 10 or 11, 64-bit, or Linux 64-bit (the camera uses v4l2loopback)
 - A graphics card with compute shaders: any recent NVIDIA, AMD or Intel GPU (integrated ones too)
 - A webcam (or pick "Test person" or "No camera" in Camera to try it without one)
 
@@ -52,7 +52,7 @@ Download the latest version from [GitHub Releases](../../releases/latest)
 - **Portable zip** (`MatteStudio-<version>-portable.zip`): unzip it somewhere permanent, run `VirtualCamera\Install.bat` once (asks for
   administrator rights), then start `MatteStudio.exe`. To remove it, run `VirtualCamera\Uninstall.bat`
   and delete the folder.
-- **Linux, beta** (`MatteStudio-<version>-linux.tar.gz`, not yet tested on real hardware): extract it, run `sh VirtualCamera/install.sh` once
+- **Linux** (`MatteStudio-<version>-linux.tar.gz`): extract it, run `sh VirtualCamera/install.sh` once
   (creates the "Matte Studio Camera" with [v4l2loopback](https://github.com/umlaeute/v4l2loopback),
   asks for your password), then start the `.x86_64` program in the folder.
 - **macOS**: not available yet. The code is in the repo, but the virtual camera needs the apps to be

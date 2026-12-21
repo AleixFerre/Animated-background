@@ -3,7 +3,7 @@
 #
 # What starts a release:
 #   - Every push or merge to main. Beta by default (1.2.3-beta.N, itch.io channels windows-beta,
-#     linux-beta). Stable (1.2.3, channel windows; Linux stays on linux-beta) if the commit message has
+#     linux-beta). Stable (1.2.3, channels windows, linux) if the commit message has
 #     [release] or the merged branch
 #     starts with release/. [minor] / [major] (or a branch like feature/minor-... or
 #     release/major-...) choose the bump; patch otherwise. [skip release], [skip ci] or
@@ -411,7 +411,7 @@ jobs:
             echo
             echo "- **MatteStudio-$VERSION-setup.exe**: Windows installer (recommended). Registers the \"Matte Studio Camera\" camera and adds an uninstaller."
             echo "- **MatteStudio-$VERSION-portable.zip**: Windows, no install. See README.txt inside."
-            echo "- **MatteStudio-$VERSION-linux.tar.gz**: Linux 64-bit, **beta** (not yet tested on real hardware). Run \`VirtualCamera/install.sh\` once to create the camera (v4l2loopback). See README.txt inside."
+            echo "- **MatteStudio-$VERSION-linux.tar.gz**: Linux 64-bit. Run \`VirtualCamera/install.sh\` once to create the camera (v4l2loopback). See README.txt inside."
             echo
             echo "Requires a graphics card with compute shaders (any recent NVIDIA, AMD, Intel or Apple GPU). Windows: 10/11 64-bit."
             echo
@@ -446,8 +446,7 @@ jobs:
 
   # Pushes each platform's build to itch.io with butler (official download), after the GitHub
   # Release, so every itch.io build has a matching public release with checksums.
-  # Stable -> aleixferre/matte-studio:windows, beta -> windows-beta. Linux always goes to linux-beta
-  # (not yet tested on real hardware).
+  # Stable -> aleixferre/matte-studio:windows and :linux, beta -> windows-beta and linux-beta.
   itch:
     needs: [plan, release]
     if: needs.plan.outputs.publish == 'true' && needs.plan.outputs.itch == 'true'
@@ -463,7 +462,7 @@ jobs:
             artifact: release-files-linux
     env:
       VERSION: ${{ needs.plan.outputs.version }}
-      CHANNEL: ${{ needs.plan.outputs.channel }} # windows or windows-beta
+      CHANNEL: ${{ needs.plan.outputs.channel }} # windows or windows-beta (linux / linux-beta for Linux)
       PLATFORM: ${{ matrix.platform }}
     steps:
       - uses: actions/download-artifact@v8
@@ -487,5 +486,4 @@ jobs:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: |
           channel="${CHANNEL/windows/$PLATFORM}"
-          [ "$PLATFORM" = linux ] && channel=linux-beta # Linux en beta hasta probarlo en un equipo real
           butler/butler push "$(ls -d itch/*/ | head -n 1)" "aleixferre/matte-studio:$channel" --userversion "$VERSION"

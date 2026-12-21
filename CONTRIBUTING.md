@@ -57,8 +57,8 @@ Every merge to `main` is released automatically by
 
 | In the commit message or branch | Result |
 |---|---|
-| nothing | **Beta**: pre-release, itch.io channel `windows-beta` |
-| `[release]`, or a branch starting with `release/` | **Stable**: itch.io channel `windows` |
+| nothing | **Beta**: pre-release, itch.io channels `windows-beta`, `linux-beta` |
+| `[release]`, or a branch starting with `release/` | **Stable**: itch.io channels `windows`, `linux` |
 | `[minor]` / `[major]` | Bump size (default: patch) |
 | `[skip release]` | No release |
 

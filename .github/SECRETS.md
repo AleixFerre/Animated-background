@@ -46,7 +46,7 @@ The commit message (for a merge, the merge commit) or the merged branch name cho
 | Keyword | Where | Effect |
 |---|---|---|
 | *(none)* | | **Beta**: `X.Y.Z-beta.N`, GitHub prerelease, itch.io channels `windows-beta`, `linux-beta` |
-| `[release]` | commit message | **Stable**: `X.Y.Z`, normal GitHub Release, itch.io channel `windows` (Linux stays on `linux-beta`) |
+| `[release]` | commit message | **Stable**: `X.Y.Z`, normal GitHub Release, itch.io channels `windows`, `linux` |
 | `release/...` | branch name, e.g. `release/new-scenes` | **Stable** |
 | `[minor]` | commit message, or branch like `feature/minor-...` | Bump the minor version (1.2.3 → 1.3.0) |
 | `[major]` | commit message, or branch like `release/major-...` | Bump the major version (1.2.3 → 2.0.0) |
@@ -70,8 +70,8 @@ git commit -m "Version 1.3 [release]"             # 1.3.0
 git commit -m "Typo in a comment [skip release]"  # nothing
 ```
 
-**itch.io:** stable builds go to `aleixferre/matte-studio:windows` and betas to `:windows-beta`.
-Linux always goes to `:linux-beta` (beta until it is tested on real hardware). Each channel shows up
+**itch.io:** stable builds go to `aleixferre/matte-studio:windows` and `:linux`, betas to `:windows-beta`
+and `:linux-beta`. Each channel shows up
 as an upload on the game page after its first push; itch.io detects the platform from the channel
 name. To keep beta uploads out of sight, edit the game on itch.io, go to Uploads and hide them in
 their options. Butler keeps updating them either way.
