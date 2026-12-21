@@ -40,11 +40,13 @@ using UnityEngine.UI;
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public sealed partial class ControlMenu : MonoBehaviour
 {
-    const float ReferenceWidth = 960f, ReferenceHeight = 540f;
+    // Todo el estudio se mide en esta resolución y se escala a la ventana: más grande, todo sale más pequeño (letra,
+    // cajas, barra) y caben más cosas. A 1280×720, la ventana mínima, la letra más pequeña (10) sale a unos 11 px.
+    const float ReferenceWidth = 1200f, ReferenceHeight = 675f;
     const float MinWindowWidth = 1280f, MinWindowHeight = 720f;
     const float ToastSeconds = 2.5f;
 
-    // Medidas en unidades de la resolución de referencia (960×540).
+    // Medidas en unidades de la resolución de referencia.
     const float RailWidth = 72f;            // la barra de las secciones
     const float SidePadding = 24f, TopPadding = 18f, BottomPadding = 14f;
     const float HeaderHeight = 34f;         // el título de cada sección

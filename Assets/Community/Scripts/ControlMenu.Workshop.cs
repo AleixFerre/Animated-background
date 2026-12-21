@@ -154,9 +154,14 @@ public sealed partial class ControlMenu
         search.gameObject.AddComponent<LayoutElement>().preferredWidth = 230f;
         _searchBox = search.gameObject;
         _searchField = SearchField(search, () => UiText.Get("workshop.search_hint"), 100);
-        _searchField.onSubmit.AddListener(_ => Search());
-        var go = LocalizedButton(actions, () => UiText.Get("workshop.search"), Search);
-        go.frame.transform.SetSiblingIndex(1);
+        // Busca al pulsar Enter y al salir del campo (sin botón "Buscar"). Salir sin cambiar nada no vuelve a pedir lo
+        // mismo; Enter sí (sirve para repetir la búsqueda).
+        _searchField.onEndEdit.AddListener(_ =>
+        {
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            bool enter = keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame);
+            if (enter || _searchField.text.Trim() != _query) Search();
+        });
         LocalizedButton(actions, () => UiText.Get("workshop.refresh"), RefreshWorkshop);
 
         // La galería (rejilla) y "Mis publicaciones" (lista), en el mismo sitio.
