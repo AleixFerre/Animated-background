@@ -143,7 +143,9 @@ public static class SceneEditorStrings
         new[] { "piece.sea/kelp", "Kelp", "Kelp", "Kelp", "海带" },
         new[] { "piece.sea/jellyfish", "Jellyfish", "Medusa", "Água-viva", "水母" },
         new[] { "piece.home/plant", "Potted plant", "Planta en maceta", "Planta em vaso", "盆栽" },
-        new[] { "piece.home/books", "Books", "Libros", "Livros", "书" },
+        new[] { "piece.home/books", "Long row of books", "Fila larga de libros", "Fileira longa de livros", "长排书" },
+        new[] { "piece.home/books-short", "Short row of books", "Fila corta de libros", "Fileira curta de livros", "短排书" },
+        new[] { "piece.home/books-stack", "Stack of books", "Pila de libros", "Pilha de livros", "一摞书" },
         new[] { "piece.home/teacup", "Mug", "Taza", "Caneca", "杯子" },
         new[] { "piece.home/lamp", "Floor lamp", "Lámpara de pie", "Luminária de chão", "落地灯" },
         // Workshop

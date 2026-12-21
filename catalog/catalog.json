@@ -235,7 +235,17 @@
     },
     {
       "id": "home/books",
-      "name": "Books",
+      "name": "Long row of books",
+      "category": "home"
+    },
+    {
+      "id": "home/books-short",
+      "name": "Short row of books",
+      "category": "home"
+    },
+    {
+      "id": "home/books-stack",
+      "name": "Stack of books",
       "category": "home"
     },
     {

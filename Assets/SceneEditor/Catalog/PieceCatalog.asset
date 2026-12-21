@@ -249,8 +249,20 @@ MonoBehaviour:
     scale: 1.15
     rotation: {x: 0, y: 0, z: 0}
   - id: home/books
-    name: Books
+    name: Long row of books
     prefab: {fileID: 7029169989041604466, guid: 4fa7ba006ddd5e44c8abdbc05babea6b, type: 3}
+    distance: 4
+    scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/books-short
+    name: Short row of books
+    prefab: {fileID: 4053973679363427589, guid: 2bb41d44dab43d04d97ea00600c18138, type: 3}
+    distance: 4
+    scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/books-stack
+    name: Stack of books
+    prefab: {fileID: 3052202117694584475, guid: e9a57438d0133d94e9fc42d7fbe6f21f, type: 3}
     distance: 4
     scale: 1
     rotation: {x: 0, y: 0, z: 0}
@@ -491,8 +503,8 @@ MonoBehaviour:
   - id: home/tv
     name: TV
     prefab: {fileID: 919132149155446097, guid: a204fead2c37cc24e87ae325d3401e07, type: 3}
-    distance: 3.3
-    scale: 0.4364
+    distance: 4.1
+    scale: 1.6493
     rotation: {x: 0, y: 0, z: 0}
   - id: build/arch
     name: Stone arch

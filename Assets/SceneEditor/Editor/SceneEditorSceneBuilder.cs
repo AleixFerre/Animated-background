@@ -89,9 +89,10 @@ public static class SceneEditorSceneBuilder
         var saved = new System.Collections.Generic.HashSet<string>();
 
         // A copy of a scene object, saved as a prefab: at the origin, unturned, without the scripts that
-        // move it about (the editor places every piece; in-place motion such as swaying stays).
+        // move it about (the editor places every piece; in-place motion such as swaying stays). With centered, its
+        // pivot is the middle of its base (for objects whose own origin is elsewhere, like the books' left end).
         PieceCatalog.Piece FromScene(string id, string name, string scene, string path, string fbx = null,
-            float? distance = null, float? scale = null)
+            float? distance = null, float? scale = null, bool centered = false)
         {
             var source = sources.Find(scene, path, fbx);
             var copy = Object.Instantiate(source.gameObject);
@@ -100,6 +101,16 @@ public static class SceneEditorSceneBuilder
             copy.transform.localScale = Vector3.one;
             foreach (var mover in copy.GetComponentsInChildren<MonoBehaviour>(true).Where(m => m != null && Movers.Contains(m.GetType().Name)))
                 Object.DestroyImmediate(mover);
+            if (centered)
+            {
+                var parts = copy.GetComponentsInChildren<Renderer>();
+                var box = parts[0].bounds;
+                foreach (var r in parts) box.Encapsulate(r.bounds);
+                var root = new GameObject(name);
+                copy.transform.SetParent(root.transform, false);
+                copy.transform.localPosition = new Vector3(-box.center.x, -box.min.y, -box.center.z);
+                copy = root;
+            }
             // Named after the id, so a rebuild overwrites the same file and keeps its GUID.
             string file = $"{PiecesFolder}/{id.Replace('/', '-')}.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(copy, file);
@@ -188,7 +199,11 @@ public static class SceneEditorSceneBuilder
             FromScene("sea/jellyfish", "Jellyfish", "Underwater", "Life/Jellyfish"),
 
             FromScene("home/plant", "Potted plant", "CozyRoom", "Plant"),
-            FromScene("home/books", "Books", "CozyRoom", "Shelf/Books"),
+            // The Cozy Room shelf's books, one piece per run: the long lower row (the old two-row "Books" piece kept
+            // its id), the short upper row and the stack of three.
+            FromScene("home/books", "Long row of books", "CozyRoom", "Shelf/Books/Lower", centered: true),
+            FromScene("home/books-short", "Short row of books", "CozyRoom", "Shelf/Books/Upper", centered: true),
+            FromScene("home/books-stack", "Stack of books", "CozyRoom", "Shelf/Books/Stack", centered: true),
             FromScene("home/teacup", "Teacup", "CozyRoom", "Shelf/Mug"),
             FromScene("home/lamp", "Floor lamp", "CozyRoom", "FloorLamp"),
 
@@ -232,7 +247,7 @@ public static class SceneEditorSceneBuilder
             FromArt("home/rug-round", "Round rug", "Home/RugRound", "w", 2.0f),
             FromArt("home/rug", "Rug", "Home/Rug", "w", 2.4f),
             FromArt("home/radio", "Radio", "Home/Radio", "h", 0.2f),
-            FromArt("home/tv", "TV", "Home/Tv", "h", 0.6f),
+            FromArt("home/tv", "TV", "Home/Tv", "h", 0.75f),
             
             FromArt("build/arch", "Stone arch", "Build/Arch", "h", 4.0f),
             FromArt("build/column", "Column", "Build/Column", "h", 3.0f),

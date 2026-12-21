@@ -205,9 +205,10 @@ arriba.
 | | `sky/moon` | Firefly Forest: `Sky/Moon` |
 | Ciudad | `city/tower-pointed`, `tower-spire`, `tower-round`, `tower-block`, `hover-car`, `neon-24h` | Neon City |
 | Mar | `sea/tube-coral`, `branch-coral`, `anemone`, `seaweed`, `starfish`, `kelp`, `jellyfish` | Underwater |
-| Casa | `home/plant`, `books`, `teacup`, `lamp` | Cozy Room |
+| Casa | `home/plant`, `teacup`, `lamp` | Cozy Room |
+| | `home/books` (fila larga), `books-short` (fila corta), `books-stack` (pila de tres): cada una con el pivote en el centro de su base | Cozy Room: `Shelf/Books/Lower`, `Upper`, `Stack` |
 
-Además, 112 piezas descargadas para que se pueda montar cualquier escena: modelos **CC0 de Quaternius** de Poly Pizza,
+Además, 112 piezas descargadas para que se pueda montar cualquier escena: modelos **CC0 de Quaternius** (y la tele, de Kenney) de Poly Pizza,
 todos del mismo estilo low-poly, en `Art/<Categoría>/` y con sus créditos en `Art/CREDITS.md`. Amplían árboles,
 plantas, rocas, cielo (nubes y planetas), ciudad (casas, edificios, coches, farolas…), mar (peces) y casa (plantas,
 alfombras, tele…), y añaden cuatro categorías: **Muebles** (`furniture/…`), **Luces** (`lights/…`: lámparas, velas,

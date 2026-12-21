@@ -1,4 +1,4 @@
-# Las piezas del catálogo que vienen de Poly Pizza (todas de Quaternius, CC0). Fuente de convert.py, de las
+# Las piezas del catálogo que vienen de Poly Pizza (de Quaternius salvo las de AUTHORS; todas CC0). Fuente de convert.py, de las
 # líneas del builder (SceneEditorSceneBuilder) y de las traducciones (SceneEditorStrings).
 # size: ("h", metros) = alto real; ("w", metros) = lo más largo en horizontal (alfombras, suelos, nubes, peces).
 # Las mallas no se tocan: el builder solo las escala a ese tamaño.
@@ -47,7 +47,7 @@ PIECES = {
  "home/rug-round": ("Round Rug", "Round rug", "Alfombra redonda", "Tapete redondo", "圆地毯", ("w", 2.0)),
  "home/rug": ("Rug", "Rug", "Alfombra", "Tapete", "地毯", ("w", 2.4)),
  "home/radio": ("Radio", "Radio", "Radio", "Rádio", "收音机", ("h", 0.2)),
- "home/tv": ("TV", "TV", "Televisión", "Televisão", "电视", ("h", 0.6)),
+ "home/tv": ("Television", "TV", "Televisión", "Televisão", "电视", ("h", 0.75)),
  "build/arch": ("Arch Round", "Stone arch", "Arco de piedra", "Arco de pedra", "石拱", ("h", 4.0)),
  "build/column": ("Column", "Column", "Columna", "Coluna", "柱子", ("h", 3.0)),
  "build/column-round": ("Column Round", "Round column", "Columna redonda", "Coluna redonda", "圆柱", ("h", 3.0)),
@@ -163,7 +163,7 @@ MODELS = {
  "home/rug-round": "ZYBzMHnSbM",
  "home/rug": "7H5qKjuxVY",
  "home/radio": "TPqvwkyWdV",
- "home/tv": "mBGTVozH1u",
+ "home/tv": "9trLeWoBek",
  "build/arch": "B9QABewqLv",
  "build/column": "wLubNpOTX4",
  "build/column-round": "n8ZvVFcJhl",
@@ -239,3 +239,11 @@ MODELS = {
  "animals/stag": "tQdzbZ1Cmw",
  "animals/fox": "Bc97C66HKi",
 }
+
+# Autor de los modelos que no son de Quaternius.
+AUTHORS = {
+ "home/tv": "Kenney",  # la TV de Quaternius (mBGTVozH1u) era un televisor viejo colgado de un brazo con antena
+}
+
+# Modelos que en su GLB ya miran hacia -Z (los de Kenney): convert.py no les da la media vuelta.
+FACING_CAMERA = {"home/tv"}
