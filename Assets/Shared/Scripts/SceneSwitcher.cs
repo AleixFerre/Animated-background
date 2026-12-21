@@ -24,8 +24,9 @@ using UnityEngine.SceneManagement;
 /// fondo de los de la lista. Sirve para dos cosas:
 ///   - editar una escena de "Mis escenas" (<see cref="MyScenes"/>): se entra con <see cref="OpenEditor"/> y se
 ///     vuelve al fondo de antes con <see cref="ExitEditor"/>; mientras, las teclas no cambian de escena;
-///   - enseñar una escena de "Mis escenas" como fondo (<see cref="PlayUserScene"/>), sin el panel del editor.
-/// En el recorrido con las flechas, "Mis escenas" van detrás de los fondos de Matte Studio.
+///   - enseñar una escena de "Mis escenas" o de "Comunidad" (las bajadas del Workshop, <see cref="CommunityScenes"/>)
+///     como fondo (<see cref="PlayUserScene"/>), sin el panel del editor.
+/// En el recorrido con las flechas, "Mis escenas" van detrás de los fondos de Matte Studio, y "Comunidad" detrás.
 /// </summary>
 // _instance lo pone Install en cada arranque.
 [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
@@ -39,12 +40,14 @@ public sealed class SceneSwitcher : MonoBehaviour
     const string UserScenePrefix = "user:";
 
     static SceneSwitcher _instance;
+    float _nextOpenForFile;
     // A dónde vuelve ExitEditor: una escena de "Mis escenas" (si no es null) o un fondo de la lista.
     static int _returnIndex;
     static string _returnUser;
     AsyncOperation loading;
 
-    /// <summary>La escena de "Mis escenas" que enseña (o edita) la escena del editor. Null: la decide el editor.</summary>
+    /// <summary>La escena de "Mis escenas" (o de "Comunidad", solo para enseñarla) que enseña (o edita) la escena del
+    /// editor. Null: la decide el editor.</summary>
     public static string UserScene { get; private set; }
 
     /// <summary>La escena del editor se abre para editar (true) o solo para enseñar <see cref="UserScene"/>.</summary>
@@ -125,7 +128,7 @@ public sealed class SceneSwitcher : MonoBehaviour
     public static void ExitEditor()
     {
         if (_instance == null || !InEditor) return;
-        if (_returnUser != null && MyScenes.Exists(_returnUser)) _instance.LoadUser(_returnUser);
+        if (_returnUser != null && UserSceneExists(_returnUser)) _instance.LoadUser(_returnUser);
         else _instance.Load(_returnIndex, force: true);
     }
 
@@ -134,14 +137,19 @@ public sealed class SceneSwitcher : MonoBehaviour
     {
         if (!InEditor) return;
         UserScene = userScene;
-        if (userScene == null && _returnUser != null && !MyScenes.Exists(_returnUser)) _returnUser = null;
+        if (userScene == null && _returnUser != null && !UserSceneExists(_returnUser)) _returnUser = null;
     }
 
-    /// <summary>Enseña esa escena de "Mis escenas" como fondo (desde el menú).</summary>
+    /// <summary>Enseña esa escena de "Mis escenas" o de "Comunidad" como fondo (desde el menú).</summary>
     public static void PlayUserScene(string id)
     {
-        if (_instance != null && MyScenes.Exists(id)) _instance.LoadUser(id);
+        if (_instance != null && UserSceneExists(id)) _instance.LoadUser(id);
     }
+
+    // Una escena de "Mis escenas" o de "Comunidad" (sus ids no se confunden: los de Comunidad llevan guiones).
+    static bool UserSceneExists(string id) => MyScenes.Exists(id) || CommunityScenes.Exists(id);
+
+    static string UserSceneTitle(string id) => MyScenes.Find(id)?.title ?? CommunityScenes.Find(id)?.title ?? "";
 
     /// <summary>Nombre del archivo de la escena (también el de su miniatura en Resources/Thumbnails).</summary>
     public static string SceneName(int buildIndex) =>
@@ -170,7 +178,7 @@ public sealed class SceneSwitcher : MonoBehaviour
         if (last.StartsWith(UserScenePrefix))
         {
             string id = last.Substring(UserScenePrefix.Length);
-            if (MyScenes.Exists(id)) LoadUser(id);
+            if (UserSceneExists(id)) LoadUser(id);
             return;
         }
         if (string.IsNullOrEmpty(last) || last == SceneManager.GetActiveScene().name) return;
@@ -184,8 +192,18 @@ public sealed class SceneSwitcher : MonoBehaviour
 
     void Update()
     {
+        // Un .matte abierto desde fuera (OpenedFiles): lo importa el editor de escenas. Los enlaces se bajan antes.
+        OpenedFiles.DownloadLinks();
+        if (OpenedFiles.Any && !InEditor && Time.unscaledTime >= _nextOpenForFile)
+        {
+            _nextOpenForFile = Time.unscaledTime + 3f; // mientras carga la escena del editor, no otra vez
+            OpenEditor();
+            return;
+        }
+
         var keyboard = Keyboard.current;
-        if (keyboard == null || InEditor || ControlMenu.Typing || SceneCount + MyScenes.All.Count < 2) return;
+        if (keyboard == null || InEditor || ControlMenu.Typing || SceneCount + MyScenes.All.Count + CommunityScenes.All.Count < 2)
+            return;
 
         if (keyboard.rightArrowKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame ||
             keyboard.pageDownKey.wasPressedThisFrame)
@@ -212,18 +230,20 @@ public sealed class SceneSwitcher : MonoBehaviour
 
     /// <summary>
     /// Siguiente (+1) o anterior (-1) escena, dando la vuelta al final de la lista: primero los fondos de
-    /// Matte Studio y luego "Mis escenas".
+    /// Matte Studio, luego "Mis escenas" y luego "Comunidad".
     /// </summary>
     public void Step(int direction)
     {
-        var mine = MyScenes.All;
-        int count = SceneCount + mine.Count;
+        var users = new System.Collections.Generic.List<string>();
+        foreach (var entry in MyScenes.All) users.Add(entry.id);
+        foreach (var entry in CommunityScenes.All) users.Add(entry.id);
+        int count = SceneCount + users.Count;
         int current = PlayingUserScene
-            ? SceneCount + Mathf.Max(0, ((System.Collections.Generic.List<MyScenes.Entry>)mine).FindIndex(e => e.id == UserScene))
+            ? SceneCount + Mathf.Max(0, users.IndexOf(UserScene))
             : Mathf.Clamp(SceneManager.GetActiveScene().buildIndex, 0, SceneCount - 1);
         int next = ((current + direction) % count + count) % count;
         if (next < SceneCount) Load(next);
-        else LoadUser(mine[next - SceneCount].id);
+        else LoadUser(users[next - SceneCount]);
     }
 
     /// <summary>Carga el fondo con ese índice de build. Ignora pulsaciones mientras otra carga sigue en curso.</summary>
@@ -247,7 +267,7 @@ public sealed class SceneSwitcher : MonoBehaviour
     void LoadUser(string id)
     {
         if (Loading || EditorBuildIndex < 0) return;
-        ShowName(MyScenes.Find(id)?.title ?? "");
+        ShowName(UserSceneTitle(id));
         if (PlayingUserScene && UserScene == id) return;
         Remember(UserScenePrefix + id);
         UserScene = id;

@@ -1018,6 +1018,314 @@ MonoBehaviour:
     m_Localized: Zorro
     m_Metadata:
       m_Items: []
+  - m_Id: 302800503300211
+    m_Localized: Comunidad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300212
+    m_Localized: Explorar el Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300213
+    m_Localized: Publicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300214
+    m_Localized: Actualizar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300215
+    m_Localized: Quitar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300216
+    m_Localized: Actualizar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300217
+    m_Localized: Quitada de este ordenador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300218
+    m_Localized: "Actualizada \xAB{0}\xBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300219
+    m_Localized: "El Workshop no est\xE1 configurado en esta versi\xF3n de Matte Studio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300220
+    m_Localized: Mis publicaciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300221
+    m_Localized: Explorar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300222
+    m_Localized: "Buscar escenas\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300223
+    m_Localized: Buscar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300224
+    m_Localized: Cada escena se revisa antes de salir y las descargas se comprueban con la firma del Workshop.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300225
+    m_Localized: "Sesi\xF3n iniciada como {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300226
+    m_Localized: "Cerrar sesi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300227
+    m_Localized: "Sesi\xF3n cerrada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300228
+    m_Localized: Borrar cuenta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300229
+    m_Localized: "Iniciar sesi\xF3n con Google"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300230
+    m_Localized: Volver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300231
+    m_Localized: "Cargando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300232
+    m_Localized: "Ninguna escena coincide con la b\xFAsqueda"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300233
+    m_Localized: "A\xFAn no hay escenas en el Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300234
+    m_Localized: "P\xE1gina {0} de {1} \xB7 {2} escenas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300235
+    m_Localized: cuenta borrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300236
+    m_Localized: Instalar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300237
+    m_Localized: Instalada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300238
+    m_Localized: Denunciar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300239
+    m_Localized: "Instalando \xAB{0}\xBB\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300240
+    m_Localized: "Instalada \xAB{0}\xBB: est\xE1 en Comunidad"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300241
+    m_Localized: "Inicia sesi\xF3n para ver tus publicaciones"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300242
+    m_Localized: "El inicio de sesi\xF3n no est\xE1 configurado en esta versi\xF3n de Matte Studio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300243
+    m_Localized: "A\xFAn no has publicado nada. Usa Publicar en una escena de Mis escenas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300244
+    m_Localized: Las versiones nuevas se revisan antes de sustituir a la publicada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300245
+    m_Localized: "Publicada (versi\xF3n {0}) \xB7 versi\xF3n {1} pendiente de revisi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300246
+    m_Localized: "Publicada (versi\xF3n {0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300247
+    m_Localized: "Versi\xF3n {0} pendiente de revisi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300248
+    m_Localized: Retirar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300249
+    m_Localized: Retirada del Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300250
+    m_Localized: "Termina de iniciar sesi\xF3n en el navegador\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300251
+    m_Localized: "Actualizar \xAB{0}\xBB en el Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300252
+    m_Localized: "Publicar \xAB{0}\xBB en el Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300253
+    m_Localized: "Descripci\xF3n (opcional)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300254
+    m_Localized: Otros pueden remezclarla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300255
+    m_Localized: "S\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300256
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300257
+    m_Localized: Al publicar confirmas que la escena es obra tuya y dejas que cualquiera la descargue para usarla en Matte Studio. Se revisa antes de salir.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300258
+    m_Localized: "Enviar actualizaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300259
+    m_Localized: "Enviar a revisi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300260
+    m_Localized: "Subiendo\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300261
+    m_Localized: "Enviada: la versi\xF3n {0} est\xE1 pendiente de revisi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300262
+    m_Localized: Cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300263
+    m_Localized: "No est\xE1 en el Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300264
+    m_Localized: "Denunciar \xAB{0}\xBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300265
+    m_Localized: "\xBFQu\xE9 pasa con esta escena?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300266
+    m_Localized: "Inicia sesi\xF3n para denunciar una escena"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300267
+    m_Localized: Enviar denuncia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300268
+    m_Localized: "Escribe primero qu\xE9 pasa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300269
+    m_Localized: 'Gracias: lo revisaremos'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300270
+    m_Localized: Cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300271
+    m_Localized: "\xBFBorrar tu cuenta del Workshop?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300272
+    m_Localized: "Las escenas pendientes de revisi\xF3n se borran. Las publicadas se quedan, sin tu nombre. Tus escenas de este ordenador no se tocan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300273
+    m_Localized: Borrar cuenta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300274
+    m_Localized: Cuenta borrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300275
+    m_Localized: "Ya has iniciado sesi\xF3n. Puedes cerrar esta pesta\xF1a y volver a Matte Studio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300276
+    m_Localized: "No se complet\xF3 el inicio de sesi\xF3n. Puedes cerrar esta pesta\xF1a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300277
+    m_Localized: Abre y guarda la escena en el editor primero, para que tenga miniatura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300278
+    m_Localized: "Inicio de sesi\xF3n cancelado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300279
+    m_Localized: "No se pudo iniciar sesi\xF3n con Google"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300280
+    m_Localized: No se pudo comprobar la lista del Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300281
+    m_Localized: "La descarga no coincide con el Workshop: no se instal\xF3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300282
+    m_Localized: "No se puede conectar con el Workshop. Revisa la conexi\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300283
+    m_Localized: "El Workshop se est\xE1 despertando. Prueba otra vez en un momento."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300284
+    m_Localized: La escena original no permite remezclas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300285
+    m_Localized: Demasiados intentos. Espera un poco y vuelve a probar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300286
+    m_Localized: "Esa escena ya no est\xE1 en el Workshop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 302800503300287
+    m_Localized: "Algo sali\xF3 mal con el Workshop"
+    m_Metadata:
+      m_Items: []
   - m_Id: 319002407591936
     m_Localized: "Cat\xE1logo"
     m_Metadata:
@@ -1044,6 +1352,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 319480033959939
     m_Localized: Parpadeo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 328825874407424
+    m_Localized: Recargar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999488
+    m_Localized: "No se pudo abrir la escena del enlace. Dura 5 minutos: vuelve a abrirla desde la p\xE1gina de administraci\xF3n."
     m_Metadata:
       m_Items: []
   references:

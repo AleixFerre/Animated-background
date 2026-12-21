@@ -81,6 +81,21 @@ public sealed partial class SceneEditorController
         }
     }
 
+    // Un .matte abierto desde fuera (doble clic, "Abrir con"; ver OpenedFiles): se importa igual que con "Importar".
+    void TakeOpenedFile()
+    {
+        if (_fileBusy || !OpenedFiles.TryTake(out var path)) return;
+        try
+        {
+            Open(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Debug.LogError($"SceneEditor: no se pudo leer el archivo: {e.Message}");
+            ControlMenu.Toast(UiText.Get("matte.read_failed"));
+        }
+    }
+
     // El archivo pasa a ser una escena nueva de "Mis escenas", con su título (o el nombre del archivo) y su
     // miniatura, y se sigue editando esa.
     void Open(string path)

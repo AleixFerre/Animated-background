@@ -70,13 +70,17 @@ nueva sale al azar y se guarda, así dos piezas iguales no se mueven a la vez.
 ## Archivo .matte
 
 **Exportar** / **Importar** en el menú **…** de la barra (`Scripts/SceneEditorController.Files.cs`). Es un zip con exactamente tres partes
-(`Scripts/MattePackage.cs`):
+(`Scripts/MattePackage.cs`), o cuatro si viene firmada del Workshop (ver abajo):
 
 | Parte | Qué es |
 |---|---|
-| `manifest.json` | formato (1), programa y versión, fecha, título, y tamaño y SHA-256 de las otras dos |
+| `manifest.json` | formato (1), programa y versión, fecha, título, descripción, si se puede remezclar (y de cuál es remezcla), y tamaño y SHA-256 de las otras dos |
 | `scene.json` | el `SceneDoc`: formato 1 sin animaciones, 2 con ellas (una escena sin animaciones se sigue escribiendo con el 1) |
 | `thumbnail.png` | 480×270, de la textura en la que pinta la cámara: sin la persona ni el panel |
+
+Abrir un `.matte` desde fuera (doble clic, "Abrir con"; el instalador de Windows asocia la extensión) lo importa igual,
+en el editor (`Assets/Shared/Scripts/OpenedFiles.cs`). Si Matte Studio ya está abierta, la que se abre le pasa el archivo
+y se cierra: por eso "Force Single Instance" está desactivado en Player Settings.
 
 Al importar no se da nada por bueno: archivo de 1 MB como mucho; ni más ni menos partes (ni rutas); cada parte con su tope
 leyendo de verdad, no lo que diga el zip (manifiesto 4 KB, escena 64 KB, miniatura 512 KB); hashes que cuadren; PNG de
@@ -87,6 +91,53 @@ animación, ajuste o entorno desconocido dice que hace falta una versión más n
 
 El diálogo (`Scripts/FileDialog.cs`) es el del sistema y no para el programa (la cámara virtual sigue): comdlg32 en un
 hilo propio en Windows, `osascript` en macOS, `zenity` o `kdialog` en Linux. Empieza en `Documentos/Matte Studio`.
+
+Una escena publicada lleva una cuarta parte, `signature`: la firma Ed25519 (64 bytes) de los bytes exactos de
+`manifest.json`, que hace la API al aceptarla; el manifiesto firmado lleva además `id`, `version`, `author` y
+`published`. La firma se comprueba con las claves de `Assets/Community/Scripts/WorkshopKeys.cs` antes de leer nada:
+si no es de una de ellas, el archivo no vale. Esos campos solo cuentan en un archivo firmado.
+
+## Comunidad y Workshop
+
+Código en `Assets/Community/`. En el menú, la pestaña **Comunidad** (junto a **Mis escenas**) tiene las escenas bajadas
+del Workshop y, la primera, **Explorar el Workshop**: la galería (buscar, páginas, miniaturas, **Instalar** /
+**Actualizar**, **Denunciar**), la cuenta (iniciar sesión con Google, cerrar sesión, borrar la cuenta) y **Mis
+publicaciones** (estado de cada una y **Retirar**). En **Mis escenas**, cada una tiene **Publicar** (o **Actualizar** si ya
+se publicó): título, descripción, si se deja remezclar; se manda a revisión y la API dice por qué no si no vale (422).
+
+| Archivo | Qué hace |
+|---|---|
+| `Scripts/WorkshopApi.cs` | Las llamadas a la API (sin Unity: se prueba fuera). Reintenta en silencio 502/503/504 mientras Railway despierta; un POST primero despierta con `/health` y solo se repite con 502/503. |
+| `Scripts/Workshop.cs` | El servicio: sesión, publicar, índice firmado, instalar, los mensajes de error. |
+| `Scripts/GoogleSignIn.cs` | Inicio de sesión de escritorio: navegador del sistema, PKCE, vuelta a `127.0.0.1` en un puerto al azar. |
+| `Scripts/WorkshopSession.cs` | La sesión de la API (1 hora), cifrada con DPAPI en Windows; en otros sistemas, solo en memoria. |
+| `Scripts/WorkshopIndex.cs`, `Ed25519.cs`, `WorkshopKeys.cs` | El índice firmado (`GET /index`) y la verificación Ed25519 (RFC 8032, código propio). |
+| `Scripts/CommunityScenes.cs` | Las instaladas, en `persistentDataPath/Community/<id>/`. Al abrir la pestaña se sincroniza con el índice: borra las retiradas y marca las que tienen versión nueva. |
+| `Scripts/ControlMenu.Workshop.cs` | La interfaz (parte de `ControlMenu`). |
+
+Una escena de Comunidad se enseña como las de "Mis escenas" (`SceneSwitcher.PlayUserScene`), comprobando otra vez la
+firma y las piezas con el catálogo; no se edita.
+
+### Lo que hay que configurar (solo el dueño)
+
+1. **Clave del Workshop.** `bun run keygen` en la API da `SIGNING_KEY` (va en Railway, nunca aquí) y la "public key
+   (for the app)": esa se pega en `WorkshopKeys.PublicKeys`. Sin ella el Workshop sale como "no configurado". Para
+   cambiar de clave, se añade la nueva a la lista, se publica la app, se cambia la de la API y, más adelante, se quita
+   la vieja. Las claves de prueba del corpus no van nunca ahí.
+2. **Cliente OAuth de Google** (tipo "App de escritorio", pantalla de consentimiento con `openid` y `profile`). Se
+   copia `Assets/Community/WorkshopOAuth.example.json` a `Assets/Community/Resources/WorkshopOAuth.json` y se rellena
+   `clientId` y `clientSecret`. Esa carpeta está en `.gitignore`: no se sube. El mismo id de cliente va en
+   `GOOGLE_CLIENT_IDS` de la API. Sin el archivo se puede ver e instalar, pero no iniciar sesión.
+3. **Compilaciones de CI.** El job `player` del workflow de release escribe ese archivo antes de compilar, desde los
+   secretos `WORKSHOP_GOOGLE_CLIENT_ID` y `WORKSHOP_GOOGLE_CLIENT_SECRET` del entorno `release` (ver
+   `.github/SECRETS.md`). Google considera que el secreto de una app de escritorio no es confidencial (va dentro del
+   ejecutable), pero no se sube al repositorio. Sin esos secretos la build sale igual, sin inicio de sesión.
+
+### Pruebas
+
+**Tools › Animated Background › Check Ed25519** (`Assets/Community/Editor/Ed25519Check.cs`) pasa los vectores de la
+RFC 8032 y sus variantes rotas; el corpus (abajo) comprueba los `.matte` firmados con las claves de prueba y que las de
+la app las rechazan.
 
 ## Catálogo
 
@@ -142,4 +193,4 @@ que cambien las piezas, las animaciones o un tope.
 ## Lo que falta (siguientes iteraciones)
 
 Presupuesto de rendimiento (coste por pieza), otros entornos además del atardecer, abrir un `.matte` con doble clic,
-publicar en el Workshop.
+remezclar una escena de Comunidad (la API ya acepta `remixOf`).

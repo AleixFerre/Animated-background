@@ -11,8 +11,13 @@ using UnityEngine;
 /// <see cref="MattePackage.Load"/>, como al importar uno, y compara cada resultado con el de expected.json: "ok" o
 /// el <see cref="MattePackage.Problem"/> en snake_case (invalid, too_big, newer). En los buenos compara también lo
 /// que se lee (título, piezas, animaciones, entorno, campo de visión). La API del Workshop pasa el mismo corpus:
-/// si los dos no opinan igual sobre un archivo, falla uno de los dos. Los casos "pending" (la firma, que aún no
-/// está hecha) se saltan.
+/// si los dos no opinan igual sobre un archivo, falla uno de los dos. Los casos "pending" (los que esperan algo que
+/// aún no está hecho) se saltan.
+///
+/// Los casos firmados (signed/, con "trustedKeys") se abren confiando SOLO en las claves "trusted" de ese archivo
+/// (signed/test-keys.json: claves de PRUEBA, que nunca van en la app). Además, los que con ellas dan "ok" se abren
+/// otra vez con las claves de la app (<see cref="WorkshopKeys.Trusted"/>) y tienen que dar "invalid": así se
+/// comprueba que la app no acepta nunca la clave de prueba.
 ///
 /// No hay paquete de pruebas en el proyecto, así que es un comando: desde el menú, o en batchmode, que sale con 0 si
 /// todo cuadra y con 1 si no:
@@ -69,6 +74,7 @@ public static class MatteCorpusCheck
 
         int passed = 0, pending = 0;
         var failures = new List<string>();
+        var keyFiles = new Dictionary<string, IReadOnlyList<byte[]>>();
         foreach (var item in cases)
         {
             var entry = item as Dictionary<string, object>;
@@ -89,30 +95,38 @@ public static class MatteCorpusCheck
                 foreach (var other in others)
                     if (other is string code) accepted.Add(code);
 
-            string got, detail = "";
-            var contents = default(MattePackage.Contents);
-            try
+            // Con qué claves se abre: las de prueba que diga el caso, o las de la app.
+            IReadOnlyList<byte[]> keys = WorkshopKeys.Trusted;
+            string keysFile = Text(entry, "trustedKeys");
+            if (keysFile != null)
             {
-                contents = MattePackage.Load(Path.Combine(folder, file.Replace('/', Path.DirectorySeparatorChar)), knownPiece);
-                got = "ok";
+                if (!keyFiles.TryGetValue(keysFile, out keys))
+                {
+                    keys = TestKeys(Path.Combine(folder, keysFile.Replace('/', Path.DirectorySeparatorChar)), error);
+                    keyFiles[keysFile] = keys;
+                }
+                if (keys == null)
+                {
+                    failures.Add($"{file}: no se pueden leer las claves de {keysFile}");
+                    continue;
+                }
             }
-            catch (MattePackage.LoadError e)
-            {
-                got = Code(e.Problem);
-                detail = e.Message;
-            }
-            catch (Exception e)
-            {
-                // Load solo debería lanzar LoadError: cualquier otra cosa es un fallo del cargador.
-                got = "exception " + e.GetType().Name;
-                detail = e.Message;
-            }
+
+            string path = Path.Combine(folder, file.Replace('/', Path.DirectorySeparatorChar));
+            string got = Open(path, knownPiece, keys, out var contents, out string detail);
 
             var problems = new List<string>();
             if (!accepted.Contains(got))
                 problems.Add($"se esperaba {string.Join(" o ", accepted)} y da {got}" + (detail.Length > 0 ? $" ({detail})" : ""));
             else if (got == "ok" && entry.TryGetValue("facts", out var f) && f is Dictionary<string, object> facts)
                 CheckFacts(contents, facts, problems);
+            if (got == "ok" && keysFile != null)
+            {
+                if (!contents.Signed) problems.Add("se abre, pero no como firmado");
+                // La app no puede aceptar la clave de prueba.
+                string withAppKeys = Open(path, knownPiece, WorkshopKeys.Trusted, out _, out _);
+                if (withAppKeys != "invalid") problems.Add($"con las claves de la app da {withAppKeys}: ¡la app acepta la clave de prueba!");
+            }
 
             if (problems.Count == 0) passed++;
             else failures.Add(file + ": " + string.Join("; ", problems));
@@ -123,6 +137,53 @@ public static class MatteCorpusCheck
         if (failures.Count == 0) log(summary);
         else error(summary);
         return failures.Count == 0;
+    }
+
+    // "ok" o el código del problema, como en expected.json.
+    static string Open(string path, Func<string, bool> knownPiece, IReadOnlyList<byte[]> keys, out MattePackage.Contents contents, out string detail)
+    {
+        contents = default;
+        detail = "";
+        try
+        {
+            contents = MattePackage.Load(path, knownPiece, keys);
+            return "ok";
+        }
+        catch (MattePackage.LoadError e)
+        {
+            detail = e.Message;
+            return Code(e.Problem);
+        }
+        catch (Exception e)
+        {
+            // Load solo debería lanzar LoadError: cualquier otra cosa es un fallo del cargador.
+            detail = e.Message;
+            return "exception " + e.GetType().Name;
+        }
+    }
+
+    // Las claves "trusted" de un archivo de claves de prueba (publicKey en hexadecimal). Null si no se puede leer.
+    static IReadOnlyList<byte[]> TestKeys(string path, Action<string> error)
+    {
+        try
+        {
+            var root = StrictJson.Parse(File.ReadAllText(path, Encoding.UTF8)) as Dictionary<string, object>;
+            if (root == null || !root.TryGetValue("trusted", out var list) || list is not List<object> trusted) return null;
+            var keys = new List<byte[]>();
+            foreach (var item in trusted)
+            {
+                if (item is not Dictionary<string, object> key || Text(key, "publicKey") is not string hex || hex.Length != 64) return null;
+                var raw = new byte[32];
+                for (int i = 0; i < 32; i++) raw[i] = byte.Parse(hex.Substring(i * 2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                keys.Add(raw);
+            }
+            return keys;
+        }
+        catch (Exception e) when (e is IOException or StrictJson.Error or FormatException)
+        {
+            error($"MatteCorpusCheck: {path}: {e.Message}");
+            return null;
+        }
     }
 
     // Lo que tiene que leerse de un archivo bueno. "sceneFormat" no se mira: el SceneDoc no guarda el formato del

@@ -150,6 +150,7 @@ public sealed partial class SceneEditorController : MonoBehaviour
 
     void Update()
     {
+        TakeOpenedFile();
         if (_dirty && Time.unscaledTime >= _autosaveAt) SaveScene(thumbnail: true);
         if (ControlMenu.IsOpen)
         {
@@ -592,9 +593,29 @@ public sealed partial class SceneEditorController : MonoBehaviour
 
     // ---------- la escena de "Mis escenas" ----------
 
-    // La escena de ese id, sin las piezas que este catálogo no tiene. Vacía si no está o no se puede leer.
+    // La escena de ese id, sin las piezas que este catálogo no tiene. Vacía si no está o no se puede leer. Las de
+    // "Comunidad" (bajadas del Workshop) se comprueban enteras otra vez desde el disco, firma incluida; si usan piezas
+    // que esta versión no tiene, no se enseñan a medias: se avisa.
     SceneDoc LoadScene(string id)
     {
+        if (CommunityScenes.IsCommunityId(id))
+        {
+            try
+            {
+                return CommunityScenes.LoadDoc(id, piece => catalog != null && catalog.Find(piece) != null).doc;
+            }
+            catch (MattePackage.LoadError e)
+            {
+                Debug.LogWarning($"SceneEditor: la escena de Comunidad '{id}' no se acepta: {e.Message}");
+                ControlMenu.Toast(UiText.Get(e.UiKey));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Debug.LogError($"SceneEditor: no se pudo leer la escena de Comunidad '{id}': {e.Message}");
+                ControlMenu.Toast(UiText.Get("editor.scene_load_failed"));
+            }
+            return new SceneDoc();
+        }
         var doc = MyScenes.Load(id);
         if (doc == null)
         {
