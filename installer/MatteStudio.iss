@@ -98,6 +98,12 @@ Root: HKA; Subkey: "Software\Classes\.matte\OpenWithProgids"; ValueType: string;
 Root: HKA; Subkey: "Software\Classes\MatteStudio.Scene"; ValueType: string; ValueName: ""; ValueData: "Matte Studio scene"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\MatteStudio.Scene\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"
 Root: HKA; Subkey: "Software\Classes\MatteStudio.Scene\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
+; mattestudio:// links: "Open in Matte Studio" on the Workshop admin page. The app only accepts preview links of its
+; own API (OpenedFiles.PreviewTicket) and imports them like a file.
+Root: HKA; Subkey: "Software\Classes\mattestudio"; ValueType: string; ValueName: ""; ValueData: "URL:Matte Studio"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\mattestudio"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\mattestudio\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"
+Root: HKA; Subkey: "Software\Classes\mattestudio\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
 
 [Run]
 ; Register the virtual camera. This is not Inno's "regserver" flag on purpose: the camera takes its

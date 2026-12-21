@@ -1376,6 +1376,10 @@ MonoBehaviour:
     m_Localized: Refresh
     m_Metadata:
       m_Items: []
+  - m_Id: 332672327999488
+    m_Localized: 'Couldn''t open the scene from the link. It lasts 5 minutes: open it again from the admin page.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

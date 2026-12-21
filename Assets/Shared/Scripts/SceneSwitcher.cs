@@ -192,7 +192,8 @@ public sealed class SceneSwitcher : MonoBehaviour
 
     void Update()
     {
-        // Un .matte abierto desde fuera (OpenedFiles): lo importa el editor de escenas.
+        // Un .matte abierto desde fuera (OpenedFiles): lo importa el editor de escenas. Los enlaces se bajan antes.
+        OpenedFiles.DownloadLinks();
         if (OpenedFiles.Any && !InEditor && Time.unscaledTime >= _nextOpenForFile)
         {
             _nextOpenForFile = Time.unscaledTime + 3f; // mientras carga la escena del editor, no otra vez

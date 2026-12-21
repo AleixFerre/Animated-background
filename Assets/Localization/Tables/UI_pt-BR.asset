@@ -1358,6 +1358,10 @@ MonoBehaviour:
     m_Localized: Recarregar
     m_Metadata:
       m_Items: []
+  - m_Id: 332672327999488
+    m_Localized: "N\xE3o foi poss\xEDvel abrir a cena do link. Ele dura 5 minutos: abra de novo pela p\xE1gina de administra\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

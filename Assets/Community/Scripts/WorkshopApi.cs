@@ -278,6 +278,11 @@ public sealed class WorkshopApi
     public Task<byte[]> DownloadFile(string sceneId, CancellationToken cancel = default) =>
         Call("GET", "/scenes/" + Uri.EscapeDataString(sceneId) + "/file", null, null, null, cancel);
 
+    /// <summary>GET /preview/{ticket}: la versión pendiente de revisión a la que apunta un enlace de "Abrir en Matte
+    /// Studio" del panel de administración (dura 5 minutos), sin comprobar.</summary>
+    public Task<byte[]> DownloadPreview(string ticket, CancellationToken cancel = default) =>
+        Call("GET", "/preview/" + Uri.EscapeDataString(ticket), null, null, null, cancel);
+
     /// <summary>GET /scenes/{id}/thumbnail: la miniatura (PNG recodificado por la API).</summary>
     public Task<byte[]> DownloadThumbnail(string sceneId, CancellationToken cancel = default) =>
         Call("GET", "/scenes/" + Uri.EscapeDataString(sceneId) + "/thumbnail", null, null, null, cancel);

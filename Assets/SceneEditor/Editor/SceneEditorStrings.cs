@@ -92,6 +92,7 @@ public static class SceneEditorStrings
         },
         new[] { "matte.write_failed", "Couldn't save the file", "No se pudo guardar el archivo", "Não foi possível salvar o arquivo", "无法保存文件" },
         new[] { "matte.read_failed", "Couldn't read the file", "No se pudo leer el archivo", "Não foi possível ler o arquivo", "无法读取文件" },
+        new[] { "open.preview_failed", "Couldn't open the scene from the link. It lasts 5 minutes: open it again from the admin page.", "No se pudo abrir la escena del enlace. Dura 5 minutos: vuelve a abrirla desde la página de administración.", "Não foi possível abrir a cena do link. Ele dura 5 minutos: abra de novo pela página de administração.", "无法通过链接打开场景。链接有效期为 5 分钟：请从管理页面重新打开。" },
         new[] { "matte.no_dialog", "No file picker on this system", "No hay selector de archivos en este sistema", "Não há seletor de arquivos neste sistema", "此系统没有文件选择器" },
         new[] { "category.islands", "Islands", "Islas", "Ilhas", "岛屿" },
         new[] { "category.trees", "Trees", "Árboles", "Árvores", "树木" },

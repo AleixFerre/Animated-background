@@ -1380,6 +1380,10 @@ MonoBehaviour:
     m_Key: workshop.refresh
     m_Metadata:
       m_Items: []
+  - m_Id: 332672327999488
+    m_Key: open.preview_failed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

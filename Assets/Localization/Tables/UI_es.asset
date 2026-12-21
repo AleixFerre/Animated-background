@@ -1358,6 +1358,10 @@ MonoBehaviour:
     m_Localized: Recargar
     m_Metadata:
       m_Items: []
+  - m_Id: 332672327999488
+    m_Localized: "No se pudo abrir la escena del enlace. Dura 5 minutos: vuelve a abrirla desde la p\xE1gina de administraci\xF3n."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
