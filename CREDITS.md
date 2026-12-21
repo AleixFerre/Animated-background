@@ -280,8 +280,8 @@ It includes Microsoft's DirectShow base classes (`streams.*`), as shipped with U
   license requires.
 - **Lucide icons** (© Lucide Icons and Contributors), the icons of the scene editor's tool bar: `move-3d`,
   `rotate-3d`, `scale-3d`, `panel-left-close`, `panel-left-open`, `undo-2`, `redo-2`, `save`, `ellipsis`,
-  `file-plus`, `copy`, `trash-2`, `file-input`, `file-output`, `log-out`, `scan`, `user-round`, `play` and
-  `circle-help` from lucide-static 1.94.0, drawn white as PNG (`Assets/Shared/Resources/Icons/`). ISC License
+  `file-plus`, `copy`, `trash-2`, `file-input`, `file-output`, `log-out`, `scan`, `user-round`, `play`,
+  `circle-help`, `hand`, `square-dot`, `locate-fixed` and `box` from lucide-static 1.94.0, drawn white as PNG (`Assets/Shared/Resources/Icons/`). ISC License
   (see `Assets/Shared/Resources/Icons/Lucide-LICENSE.txt`). https://lucide.dev
 
 ## Original work

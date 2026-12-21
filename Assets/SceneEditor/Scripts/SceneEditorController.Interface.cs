@@ -53,13 +53,15 @@ public sealed partial class SceneEditorController
     {
         var viewport = viewCamera.WorldToViewportPoint(world);
         if (viewport.z <= 0f) return null;
-        var corners = new Vector3[4];
+        var corners = _previewCorners;
         preview.GetWorldCorners(corners);
         // Del punto en la cámara (0..1) a la imagen de la ventana y de ahí al lienzo.
         var screen = Vector3.Lerp(Vector3.Lerp(corners[0], corners[3], viewport.x),
             Vector3.Lerp(corners[1], corners[2], viewport.x), viewport.y);
         return ScreenToCanvas(screen);
     }
+
+    readonly Vector3[] _previewCorners = new Vector3[4];
 
     Vector2? ScreenToCanvas(Vector2 screen) =>
         RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvas, screen, null, out var local) ? local : null;
@@ -124,6 +126,7 @@ public sealed partial class SceneEditorController
             frame.color = active ? Accent : off;
             label.color = active ? Background : TextColor;
         }
+        RefreshHandleToggles();
         string delete = UiText.Get(DeleteArmed ? "editor.confirm" : "editor.delete");
         if (_deleteLabel != null && _deleteLabel.text != delete) _deleteLabel.text = delete; // null hasta abrir el menú
     }
@@ -273,9 +276,9 @@ public sealed partial class SceneEditorController
         _help = NewRect("Teclas", _canvas);
         _help.anchorMin = _help.anchorMax = _help.pivot = new Vector2(0f, 1f);
         _help.anchoredPosition = new Vector2(PanelWidth + 8f, -TopBarHeight - 8f);
-        _help.sizeDelta = new Vector2(300f, 190f);
+        _help.sizeDelta = new Vector2(330f, 262f);
         _help.gameObject.AddComponent<Image>().color = PanelColor;
-        var helpText = Localized(Label(_help, "", 11, TextAnchor.UpperLeft, TextColor), () => UiText.Get("editor.controls"));
+        var helpText = Localized(Label(_help, "", 11, TextAnchor.UpperLeft, TextColor), () => UiText.Get("editor.shortcuts"));
         helpText.rectTransform.offsetMin = new Vector2(Pad, Pad);
         helpText.rectTransform.offsetMax = new Vector2(-Pad, -Pad);
         helpText.lineSpacing = 1.15f;
@@ -331,11 +334,16 @@ public sealed partial class SceneEditorController
             () => _sceneMenu != null && _sceneMenu.gameObject.activeSelf);
         _moreButton = more.frame.rectTransform;
 
-        // Mover / Girar / Escalar (W E R), en el centro. El elegido, en menta.
+        // Las herramientas de Unity en el centro: mano / mover / girar / escalar (Q W E R), la elegida en menta, y sus
+        // dos interruptores: centro o pivote (Z), local o global (X).
         var tools = Group(bar, 0.5f, 0f);
+        Tool(tools, "Icons/Hand", "editor.view_tool", "Q", SceneEditorGizmo.Mode.View);
         Tool(tools, "Icons/Move3d", "editor.move", "W", SceneEditorGizmo.Mode.Move);
         Tool(tools, "Icons/Rotate3d", "editor.rotate", "E", SceneEditorGizmo.Mode.Rotate);
         Tool(tools, "Icons/Scale3d", "editor.scale", "R", SceneEditorGizmo.Mode.Scale);
+        Separator(tools);
+        _pivotIcon = IconButton(tools, PivotIcon, () => $"{UiText.Get(PivotName)}  <b>Z</b>", TogglePivot).icon;
+        _spaceIcon = IconButton(tools, SpaceIcon, () => $"{UiText.Get(SpaceName)}  <b>X</b>", ToggleSpace).icon;
 
         // La cámara: campo de visión, volver al encuadre de siempre, la persona y animar; la ayuda, y salir.
         var view = Group(bar, 1f, -6f);
@@ -413,6 +421,26 @@ public sealed partial class SceneEditorController
 
     void Tool(RectTransform group, string icon, string name, string key, SceneEditorGizmo.Mode mode) =>
         IconButton(group, icon, () => $"{UiText.Get(name)}  <b>{key}</b>", () => SetMode(mode), () => _gizmo.CurrentMode == mode);
+
+    // Los dos interruptores enseñan lo que está puesto, como en la barra de Unity.
+    RawImage _pivotIcon, _spaceIcon;
+    bool PivotIsCenter => s_pivot == SceneEditorGizmo.PivotMode.Center;
+    bool SpaceIsLocal => s_space == SceneEditorGizmo.PivotRotation.Local;
+    string PivotIcon => PivotIsCenter ? "Icons/PivotCenter" : "Icons/PivotPoint";
+    string PivotName => PivotIsCenter ? "editor.pivot_center" : "editor.pivot_pivot";
+    string SpaceIcon => SpaceIsLocal ? "Icons/Local" : "Icons/Globe";
+    string SpaceName => SpaceIsLocal ? "editor.space_local" : "editor.space_global";
+
+    // Lo que enseñan ahora (para cargar el icono solo al cambiar).
+    (bool center, bool local)? _handleToggles;
+
+    void RefreshHandleToggles()
+    {
+        if (_pivotIcon == null || _handleToggles == (PivotIsCenter, SpaceIsLocal)) return;
+        _handleToggles = (PivotIsCenter, SpaceIsLocal);
+        _pivotIcon.texture = Resources.Load<Texture2D>(PivotIcon);
+        _spaceIcon.texture = Resources.Load<Texture2D>(SpaceIcon);
+    }
 
     void ToggleCatalog()
     {

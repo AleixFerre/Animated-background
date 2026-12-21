@@ -226,28 +226,6 @@ MonoBehaviour:
     m_Localized: Person
     m_Metadata:
       m_Items: []
-  - m_Id: 253314812862470
-    m_Localized: '<b>PIECES</b>
-
-      <b>Click</b> select   <b>Drag</b> move   <b>Esc</b> none
-
-      <b>W E R</b> move / rotate / scale handles
-
-      <b>Del</b> delete   <b>Ctrl+D</b> duplicate
-
-      <b>CAMERA</b>  (saved with the scene)
-
-      <b>Right button</b> look  + <b>W A S D Q E</b> fly
-
-      <b>Middle button</b> pan   <b>Wheel</b> forward / back
-
-      <b>F</b> frame the selected piece
-
-      <b>P</b> show / hide the person   <b>C</b> the catalog
-
-      <b>Ctrl+Z / Y</b> undo / redo   <b>Ctrl+S</b> save'
-    m_Metadata:
-      m_Items: []
   - m_Id: 253314812862471
     m_Localized: Islands
     m_Metadata:
@@ -1401,7 +1379,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999694
-    m_Localized: "All your backgrounds in one place: Matte Studio's, yours and the ones you downloaded."
+    m_Localized: 'All your backgrounds in one place: Matte Studio''s, yours and the ones you downloaded.'
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999695
@@ -1429,11 +1407,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999701
-    m_Localized: "Person: on"
+    m_Localized: 'Person: on'
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999702
-    m_Localized: "Person: off"
+    m_Localized: 'Person: off'
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999703
@@ -1441,7 +1419,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999704
-    m_Localized: "{0} (editing)"
+    m_Localized: '{0} (editing)'
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999705
@@ -1549,11 +1527,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999731
-    m_Localized: "When you close the window (X)"
+    m_Localized: When you close the window (X)
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999732
     m_Localized: If it only minimizes, the background stays in the call.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170781167616
+    m_Localized: Hand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304960
+    m_Localized: Center
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304961
+    m_Localized: Pivot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304962
+    m_Localized: Local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304963
+    m_Localized: Global
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304964
+    m_Localized: "<b>PIECES</b>\n<b>Click</b> select   <b>Esc</b> none   <b>F</b> frame it\n<b>Q W E R</b> hand / move / rotate / scale\n<b>Z</b> center / pivot   <b>X</b> local / global\n<b>Ctrl</b> while dragging: in steps   <b>Shift</b> + W: screen plane\n<b>Del</b> delete   <b>Ctrl+D</b> duplicate\n<b>CAMERA</b>  (saved with the scene)\n<b>Alt + left</b> orbit   <b>Middle button</b> pan\n<b>Wheel</b> zoom   <b>Alt + right</b> drag to zoom\n<b>Right button</b> look  + <b>W A S D Q E</b> fly\n    (wheel: fly speed, <b>Shift</b> faster)\n<b>Arrows</b> fly\n<b>P</b> person   <b>C</b> catalog\n<b>Ctrl+Z / Y</b> undo / redo   <b>Ctrl+S</b> save"
     m_Metadata:
       m_Items: []
   references:

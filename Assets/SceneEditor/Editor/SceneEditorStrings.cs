@@ -63,6 +63,11 @@ public static class SceneEditorStrings
         new[] { "editor.move", "Move", "Mover", "Mover", "移动" },
         new[] { "editor.rotate", "Rotate", "Girar", "Girar", "旋转" },
         new[] { "editor.scale", "Scale", "Escalar", "Escala", "缩放" },
+        new[] { "editor.view_tool", "Hand", "Mano", "Mão", "抓手" },
+        new[] { "editor.pivot_center", "Center", "Centro", "Centro", "中心" },
+        new[] { "editor.pivot_pivot", "Pivot", "Pivote", "Pivô", "轴心" },
+        new[] { "editor.space_local", "Local", "Local", "Local", "局部" },
+        new[] { "editor.space_global", "Global", "Global", "Global", "全局" },
         new[] { "editor.camera", "Camera", "Cámara", "Câmera", "相机" },
         new[] { "editor.fov", "FOV {0}°", "Campo {0}°", "Campo {0}°", "视角 {0}°" },
         new[] { "editor.reset_view", "Reset view", "Reencuadrar", "Reenquadrar", "重置视角" },
@@ -71,11 +76,11 @@ public static class SceneEditorStrings
         new[] { "editor.keys", "Keys", "Teclas", "Teclas", "快捷键" },
         new[]
         {
-            "editor.controls",
-            "<b>PIECES</b>\n<b>Click</b> select   <b>Drag</b> move   <b>Esc</b> none\n<b>W E R</b> move / rotate / scale handles\n<b>Del</b> delete   <b>Ctrl+D</b> duplicate\n<b>CAMERA</b>  (saved with the scene)\n<b>Right button</b> look  + <b>W A S D Q E</b> fly\n<b>Middle button</b> pan   <b>Wheel</b> forward / back\n<b>F</b> frame the selected piece\n<b>P</b> show / hide the person   <b>C</b> the catalog\n<b>Ctrl+Z / Y</b> undo / redo   <b>Ctrl+S</b> save",
-            "<b>PIEZAS</b>\n<b>Clic</b> elegir   <b>Arrastrar</b> mover   <b>Esc</b> ninguna\n<b>W E R</b> controles de mover / girar / escalar\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>CÁMARA</b>  (se guarda con la escena)\n<b>Botón derecho</b> mirar  + <b>W A S D Q E</b> volar\n<b>Botón central</b> desplazar   <b>Rueda</b> avanzar / retroceder\n<b>F</b> encuadrar la pieza elegida\n<b>P</b> mostrar / ocultar la persona   <b>C</b> el catálogo\n<b>Ctrl+Z / Y</b> deshacer / rehacer   <b>Ctrl+S</b> guardar",
-            "<b>PEÇAS</b>\n<b>Clique</b> escolher   <b>Arrastar</b> mover   <b>Esc</b> nenhuma\n<b>W E R</b> controles de mover / girar / escala\n<b>Del</b> excluir   <b>Ctrl+D</b> duplicar\n<b>CÂMERA</b>  (salva com a cena)\n<b>Botão direito</b> olhar  + <b>W A S D Q E</b> voar\n<b>Botão do meio</b> deslocar   <b>Roda</b> avançar / recuar\n<b>F</b> enquadrar a peça escolhida\n<b>P</b> mostrar / ocultar a pessoa   <b>C</b> o catálogo\n<b>Ctrl+Z / Y</b> desfazer / refazer   <b>Ctrl+S</b> salvar",
-            "<b>部件</b>\n<b>单击</b> 选择   <b>拖动</b> 移动   <b>Esc</b> 取消选择\n<b>W E R</b> 移动 / 旋转 / 缩放控件\n<b>Del</b> 删除   <b>Ctrl+D</b> 复制\n<b>相机</b>（随场景保存）\n<b>右键</b> 环顾  + <b>W A S D Q E</b> 飞行\n<b>中键</b> 平移   <b>滚轮</b> 前进 / 后退\n<b>F</b> 聚焦所选部件\n<b>P</b> 显示 / 隐藏人物   <b>C</b> 部件目录\n<b>Ctrl+Z / Y</b> 撤销 / 重做   <b>Ctrl+S</b> 保存",
+            "editor.shortcuts",
+            "<b>PIECES</b>\n<b>Click</b> select   <b>Esc</b> none   <b>F</b> frame it\n<b>Q W E R</b> hand / move / rotate / scale\n<b>Z</b> center / pivot   <b>X</b> local / global\n<b>Ctrl</b> while dragging: in steps   <b>Shift</b> + W: screen plane\n<b>Del</b> delete   <b>Ctrl+D</b> duplicate\n<b>CAMERA</b>  (saved with the scene)\n<b>Alt + left</b> orbit   <b>Middle button</b> pan\n<b>Wheel</b> zoom   <b>Alt + right</b> drag to zoom\n<b>Right button</b> look  + <b>W A S D Q E</b> fly\n    (wheel: fly speed, <b>Shift</b> faster)\n<b>Arrows</b> fly\n<b>P</b> person   <b>C</b> catalog\n<b>Ctrl+Z / Y</b> undo / redo   <b>Ctrl+S</b> save",
+            "<b>PIEZAS</b>\n<b>Clic</b> elegir   <b>Esc</b> ninguna   <b>F</b> encuadrarla\n<b>Q W E R</b> mano / mover / girar / escalar\n<b>Z</b> centro / pivote   <b>X</b> local / global\n<b>Ctrl</b> al arrastrar: en pasos   <b>Mayús</b> + W: plano de la pantalla\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>CÁMARA</b>  (se guarda con la escena)\n<b>Alt + izquierdo</b> orbitar   <b>Botón central</b> desplazar\n<b>Rueda</b> acercar   <b>Alt + derecho</b> arrastrar para acercar\n<b>Botón derecho</b> mirar  + <b>W A S D Q E</b> volar\n    (rueda: velocidad, <b>Mayús</b> más rápido)\n<b>Flechas</b> volar\n<b>P</b> persona   <b>C</b> catálogo\n<b>Ctrl+Z / Y</b> deshacer / rehacer   <b>Ctrl+S</b> guardar",
+            "<b>PEÇAS</b>\n<b>Clique</b> escolher   <b>Esc</b> nenhuma   <b>F</b> enquadrar\n<b>Q W E R</b> mão / mover / girar / escala\n<b>Z</b> centro / pivô   <b>X</b> local / global\n<b>Ctrl</b> ao arrastar: em passos   <b>Shift</b> + W: plano da tela\n<b>Del</b> excluir   <b>Ctrl+D</b> duplicar\n<b>CÂMERA</b>  (salva com a cena)\n<b>Alt + esquerdo</b> orbitar   <b>Botão do meio</b> deslocar\n<b>Roda</b> zoom   <b>Alt + direito</b> arrastar para zoom\n<b>Botão direito</b> olhar  + <b>W A S D Q E</b> voar\n    (roda: velocidade, <b>Shift</b> mais rápido)\n<b>Setas</b> voar\n<b>P</b> pessoa   <b>C</b> catálogo\n<b>Ctrl+Z / Y</b> desfazer / refazer   <b>Ctrl+S</b> salvar",
+            "<b>部件</b>\n<b>单击</b> 选择   <b>Esc</b> 取消选择   <b>F</b> 聚焦\n<b>Q W E R</b> 抓手 / 移动 / 旋转 / 缩放\n<b>Z</b> 中心 / 轴心   <b>X</b> 局部 / 全局\n拖动时按 <b>Ctrl</b>：按步长   <b>Shift</b> + W：在屏幕平面移动\n<b>Del</b> 删除   <b>Ctrl+D</b> 复制\n<b>相机</b>（随场景保存）\n<b>Alt + 左键</b> 环绕   <b>中键</b> 平移\n<b>滚轮</b> 缩放   <b>Alt + 右键</b> 拖动缩放\n<b>右键</b> 环顾  + <b>W A S D Q E</b> 飞行\n    （滚轮：飞行速度，<b>Shift</b> 加速）\n<b>方向键</b> 飞行\n<b>P</b> 人物   <b>C</b> 部件目录\n<b>Ctrl+Z / Y</b> 撤销 / 重做   <b>Ctrl+S</b> 保存",
         },
         new[] { "editor.import", "Import", "Importar", "Importar", "导入" },
         new[] { "editor.export", "Export", "Exportar", "Exportar", "导出" },
@@ -342,7 +347,7 @@ public static class SceneEditorStrings
     };
 
     // Keys no longer used: removed from the table so it doesn't fill up with old texts.
-    static readonly string[] Obsolete = { "editor.help", "editor.reset_camera", "editor.saved", "editor.load_failed", "matte.imported" };
+    static readonly string[] Obsolete = { "editor.help", "editor.reset_camera", "editor.saved", "editor.load_failed", "matte.imported", "editor.controls" };
 
     static readonly string[] Languages = { "en", "es", "pt-BR", "zh-Hans" };
 
