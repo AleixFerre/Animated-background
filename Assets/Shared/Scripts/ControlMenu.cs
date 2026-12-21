@@ -158,6 +158,9 @@ public sealed partial class ControlMenu : MonoBehaviour
 
     void OnLanguageChanged(Locale locale)
     {
+        // Las partes que se rehacen (las tarjetas, los diálogos) dejan aquí textos ya destruidos: fuera.
+        _texts.RemoveAll(entry => entry.label == null);
+        _fitted.RemoveAll(entry => entry.box == null || entry.label == null);
         foreach (var (label, text) in _texts) label.text = text();
         FitToText(_openBox);
         foreach (var (box, label) in _fitted) box.preferredWidth = label.preferredWidth + 24f;
@@ -645,7 +648,7 @@ public sealed partial class ControlMenu : MonoBehaviour
         {
             var tag = Box("En la llamada", pictureBox, Accent);
             Place(tag, new Vector2(0f, 1f), new Vector2(8f, -8f), new Vector2(0f, 18f));
-            Localized(Label(tag, "", 10, TextAnchor.MiddleCenter, Background, strong: true), () => UiText.Get("library.live"));
+            Label(tag, UiText.Get("library.live"), 10, TextAnchor.MiddleCenter, Background, strong: true); // la tarjeta se rehace al cambiar de idioma
             FitToText(tag);
             tag.GetComponent<Image>().raycastTarget = false;
         }
