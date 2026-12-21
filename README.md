@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/banner.jpg" alt="Matte Studio - Step into the scene" width="960"></p>
 
-**Matte Studio** is a free Windows app that puts you inside a live, animated 3D scene in your video calls.
+**Matte Studio** is a free app for Windows and Linux that puts you inside a live, animated 3D scene in your video calls.
 Matte Studio cuts you out of your webcam on your own computer, relights you to match the scene, and the result
 appears as a webcam called **"Matte Studio Camera"** that you can pick in Teams, Zoom, Meet, Discord or OBS.
 
@@ -38,7 +38,7 @@ Workshop's signature.
 
 ## Requirements
 
-- Windows 10 or 11, 64-bit
+- Windows 10 or 11, 64-bit, or Linux 64-bit (beta; the camera uses v4l2loopback)
 - A graphics card with compute shaders: any recent NVIDIA, AMD or Intel GPU (integrated ones too)
 - A webcam (or pick "Test person" or "No camera" in Camera to try it without one)
 
@@ -67,7 +67,7 @@ Then pick **"Matte Studio Camera"** as the camera in your video call app.
 | Left / Right | Previous / next scene |
 
 Languages: English, Spanish, Portuguese (Brazil) and Simplified Chinese. Matte Studio starts in your
-Windows language if it's one of these (English otherwise); change it in Settings.
+system language if it's one of these (English otherwise); change it in Settings.
 
 Closing the window (X or Alt+F4) only minimizes Matte Studio, so your call keeps its camera. To quit,
 use **Quit** at the bottom of the menu's sidebar or the Matte Studio icon in the notification area (click:
