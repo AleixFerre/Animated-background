@@ -80,7 +80,9 @@ nueva sale al azar y se guarda, así dos piezas iguales no se mueven a la vez.
 
 Abrir un `.matte` desde fuera (doble clic, "Abrir con"; el instalador de Windows asocia la extensión) lo importa igual,
 en el editor (`Assets/Shared/Scripts/OpenedFiles.cs`). Si Matte Studio ya está abierta, la que se abre le pasa el archivo
-y se cierra: por eso "Force Single Instance" está desactivado en Player Settings.
+y se cierra: por eso "Force Single Instance" está desactivado en Player Settings. Sin el instalador (la versión portable
+y la de itch.io), la app registra `.matte` y `mattestudio://` para el usuario al arrancar (`Assets/Shared/Scripts/FileLinks.cs`),
+salvo que ya estén registrados por el instalador.
 
 Al importar no se da nada por bueno: archivo de 1 MB como mucho; ni más ni menos partes (ni rutas); cada parte con su tope
 leyendo de verdad, no lo que diga el zip (manifiesto 4 KB, escena 64 KB, miniatura 512 KB); hashes que cuadren; PNG de

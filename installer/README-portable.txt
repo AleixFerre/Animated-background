@@ -33,6 +33,11 @@ SETUP
 
 4. In Teams / Discord / Zoom / Meet, choose the camera "Matte Studio Camera".
 
+The first time it starts, Matte Studio also makes .matte scene files and the
+Workshop's "Open in Matte Studio" links open with it, for your Windows user
+only (no administrator permissions). If you move the folder, it updates that
+the next time it starts.
+
 
 CONTROLS (in the Matte Studio window)
 ----------------------------------
