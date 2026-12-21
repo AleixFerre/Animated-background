@@ -14,8 +14,8 @@ using UnityEngine.UI;
 /// secciones:
 ///   - Biblioteca (ControlMenu.Library.cs): lo que sale ahora en la llamada, con su imagen en directo, y todos los
 ///     fondos en una rejilla: los de Matte Studio, "Mis escenas" (<see cref="MyScenes"/>) y los bajados del Workshop
-///     (<see cref="CommunityScenes"/>), con filtros. Su botón "Editor" abre el editor de escenas
-///     (<see cref="SceneSwitcher.OpenEditor"/>), que no es una sección: ocupa toda la ventana, sin la barra;
+///     (<see cref="CommunityScenes"/>), con filtros. El editor de escenas (<see cref="SceneSwitcher.OpenEditor"/>) no es
+///     una sección (ocupa toda la ventana, sin la barra): lo abren "Nueva escena" y "Editar" en "Mis escenas";
 ///   - Workshop (ControlMenu.Workshop.cs): explorar, "Mis publicaciones" y la cuenta;
 ///   - Cámara (ControlMenu.Camera.cs): las webcams del ordenador, la persona de prueba y mostrar a la persona;
 ///   - Ajustes (ControlMenu.Settings.cs): idioma, qué hace la X de la ventana (<see cref="CloseToBackground"/>) y la
@@ -259,13 +259,6 @@ public sealed partial class ControlMenu : MonoBehaviour
     {
         SetOpen(false);
         SceneSwitcher.OpenEditor(userScene);
-    }
-
-    // El botón "Editor" de la Biblioteca: abre el editor (o vuelve a él si ya estaba abierto debajo del estudio).
-    void EditorNav()
-    {
-        if (SceneSwitcher.InEditor) SetOpen(false);
-        else OpenEditor();
     }
 
     void NewScene()

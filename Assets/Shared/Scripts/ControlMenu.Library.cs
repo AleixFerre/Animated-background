@@ -5,8 +5,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // La Biblioteca, la primera sección del estudio (ver ControlMenu.cs):
-//   - en la cabecera, "Editor" (abre el editor de escenas: no es una sección, ocupa toda la ventana), buscar en el
-//     Workshop y "Nueva escena";
+//   - en la cabecera, buscar en el Workshop y "Nueva escena" (abre el editor de escenas con una en blanco; las
+//     propias se abren con "Editar" en su tarjeta);
 //   - arriba, lo que sale ahora en la llamada: su imagen en directo, el nombre, anterior / siguiente, mostrar a la
 //     persona y la cámara (que lleva a la sección Cámara);
 //   - debajo, todos los fondos en una sola rejilla, con filtros: los de Matte Studio, "Mis escenas" (Usar, Editar,
@@ -42,7 +42,6 @@ public sealed partial class ControlMenu
     void BuildLibrary(RectTransform root)
     {
         var actions = SectionHeader(root, () => UiText.Get("nav.library"));
-        LocalizedButton(actions, () => UiText.Get("nav.editor"), EditorNav);
         LocalizedButton(actions, () => UiText.Get("library.search_workshop"), () => ShowSection(Section.Workshop));
         LocalizedButton(actions, () => "+  " + UiText.Get("menu.new_scene"), NewScene, accent: true);
 
