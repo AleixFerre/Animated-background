@@ -20,11 +20,11 @@ using UnityEngine.Localization.Settings;
 ///   Clic                 elegir una (clic en el vacío: ninguna)      Esc     no elegir ninguna
 ///   Arrastrar la pieza   moverla a la misma distancia de la cámara
 ///   W / E / R            controles en pantalla para mover, girar o escalar (<see cref="SceneEditorGizmo"/>)
-///   Rueda                acercarla / alejarla        Mayús + rueda   más grande / más pequeña
 ///   Supr                 borrarla                    Ctrl+D          duplicarla
 /// Cámara (lo que se ve en la videollamada; se guarda con la escena)
 ///   Botón derecho        mirar alrededor; con él pulsado, W A S D / Q E para moverla (Mayús: más rápido)
-///   Botón central        desplazarla                 Rueda sin pieza elegida: adelante / atrás
+///   Botón central        desplazarla                 Rueda           adelante / atrás (Mayús: más)
+///   F                    acercarla a la pieza elegida (sin pieza, nada)
 ///   Panel                campo de visión y "Encuadre inicial"
 /// Ctrl+Z / Ctrl+Y deshacer / rehacer, Ctrl+S guardar.
 /// Exportar / Importar: la escena como archivo .matte (<see cref="MattePackage"/>), en SceneEditorController.Files.cs.
@@ -47,7 +47,6 @@ public sealed partial class SceneEditorController : MonoBehaviour
     const float AutosaveSeconds = 10f;
     // Varios pasos de rueda, de tecla o de arrastre seguidos son un solo paso de deshacer.
     const float GestureMergeSeconds = 0.6f;
-    const float MinDistance = 3f, MaxDistance = 900f;
     const float MinScale = 0.05f, MaxScale = 50f;
     // Cámara: grados por píxel al mirar, metros por píxel al desplazar, m/s al volar y metros por paso de rueda.
     const float LookSpeed = 0.15f, PanSpeed = 0.05f, FlySpeed = 15f, DollyStep = 3f, FastFactor = 4f;
@@ -85,6 +84,7 @@ public sealed partial class SceneEditorController : MonoBehaviour
         if (!_editing) return;
         BuildInterface();
         _gizmo = new SceneEditorGizmo(_canvas, ToCanvas);
+        _supersampler = viewCamera.GetComponent<Supersampler>();
         if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged += OnLanguageChanged;
     }
 
@@ -165,12 +165,26 @@ public sealed partial class SceneEditorController : MonoBehaviour
 
     void LateUpdate()
     {
+        ShowSharpPreview();
         UpdateSelectionFrame();
         var mouse = Mouse.current;
         Vector2? pointer = mouse != null && ScreenToCanvas(mouse.position.ReadValue()) is Vector2 p ? p : null;
         _gizmo.Update(_selected >= 0 && !ControlMenu.IsOpen ? _pieces[_selected] : null, viewCamera, pointer);
         RefreshToggles();
     }
+
+    // La imagen de la ventana, al tamaño en píxeles con que se ve (Supersampler.DisplayAt), y no la de 1280×720 de la
+    // cámara virtual estirada: en una ventana grande se veía borrosa.
+    void ShowSharpPreview()
+    {
+        if (preview == null || _supersampler == null || !preview.TryGetComponent<UnityEngine.UI.RawImage>(out var image)) return;
+        preview.GetWorldCorners(_corners); // Screen Space Overlay: el mundo son píxeles de la pantalla
+        var size = _corners[2] - _corners[0];
+        image.texture = _supersampler.DisplayAt(Mathf.RoundToInt(size.x), Mathf.RoundToInt(size.y));
+    }
+
+    readonly Vector3[] _corners = new Vector3[4];
+    Supersampler _supersampler;
 
     void HandleMouse()
     {
@@ -224,14 +238,12 @@ public sealed partial class SceneEditorController : MonoBehaviour
             else EndDrag();
         }
 
+        // La rueda solo mueve la cámara, haya o no una pieza elegida (el tamaño, con R).
         float scroll = mouse.scroll.ReadValue().y;
         if (!_dragging && !_gizmo.Dragging && !overUi && inView && Mathf.Abs(scroll) > 0.01f && !mouse.rightButton.isPressed)
         {
-            float steps = Mathf.Sign(scroll);
             bool shift = Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
-            if (_selected < 0) Dolly(steps * DollyStep * (shift ? FastFactor : 1f));
-            else if (shift) Resize(Mathf.Pow(1.08f, steps));
-            else Push(Mathf.Pow(0.92f, steps));
+            Dolly(Mathf.Sign(scroll) * DollyStep * (shift ? FastFactor : 1f));
         }
     }
 
@@ -257,6 +269,7 @@ public sealed partial class SceneEditorController : MonoBehaviour
         else if (!ctrl && keyboard.eKey.wasPressedThisFrame) SetMode(SceneEditorGizmo.Mode.Rotate);
         else if (!ctrl && keyboard.rKey.wasPressedThisFrame) SetMode(SceneEditorGizmo.Mode.Scale);
         else if (!ctrl && keyboard.cKey.wasPressedThisFrame) ToggleCatalog();
+        else if (!ctrl && keyboard.fKey.wasPressedThisFrame) Focus();
     }
 
     void SetMode(SceneEditorGizmo.Mode mode)
@@ -318,6 +331,31 @@ public sealed partial class SceneEditorController : MonoBehaviour
 
     void Dolly(float metres) =>
         EditCamera(camera => camera.position += Quaternion.Euler(camera.rotation) * Vector3.forward * metres);
+
+    // F: la cámara se acerca a la pieza elegida hasta que llena buena parte de la imagen, sin girar (como en
+    // Unity: la pieza queda en el centro). Sin pieza elegida no hace nada.
+    void Focus()
+    {
+        if (_selected < 0) return;
+        Bounds bounds = default;
+        bool any = false;
+        foreach (var renderer in _pieces[_selected].GetComponentsInChildren<Renderer>())
+        {
+            if (renderer is not (MeshRenderer or SkinnedMeshRenderer)) continue; // como al elegir: ni partículas
+            if (any) bounds.Encapsulate(renderer.bounds);
+            else bounds = renderer.bounds;
+            any = true;
+        }
+        if (!any) bounds = new Bounds(_pieces[_selected].position, Vector3.one);
+        // La esfera que la envuelve, entera dentro del campo de visión vertical (en 16:9 es el más estrecho), con
+        // un margen.
+        float radius = Mathf.Max(bounds.extents.magnitude, 0.25f);
+        float distance = radius * FocusMargin / Mathf.Sin(0.5f * _doc.camera.fov * Mathf.Deg2Rad);
+        EditCamera(camera => camera.position = bounds.center - Quaternion.Euler(camera.rotation) * Vector3.forward * distance,
+            "camera-focus");
+    }
+
+    const float FocusMargin = 1.3f;
 
     void SetFov(float fov)
     {
@@ -417,23 +455,6 @@ public sealed partial class SceneEditorController : MonoBehaviour
         if (!_dragMoved) return;
         Remember(_dragBefore);
         Changed();
-    }
-
-    // Acerca (factor < 1) o aleja la pieza por la línea que va de la cámara a ella: sigue en el mismo
-    // sitio de la imagen y se ve más grande o más pequeña.
-    void Push(float factor)
-    {
-        var data = _doc.pieces[_selected];
-        var eye = viewCamera.transform.position;
-        var offset = data.position - eye;
-        float distance = Mathf.Clamp(offset.magnitude * factor, MinDistance, MaxDistance);
-        Edit("push", () => data.position = eye + offset.normalized * distance);
-    }
-
-    void Resize(float factor)
-    {
-        var data = _doc.pieces[_selected];
-        Edit("resize", () => data.scale = Mathf.Clamp(data.scale * factor, MinScale, MaxScale));
     }
 
     // Un cambio en la pieza elegida; los seguidos del mismo tipo son un solo paso de deshacer.

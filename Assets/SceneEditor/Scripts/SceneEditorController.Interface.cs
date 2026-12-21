@@ -237,7 +237,7 @@ public sealed partial class SceneEditorController
         _selection.gameObject.SetActive(false);
 
         // Arriba, una barra fina con todo lo que no es el catálogo: la escena a la izquierda, mover / girar / escalar
-        // en el centro y la cámara a la derecha (sin llegar al botón del menú, que va en la esquina).
+        // en el centro y la cámara a la derecha, con "Salir" en la esquina (el botón del menú no sale en el editor).
         BuildTip();
         TopBar();
 
@@ -285,7 +285,7 @@ public sealed partial class SceneEditorController
 
     // ---------- la barra de arriba ----------
 
-    const float TopBarHeight = 34f, IconSize = 28f, MenuButtonRoom = 122f;
+    const float TopBarHeight = 34f, IconSize = 28f;
     static readonly Color Clear = new(0f, 0f, 0f, 0f);
 
     void TopBar()
@@ -299,7 +299,7 @@ public sealed partial class SceneEditorController
         bar.gameObject.AddComponent<Image>().color = PanelColor;
 
         // La escena: plegar el catálogo, el nombre (se cambia escribiendo), la capacidad, deshacer, rehacer, guardar
-        // y "…" con el resto (nueva, copia, borrar, archivos .matte y salir).
+        // y "…" con el resto (nueva, copia, borrar y archivos .matte).
         var scene = Group(bar, 0f, 6f);
         _catalogIcon = IconButton(scene, "Icons/PanelClose", () => $"{UiText.Get("editor.catalog")}  <b>C</b>", ToggleCatalog).icon;
         Separator(scene);
@@ -337,8 +337,8 @@ public sealed partial class SceneEditorController
         Tool(tools, "Icons/Rotate3d", "editor.rotate", "E", SceneEditorGizmo.Mode.Rotate);
         Tool(tools, "Icons/Scale3d", "editor.scale", "R", SceneEditorGizmo.Mode.Scale);
 
-        // La cámara: campo de visión, volver al encuadre de siempre, la persona y animar; y la ayuda.
-        var view = Group(bar, 1f, -MenuButtonRoom);
+        // La cámara: campo de visión, volver al encuadre de siempre, la persona y animar; la ayuda, y salir.
+        var view = Group(bar, 1f, -6f);
         var fov = Slot(view, 150f, 24f);
         var fovLabel = NewRect("Campo de visión", fov);
         fovLabel.anchorMin = Vector2.zero;
@@ -354,6 +354,8 @@ public sealed partial class SceneEditorController
         Separator(view);
         IconButton(view, "Icons/Help", () => UiText.Get("editor.keys"),
             () => _help.gameObject.SetActive(!_help.gameObject.activeSelf), () => _help != null && _help.gameObject.activeSelf);
+        Separator(view);
+        IconButton(view, "Icons/Exit", () => UiText.Get("editor.exit"), Exit);
     }
 
     // Una fila de botones de la barra, a la izquierda (0), en el centro (0.5) o a la derecha (1).
@@ -475,7 +477,6 @@ public sealed partial class SceneEditorController
         _deleteLabel = MenuItem("Icons/Delete", () => UiText.Get("editor.delete"), DeleteScene, () => DeleteArmed);
         MenuItem("Icons/Import", () => UiText.Get("editor.import"), Import);
         MenuItem("Icons/Export", () => UiText.Get("editor.export"), Export);
-        MenuItem("Icons/Exit", () => UiText.Get("editor.exit"), Exit);
     }
 
     Text MenuItem(string icon, Func<string> text, Action onClick, Func<bool> keepOpen = null)

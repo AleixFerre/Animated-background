@@ -13,7 +13,7 @@ public sealed partial class SceneEditorController
     void BuildInspector()
     {
         _inspector = NewRect("Pieza elegida", _canvas);
-        // Arriba a la derecha, bajo el botón "Menú" del menú del programa.
+        // Arriba a la derecha, bajo la barra.
         _inspector.anchorMin = _inspector.anchorMax = _inspector.pivot = new Vector2(1f, 1f);
         _inspector.anchoredPosition = new Vector2(0f, -44f);
         _inspector.gameObject.AddComponent<Image>().color = PanelColor;

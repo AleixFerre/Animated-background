@@ -3,10 +3,11 @@
 Escena: `Assets/Scenes/SceneEditor.unity`. Se regenera desde **Tools › Animated Background › Build Scene Editor Scene**
 (`Editor/SceneEditorSceneBuilder.cs`); antes hay que haber construido las escenas de los fondos, porque de ahí salen el
 cielo, la luz y las piezas. Va siempre **la última** en la lista de build: `SceneSwitcher` la deja fuera de los fondos
-(ni flechas ni menú).
+(ni flechas ni Biblioteca).
 
-Se abre en el programa desde el menú (Tab › **Editor de escenas**, o **Editar** en una de **Mis escenas**) y se sale con
-**Salir**, que vuelve al fondo de antes.
+Se abre en el programa desde el estudio (**Editor** en la barra de la izquierda, **+ Nueva escena** o **Editar** en una de
+**Mis escenas** en la Biblioteca) y se sale con **Salir** (arriba a la derecha de su barra; en el editor no sale el botón
+del estudio, que sigue abriéndose con Tab), que vuelve al fondo de antes.
 
 La misma escena de Unity sirve para **enseñar** una de "Mis escenas" como fondo, sin el panel
 (`SceneSwitcher.PlayUserScene`): `SceneSwitcher.Editing` dice a `SceneEditorController` si edita o solo enseña.
@@ -14,8 +15,9 @@ La misma escena de Unity sirve para **enseñar** una de "Mis escenas" como fondo
 ## Mis escenas
 
 `Scripts/MyScenes.cs`. Cada escena en `persistentDataPath/Scenes/<id>/` (`scene.json`, `thumbnail.png`, `info.json` con el
-título y las fechas); el id es un GUID sin guiones. En el menú, la pestaña **Mis escenas** (junto a **Matte Studio**) las
-enseña con su miniatura: clic para usarla de fondo, **Editar** para abrirla en el editor y **+ Nueva escena**. Con las
+título y las fechas); el id es un GUID sin guiones. En la **Biblioteca** del estudio salen con los demás fondos (y solas con
+el filtro **Mis escenas**), con su miniatura: clic o **Usar** para ponerla de fondo, **Editar** para abrirla en el editor y
+**Publicar**; arriba, **+ Nueva escena**. Con las
 flechas van detrás de los fondos de Matte Studio, y el programa recuerda también si la última elegida era una de estas.
 
 En el editor, a la izquierda solo está el **catálogo**, que se pliega (botón de arriba a la izquierda o C) para ver la
@@ -52,15 +54,17 @@ nueva sale al azar y se guarda, así dos piezas iguales no se mueven a la vez.
 ## Cómo funciona
 
 - Se edita exactamente lo que sale por la cámara virtual. El panel, el recuadro de selección, los controles en pantalla
-  y la ayuda (botón **?**) solo se ven en la ventana.
+  y la ayuda (botón **?**) solo se ven en la ventana. La ventana enseña la imagen a su tamaño en píxeles
+  (`Supersampler.DisplayAt`), no la de 1280×720 estirada; a la cámara virtual le llega esa misma imagen reducida.
 - **Piezas**: clic para elegir una (la caja de sus mallas más cercana bajo el ratón), arrastrar para moverla a la misma
-  distancia, rueda para acercarla o alejarla, Mayús + rueda para el tamaño, Supr para borrarla, Ctrl+D duplicar.
+  distancia, Supr para borrarla, Ctrl+D duplicar.
 - **Controles en pantalla** (`Scripts/SceneEditorGizmo.cs`, dibujados con `GizmoLines`): W flechas para mover por un eje,
   E aros para girar, R tirador para escalar. También con los tres iconos del centro de la barra de arriba, que dejan
   marcado el modo elegido.
 - **Cámara**: es parte de la escena (`SceneDoc.camera`: posición, giro y campo de visión). Botón derecho para mirar y,
-  con él pulsado, W A S D / Q E para volar (Mayús más rápido); botón central para desplazarla; rueda sin pieza elegida
-  para avanzar. Campo de visión (15–90°) y **Reencuadrar** a la derecha de la barra de arriba.
+  con él pulsado, W A S D / Q E para volar (Mayús más rápido); botón central para desplazarla; rueda para
+  avanzar o retroceder (haya o no pieza elegida); F la acerca a la pieza elegida. Campo de visión (15–90°) y
+  **Reencuadrar** a la derecha de la barra de arriba.
 - **Persona**: oculta mientras se edita; el botón **Persona** (o P) la muestra. Al salir vuelve como estaba.
 - Ctrl+Z / Ctrl+Y deshacer y rehacer (100 pasos, también los cambios de cámara), Ctrl+S guardar.
 - La escena es un `SceneDoc` (`Scripts/SceneDoc.cs`): solo ids del catálogo con posición, giro, tamaño y animaciones, y la
@@ -101,11 +105,12 @@ si no es de una de ellas, el archivo no vale. Esos campos solo cuentan en un arc
 
 ## Comunidad y Workshop
 
-Código en `Assets/Community/`. En el menú, la pestaña **Comunidad** (junto a **Mis escenas**) tiene las escenas bajadas
-del Workshop y, la primera, **Explorar el Workshop**: la galería (buscar, páginas, miniaturas, **Instalar** /
-**Actualizar**, **Denunciar**), la cuenta (iniciar sesión con Google, cerrar sesión, borrar la cuenta) y **Mis
-publicaciones** (estado de cada una y **Retirar**). En **Mis escenas**, cada una tiene **Publicar** (o **Actualizar** si ya
-se publicó): título, descripción, si se deja remezclar; se manda a revisión y la API dice por qué no si no vale (422).
+Código en `Assets/Community/`. El **Workshop** es una sección del estudio: la galería (**Explorar**: buscar, páginas,
+miniaturas, **Instalar** / **Actualizar**, **Denunciar**), **Mis publicaciones** (estado de cada una y **Retirar**), la cuenta
+arriba a la derecha (iniciar sesión con Google, cerrar sesión, borrar la cuenta) y **Recargar** en la barra, fuera de las
+pestañas. Las escenas bajadas salen en la **Biblioteca** (filtro **Descargadas**) con **Actualizar** si hay versión nueva y
+**Quitar**. En **Mis escenas**, cada una tiene **Publicar** (o **Actualizar** si ya se publicó): título, descripción, si se
+deja remezclar; se manda a revisión y la API dice por qué no si no vale (422).
 
 | Archivo | Qué hace |
 |---|---|
@@ -114,8 +119,8 @@ se publicó): título, descripción, si se deja remezclar; se manda a revisión 
 | `Scripts/GoogleSignIn.cs` | Inicio de sesión de escritorio: navegador del sistema, PKCE, vuelta a `127.0.0.1` en un puerto al azar. |
 | `Scripts/WorkshopSession.cs` | La sesión de la API (1 hora), cifrada con DPAPI en Windows; en otros sistemas, solo en memoria. |
 | `Scripts/WorkshopIndex.cs`, `Ed25519.cs`, `WorkshopKeys.cs` | El índice firmado (`GET /index`) y la verificación Ed25519 (RFC 8032, código propio). |
-| `Scripts/CommunityScenes.cs` | Las instaladas, en `persistentDataPath/Community/<id>/`. Al abrir la pestaña se sincroniza con el índice: borra las retiradas y marca las que tienen versión nueva. |
-| `Scripts/ControlMenu.Workshop.cs` | La interfaz (parte de `ControlMenu`). |
+| `Scripts/CommunityScenes.cs` | Las instaladas, en `persistentDataPath/Community/<id>/`. Al abrir la Biblioteca o el Workshop se sincroniza con el índice: borra las retiradas y marca las que tienen versión nueva. |
+| `Scripts/ControlMenu.Workshop.cs` | La sección Workshop del estudio y los diálogos (parte de `ControlMenu`). |
 
 Una escena de Comunidad se enseña como las de "Mis escenas" (`SceneSwitcher.PlayUserScene`), comprobando otra vez la
 firma y las piezas con el catálogo; no se edita.
@@ -144,7 +149,8 @@ la app las rechazan.
 ## Catálogo
 
 `Catalog/PieceCatalog.asset`, que hace el builder copiando objetos de las escenas de los fondos (sin los scripts que los
-desplazan; los que solo los animan en su sitio se quedan). **Los ids no se cambian ni se borran nunca**: las escenas
+mueven solos, como el vaivén de las islas: en el editor una pieza solo se mueve con las animaciones que se le ponen; se
+quedan los que la animan sin moverla, como el balanceo de plantas y algas o las luces que parpadean). **Los ids no se cambian ni se borran nunca**: las escenas
 guardadas los usan. La categoría es lo que va antes de la `/` y sale como pestaña (solo texto, subrayada la elegida) en
 el catálogo; debajo, las piezas de la categoría en una lista de dos columnas con barra de desplazamiento, cada una con su
 miniatura y el nombre. Los nombres traducidos son las claves `piece.<id>` y `category.<categoría>` de la tabla UI
