@@ -333,8 +333,9 @@ public static class SceneEditorSceneBuilder
         return catalog;
     }
 
-    // Scripts that move a piece across the scene (drifts, flights). Swaying in place is kept.
-    static readonly string[] Movers = { "IslandsCloudDrift", "CityFlyingCar", "JellyfishDrift" };
+    // Scripts that move a piece by themselves (drifts, flights, the islands' bob): in the editor a piece only moves with
+    // the animations it is given. Swaying in place (plants, kelp) and lights that flicker are kept.
+    static readonly string[] Movers = { "IslandsCloudDrift", "CityFlyingCar", "JellyfishDrift", "IslandBob" };
 
     // The scenes the pieces come from, each opened once (additively) and closed at the end.
     sealed class SourceScenes : System.IDisposable
