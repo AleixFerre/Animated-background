@@ -18,6 +18,11 @@ public class Supersampler : MonoBehaviour
 
     Camera _camera;
     RenderTexture _highRes, _display;
+    static Supersampler _live;
+
+    /// <summary>The picture that goes to the virtual camera right now (the output of the active scene's camera), for the
+    /// studio window to show; null while no scene camera is on.</summary>
+    public static RenderTexture LiveOutput => _live != null ? _live.output : null;
 
     /// <summary>
     /// The final frame at about that size (pixels of the picture in the window), for the window to show instead of
@@ -56,6 +61,7 @@ public class Supersampler : MonoBehaviour
     {
         _camera = GetComponent<Camera>();
         if (output == null) output = _camera.targetTexture;
+        _live = this;
         if (output == null || factor <= 1) return;
 
         var descriptor = output.descriptor;
@@ -75,6 +81,7 @@ public class Supersampler : MonoBehaviour
     void OnDisable()
     {
         RenderPipelineManager.endCameraRendering -= OnEndCameraRendering;
+        if (_live == this) _live = null;
         if (_camera != null && output != null) _camera.targetTexture = output;
         ReleaseDisplay();
         if (_highRes == null) return;

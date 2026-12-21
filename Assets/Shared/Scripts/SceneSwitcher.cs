@@ -17,7 +17,7 @@ using UnityEngine.SceneManagement;
 /// El cambio es un fundido rápido (0,35 s) hecho en la imagen que sale por
 /// la cámara virtual: ver <see cref="SceneTransition"/>.
 ///
-/// Las escenas también se eligen con miniaturas en el menú (<see cref="ControlMenu"/>), que es
+/// Las escenas también se eligen con miniaturas en la Biblioteca del estudio (<see cref="ControlMenu"/>), que es
 /// quien enseña el aviso con el nombre: solo en la ventana, no en la videollamada.
 ///
 /// La escena del editor de escenas (<see cref="EditorSceneName"/>) va la última en la lista y no es un
@@ -140,7 +140,7 @@ public sealed class SceneSwitcher : MonoBehaviour
         if (userScene == null && _returnUser != null && !UserSceneExists(_returnUser)) _returnUser = null;
     }
 
-    /// <summary>Enseña esa escena de "Mis escenas" o de "Comunidad" como fondo (desde el menú).</summary>
+    /// <summary>Enseña esa escena de "Mis escenas" o de las bajadas del Workshop como fondo (desde el estudio).</summary>
     public static void PlayUserScene(string id)
     {
         if (_instance != null && UserSceneExists(id)) _instance.LoadUser(id);
@@ -149,13 +149,14 @@ public sealed class SceneSwitcher : MonoBehaviour
     // Una escena de "Mis escenas" o de "Comunidad" (sus ids no se confunden: los de Comunidad llevan guiones).
     static bool UserSceneExists(string id) => MyScenes.Exists(id) || CommunityScenes.Exists(id);
 
-    static string UserSceneTitle(string id) => MyScenes.Find(id)?.title ?? CommunityScenes.Find(id)?.title ?? "";
+    /// <summary>El título de una escena de "Mis escenas" o de las bajadas ("" si ya no está).</summary>
+    public static string UserSceneTitle(string id) => MyScenes.Find(id)?.title ?? CommunityScenes.Find(id)?.title ?? "";
 
     /// <summary>Nombre del archivo de la escena (también el de su miniatura en Resources/Thumbnails).</summary>
     public static string SceneName(int buildIndex) =>
         System.IO.Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(buildIndex));
 
-    /// <summary>Nombre para enseñar en el menú, en el idioma elegido: la clave "scene.&lt;archivo&gt;" de la
+    /// <summary>Nombre para enseñar en el estudio, en el idioma elegido: la clave "scene.&lt;archivo&gt;" de la
     /// tabla "UI" (<see cref="UiText"/>). Una escena sin traducir sale con el nombre del archivo.</summary>
     public static string DisplayName(int buildIndex)
     {
@@ -163,7 +164,13 @@ public sealed class SceneSwitcher : MonoBehaviour
         return UiText.TryGet("scene." + name, out var display) ? display : name;
     }
 
-    /// <summary>Carga la escena con ese índice de build (desde el menú).</summary>
+    /// <summary>Siguiente (+1) o anterior (-1) fondo, como las flechas (desde el estudio). En el editor no hace nada.</summary>
+    public static void Next(int direction)
+    {
+        if (_instance != null && !InEditor) _instance.Step(direction);
+    }
+
+    /// <summary>Carga la escena con ese índice de build (desde el estudio).</summary>
     public static void Select(int buildIndex)
     {
         if (_instance != null) _instance.Load(buildIndex);

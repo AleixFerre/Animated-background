@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2599411712
-    m_Localized: "Nenhuma c\xE2mera encontrada. Conecte uma e reabra este menu."
+    m_Localized: "Nenhuma c\xE2mera encontrada. Conecte uma e abra esta se\xE7\xE3o de novo."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411713
@@ -1360,6 +1360,182 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 332672327999488
     m_Localized: "N\xE3o foi poss\xEDvel abrir a cena do link. Ele dura 5 minutos: abra de novo pela p\xE1gina de administra\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999689
+    m_Localized: Biblioteca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999690
+    m_Localized: Editor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999691
+    m_Localized: Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999692
+    m_Localized: "C\xE2mera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999693
+    m_Localized: Ajustes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999694
+    m_Localized: "Todos os seus fundos em um s\xF3 lugar: os do Matte Studio, os seus e os baixados."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999695
+    m_Localized: Procurar no Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999696
+    m_Localized: Agora na chamada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999697
+    m_Localized: Ao vivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999698
+    m_Localized: "C\xE2mera virtual \u201CMatte Studio Camera\u201D"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999699
+    m_Localized: Anterior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999700
+    m_Localized: "Pr\xF3ximo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999701
+    m_Localized: "Pessoa: sim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999702
+    m_Localized: "Pessoa: n\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999703
+    m_Localized: "Sem c\xE2mera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999704
+    m_Localized: "{0} (editando)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999705
+    m_Localized: Todos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999706
+    m_Localized: Baixados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999707
+    m_Localized: Buscar fundos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999708
+    m_Localized: Nenhum fundo corresponde a essa busca.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999709
+    m_Localized: "Voc\xEA ainda n\xE3o fez nenhuma cena. Crie uma com \u201CNova cena\u201D."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999710
+    m_Localized: "O que voc\xEA baixar do Workshop aparece aqui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999711
+    m_Localized: Sua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999712
+    m_Localized: Baixado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999713
+    m_Localized: Usar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999714
+    m_Localized: Na chamada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999715
+    m_Localized: esconder esta janela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999716
+    m_Localized: "Fundos feitos pela comunidade. O que voc\xEA baixa aparece na sua Biblioteca."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999717
+    m_Localized: Qual webcam usar e como a pessoa aparece na frente do fundo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999718
+    m_Localized: Webcam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999719
+    m_Localized: "uma figura no lugar da sua c\xE2mera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999720
+    m_Localized: Mostrar a pessoa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999721
+    m_Localized: "Recorta voc\xEA e coloca na frente do fundo. Tecla P."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999722
+    m_Localized: "Como o app se comporta. As mudan\xE7as s\xE3o salvas na hora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999723
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999724
+    m_Localized: Muda na hora, sem reiniciar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999725
+    m_Localized: Mostrar ou ocultar esta janela
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999726
+    m_Localized: Oculta, a janela mostra o fundo como sai na chamada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999727
+    m_Localized: Fundos animados para sua webcam.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999728
+    m_Localized: Sair do Matte Studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999729
+    m_Localized: Sim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999730
+    m_Localized: "N\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999731
+    m_Localized: "Ao fechar a janela (X)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999732
+    m_Localized: "Se s\xF3 minimizar, o fundo continua na chamada."
     m_Metadata:
       m_Items: []
   references:

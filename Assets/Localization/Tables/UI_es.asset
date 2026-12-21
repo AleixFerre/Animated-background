@@ -31,7 +31,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2599411712
-    m_Localized: "No se encuentra ninguna c\xE1mara. Conecta una y vuelve a abrir este men\xFA."
+    m_Localized: "No se encuentra ninguna c\xE1mara. Conecta una y vuelve a abrir esta secci\xF3n."
     m_Metadata:
       m_Items: []
   - m_Id: 2599411713
@@ -1360,6 +1360,182 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 332672327999488
     m_Localized: "No se pudo abrir la escena del enlace. Dura 5 minutos: vuelve a abrirla desde la p\xE1gina de administraci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999689
+    m_Localized: Biblioteca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999690
+    m_Localized: Editor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999691
+    m_Localized: Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999692
+    m_Localized: "C\xE1mara"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999693
+    m_Localized: Ajustes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999694
+    m_Localized: "Todos tus fondos en un sitio: los de Matte Studio, los tuyos y los descargados."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999695
+    m_Localized: Buscar en el Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999696
+    m_Localized: Ahora en la llamada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999697
+    m_Localized: En directo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999698
+    m_Localized: "C\xE1mara virtual \xABMatte Studio Camera\xBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999699
+    m_Localized: Anterior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999700
+    m_Localized: Siguiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999701
+    m_Localized: "Persona: s\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999702
+    m_Localized: "Persona: no"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999703
+    m_Localized: "Sin c\xE1mara"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999704
+    m_Localized: "{0} (edit\xE1ndola)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999705
+    m_Localized: Todas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999706
+    m_Localized: Descargadas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999707
+    m_Localized: Buscar fondos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999708
+    m_Localized: "Ning\xFAn fondo coincide con esa b\xFAsqueda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999709
+    m_Localized: "A\xFAn no has hecho ninguna escena. Crea una con \xABNueva escena\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999710
+    m_Localized: "Lo que descargues del Workshop aparece aqu\xED."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999711
+    m_Localized: Tuya
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999712
+    m_Localized: Descargada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999713
+    m_Localized: Usar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999714
+    m_Localized: En la llamada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999715
+    m_Localized: esconder esta ventana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999716
+    m_Localized: Fondos hechos por la comunidad. Lo que descargas aparece en tu Biblioteca.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999717
+    m_Localized: "Qu\xE9 webcam usar y c\xF3mo se ve la persona delante del fondo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999718
+    m_Localized: Webcam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999719
+    m_Localized: "una figura en vez de tu c\xE1mara"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999720
+    m_Localized: Mostrar a la persona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999721
+    m_Localized: Te recorta y te pone delante del fondo. Tecla P.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999722
+    m_Localized: "C\xF3mo se comporta la aplicaci\xF3n. Los cambios se guardan al momento."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999723
+    m_Localized: Idioma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999724
+    m_Localized: Cambia al momento, sin reiniciar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999725
+    m_Localized: Mostrar u ocultar esta ventana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999726
+    m_Localized: "Escondida, la ventana ense\xF1a el fondo tal como sale en la llamada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999727
+    m_Localized: Fondos animados para tu webcam.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999728
+    m_Localized: Salir de Matte Studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999729
+    m_Localized: "S\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999730
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999731
+    m_Localized: "Al cerrar la ventana (X)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999732
+    m_Localized: Si solo se minimiza, el fondo sigue en la llamada.
     m_Metadata:
       m_Items: []
   references:

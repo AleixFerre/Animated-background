@@ -1,7 +1,7 @@
 # Persona de prueba
 
-`Assets/Shared/Resources/TestPerson.png` es la "Persona de prueba" del menú del programa, una
-opción más junto a las cámaras (ver `PersonCompositor`): una persona realista encuadrada como una
+`Assets/Shared/Resources/TestPerson.png` es la "Persona de prueba" de la sección Cámara del
+estudio, una opción más junto a las cámaras (ver `PersonCompositor`): una persona realista encuadrada como una
 webcam, sobre verde puro. El programa saca su alfa del verde, la pone delante de una pared (con ruido
 de sensor) y la pasa por el mismo recorte que la webcam (`PersonSegmenter`). En el Editor, Play
 empieza siempre con ella. Con el alfa del verde como referencia, Tools › Animated Background ›

@@ -1384,6 +1384,182 @@ MonoBehaviour:
     m_Key: open.preview_failed
     m_Metadata:
       m_Items: []
+  - m_Id: 332672327999689
+    m_Key: nav.library
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999690
+    m_Key: nav.editor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999691
+    m_Key: nav.workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999692
+    m_Key: nav.camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999693
+    m_Key: nav.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999694
+    m_Key: library.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999695
+    m_Key: library.search_workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999696
+    m_Key: library.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999697
+    m_Key: library.on_air
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999698
+    m_Key: library.virtual_camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999699
+    m_Key: library.previous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999700
+    m_Key: library.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999701
+    m_Key: library.person_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999702
+    m_Key: library.person_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999703
+    m_Key: library.no_camera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999704
+    m_Key: library.editing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999705
+    m_Key: library.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999706
+    m_Key: library.downloaded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999707
+    m_Key: library.search_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999708
+    m_Key: library.no_results
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999709
+    m_Key: library.empty_mine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999710
+    m_Key: library.empty_downloaded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999711
+    m_Key: library.source_mine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999712
+    m_Key: library.source_downloaded
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999713
+    m_Key: library.use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999714
+    m_Key: library.live
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999715
+    m_Key: keys.hide_studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999716
+    m_Key: workshop.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999717
+    m_Key: camera.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999718
+    m_Key: camera.source
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999719
+    m_Key: camera.test_person_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999720
+    m_Key: camera.show_person
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999721
+    m_Key: camera.show_person_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999722
+    m_Key: settings.subtitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999723
+    m_Key: settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999724
+    m_Key: settings.language_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999725
+    m_Key: settings.toggle_studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999726
+    m_Key: settings.toggle_studio_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999727
+    m_Key: settings.version_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999728
+    m_Key: settings.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999729
+    m_Key: settings.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999730
+    m_Key: settings.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999731
+    m_Key: close.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 332672327999732
+    m_Key: close.hint
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
