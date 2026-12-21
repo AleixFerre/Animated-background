@@ -226,10 +226,6 @@ MonoBehaviour:
     m_Localized: Persona
     m_Metadata:
       m_Items: []
-  - m_Id: 253314812862470
-    m_Localized: "<b>PIEZAS</b>\n<b>Clic</b> elegir   <b>Arrastrar</b> mover   <b>Esc</b> ninguna\n<b>W E R</b> controles de mover / girar / escalar\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>C\xC1MARA</b>  (se guarda con la escena)\n<b>Bot\xF3n derecho</b> mirar  + <b>W A S D Q E</b> volar\n<b>Bot\xF3n central</b> desplazar   <b>Rueda</b> avanzar / retroceder\n<b>F</b> encuadrar la pieza elegida\n<b>P</b> mostrar / ocultar la persona   <b>C</b> el cat\xE1logo\n<b>Ctrl+Z / Y</b> deshacer / rehacer   <b>Ctrl+S</b> guardar"
-    m_Metadata:
-      m_Items: []
   - m_Id: 253314812862471
     m_Localized: Islas
     m_Metadata:
@@ -1383,7 +1379,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999694
-    m_Localized: "Todos tus fondos en un sitio: los de Matte Studio, los tuyos y los descargados."
+    m_Localized: 'Todos tus fondos en un sitio: los de Matte Studio, los tuyos y los descargados.'
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999695
@@ -1415,7 +1411,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999702
-    m_Localized: "Persona: no"
+    m_Localized: 'Persona: no'
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999703
@@ -1531,11 +1527,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999731
-    m_Localized: "Al cerrar la ventana (X)"
+    m_Localized: Al cerrar la ventana (X)
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999732
     m_Localized: Si solo se minimiza, el fondo sigue en la llamada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170781167616
+    m_Localized: Mano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304960
+    m_Localized: Centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304961
+    m_Localized: Pivote
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304962
+    m_Localized: Local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304963
+    m_Localized: Global
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304964
+    m_Localized: "<b>PIEZAS</b>\n<b>Clic</b> elegir   <b>Esc</b> ninguna   <b>F</b> encuadrarla\n<b>Q W E R</b> mano / mover / girar / escalar\n<b>Z</b> centro / pivote   <b>X</b> local / global\n<b>Ctrl</b> al arrastrar: en pasos   <b>May\xFAs</b> + W: plano de la pantalla\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>C\xC1MARA</b>  (se guarda con la escena)\n<b>Alt + izquierdo</b> orbitar   <b>Bot\xF3n central</b> desplazar\n<b>Rueda</b> acercar   <b>Alt + derecho</b> arrastrar para acercar\n<b>Bot\xF3n derecho</b> mirar  + <b>W A S D Q E</b> volar\n    (rueda: velocidad, <b>May\xFAs</b> m\xE1s r\xE1pido)\n<b>Flechas</b> volar\n<b>P</b> persona   <b>C</b> cat\xE1logo\n<b>Ctrl+Z / Y</b> deshacer / rehacer   <b>Ctrl+S</b> guardar"
     m_Metadata:
       m_Items: []
   references:

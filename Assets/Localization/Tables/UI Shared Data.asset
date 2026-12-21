@@ -248,10 +248,6 @@ MonoBehaviour:
     m_Key: editor.person
     m_Metadata:
       m_Items: []
-  - m_Id: 253314812862470
-    m_Key: editor.controls
-    m_Metadata:
-      m_Items: []
   - m_Id: 253314812862471
     m_Key: category.islands
     m_Metadata:
@@ -1558,6 +1554,30 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 332672327999732
     m_Key: close.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170781167616
+    m_Key: editor.view_tool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304960
+    m_Key: editor.pivot_center
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304961
+    m_Key: editor.pivot_pivot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304962
+    m_Key: editor.space_local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304963
+    m_Key: editor.space_global
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304964
+    m_Key: editor.shortcuts
     m_Metadata:
       m_Items: []
   m_Metadata:

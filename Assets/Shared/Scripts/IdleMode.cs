@@ -41,7 +41,7 @@ public sealed class IdleMode : MonoBehaviour
     void Update()
     {
         bool render = ShouldRender;
-        int frameRate = render ? FrameRateCap.Target : IdleFrameRate;
+        int frameRate = render ? FrameRateCap.Current : IdleFrameRate;
         if (Application.targetFrameRate != frameRate) Application.targetFrameRate = frameRate;
         if (render == _rendering) return;
         _rendering = render;

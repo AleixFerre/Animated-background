@@ -23,8 +23,8 @@ flechas van detrás de los fondos de Matte Studio, y el programa recuerda tambi�
 En el editor, a la izquierda solo está el **catálogo**, que se pliega (botón de arriba a la izquierda o C) para ver la
 escena entera. Todo lo demás va en una barra fina arriba, con iconos (Lucide) y su nombre y tecla al pasar el ratón: a la
 izquierda el nombre de la escena (se cambia escribiendo), la capacidad, deshacer, rehacer, guardar y **…** con **Nueva**,
-**Copiar**, **Borrar** (pide un segundo clic: "¿Seguro?"), importar, exportar y salir; en el centro mover / girar /
-escalar; a la derecha la cámara (campo de visión, reencuadrar, persona, animar) y la ayuda con las teclas. **Importar** no pisa la escena abierta: el
+**Copiar**, **Borrar** (pide un segundo clic: "¿Seguro?"), importar, exportar y salir; en el centro las herramientas de
+Unity (mano / mover / girar / escalar, centro o pivote, local o global); a la derecha la cámara (campo de visión, reencuadrar, persona, animar) y la ayuda con las teclas. **Importar** no pisa la escena abierta: el
 archivo pasa a ser una escena nueva de la lista, con su título. La miniatura se hace al guardar (cada 10 s si hay
 cambios, al salir, con Ctrl+S).
 
@@ -56,15 +56,45 @@ nueva sale al azar y se guarda, así dos piezas iguales no se mueven a la vez.
 - Se edita exactamente lo que sale por la cámara virtual. El panel, el recuadro de selección, los controles en pantalla
   y la ayuda (botón **?**) solo se ven en la ventana. La ventana enseña la imagen a su tamaño en píxeles
   (`Supersampler.DisplayAt`), no la de 1280×720 estirada; a la cámara virtual le llega esa misma imagen reducida.
-- **Piezas**: clic para elegir una (la caja de sus mallas más cercana bajo el ratón), arrastrar para moverla a la misma
-  distancia, Supr para borrarla, Ctrl+D duplicar.
-- **Controles en pantalla** (`Scripts/SceneEditorGizmo.cs`, dibujados con `GizmoLines`): W flechas para mover por un eje,
-  E aros para girar, R tirador para escalar. También con los tres iconos del centro de la barra de arriba, que dejan
-  marcado el modo elegido.
-- **Cámara**: es parte de la escena (`SceneDoc.camera`: posición, giro y campo de visión). Botón derecho para mirar y,
-  con él pulsado, W A S D / Q E para volar (Mayús más rápido); botón central para desplazarla; rueda para
-  avanzar o retroceder (haya o no pieza elegida); F la acerca a la pieza elegida. Campo de visión (15–90°) y
-  **Reencuadrar** a la derecha de la barra de arriba.
+- **Controles = los de la vista Scene de Unity.** Velocidades, colores, medidas y teclas salen del código de referencia
+  de Unity (UnityCsReference: `SceneViewMotion`, `PositionHandle`, `RotationHandle`, `Disc`, `FreeRotate`,
+  `ScaleHandle`, `SliderScale`, `SceneView.Frame`), así que quien sepa usar Unity ya sabe usar el editor.
+- **Piezas**: clic para elegir una (al soltar, si el ratón casi no se ha movido; la caja de sus mallas más cercana bajo
+  el ratón), clic en el vacío o Esc para ninguna, Supr para borrarla, Ctrl+D duplicar. Como en Unity, la pieza no se
+  arrastra por el cuerpo: se mueve con sus controles.
+- **Controles en pantalla** (`Scripts/SceneEditorGizmo.cs`, dibujados con `GizmoLines`), con las herramientas de Unity
+  (también en el centro de la barra de arriba):
+  - **Q mano**: sin controles; arrastrar con el izquierdo desplaza la vista.
+  - **W mover**: flechas por eje (rojo x, verde y, azul z) y cuadrados de plano hacia la cámara; con Mayús, un
+    cuadrado en el centro mueve en el plano de la pantalla.
+  - **E girar**: un aro por eje (la mitad de delante), el aro gris de fuera gira en el plano de la pantalla y dentro
+    se gira libre. Al girar se ve el ángulo como un quesito.
+  - **R escalar**: las piezas tienen un solo tamaño, así que es la escala "proporciones fijas" de Unity (en gris):
+    cualquier eje o el cubo del centro escala la pieza entera.
+  - **Z** centro de las mallas / pivote de la pieza (girar y escalar se hacen a su alrededor); **X** ejes locales /
+    globales. Por defecto, Centro y Local, como en Unity. La herramienta y estos dos se recuerdan mientras el
+    programa siga abierto.
+  - **Ctrl** al arrastrar: en pasos de 0,25 m, 15° y ×1 (los de Unity por defecto). Un eje casi de frente a la cámara
+    se desvanece y no se coge. Los controles miden siempre 80 puntos en pantalla.
+- **Cámara**: es parte de la escena (`SceneDoc.camera`: posición, giro y campo de visión). Como en Unity mira a un
+  **pivote** que tiene delante (no se guarda; al abrir la escena, a la distancia mediana de las piezas):
+  - **Alt + izquierdo** orbita alrededor del pivote; **botón central** (o Alt + central, Ctrl+Alt + izquierdo, o la
+    mano) desplaza, con el pivote bajo el ratón (Mayús ×4).
+  - **Rueda**: acerca o aleja hacia el pivote un 4,5 % por muesca; **Alt + derecho** arrastrando: derecha / abajo
+    acerca.
+  - **Botón derecho**: mirar (0,003 rad por punto); con él pulsado W A S D / Q E vuelan a 9 m/s que aceleran mientras
+    se mantiene la tecla (Mayús ×5) y la rueda cambia la velocidad de la cámara (0,01–2×). Las **flechas** vuelan
+    sin el botón.
+  - **F** encuadra la pieza elegida en medio segundo: el pivote a su centro y la distancia que deja ver entera la
+    esfera que la envuelve.
+  - Campo de visión (15–90°) y **Reencuadrar** a la derecha de la barra de arriba. La cámara se mueve sin redondear y
+    al documento va redondeada (1 cm, 0,1°).
+  - Diferencias con Unity a propósito: la cámara no da la vuelta por arriba ni por abajo (±89°), una sola pieza
+    elegida (sin recuadro de selección ni Mayús/Ctrl + clic), sin herramientas T / Y ni ajuste a vértices (V), y la
+    selección usa la caja de las mallas, no los píxeles.
+- **Fotogramas**: los fondos van a 30 fps (lo que envía Teams; `FrameRateCap`), pero mientras se edita se dibuja a la
+  frecuencia de la pantalla (30–240; 60 si Windows no la da) para que mover la cámara y los controles vaya fluido.
+  Al salir del editor, o si la escena sale de fondo, vuelve a 30. La cámara virtual sigue recibiendo sus fotogramas.
 - **Persona**: oculta mientras se edita; el botón **Persona** (o P) la muestra. Al salir vuelve como estaba.
 - Ctrl+Z / Ctrl+Y deshacer y rehacer (100 pasos, también los cambios de cámara), Ctrl+S guardar.
 - La escena es un `SceneDoc` (`Scripts/SceneDoc.cs`): solo ids del catálogo con posición, giro, tamaño y animaciones, y la

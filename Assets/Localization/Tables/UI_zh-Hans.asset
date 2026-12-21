@@ -226,10 +226,6 @@ MonoBehaviour:
     m_Localized: "\u4EBA\u7269"
     m_Metadata:
       m_Items: []
-  - m_Id: 253314812862470
-    m_Localized: "<b>\u90E8\u4EF6</b>\n<b>\u5355\u51FB</b> \u9009\u62E9   <b>\u62D6\u52A8</b> \u79FB\u52A8   <b>Esc</b> \u53D6\u6D88\u9009\u62E9\n<b>W E R</b> \u79FB\u52A8 / \u65CB\u8F6C / \u7F29\u653E\u63A7\u4EF6\n<b>Del</b> \u5220\u9664   <b>Ctrl+D</b> \u590D\u5236\n<b>\u76F8\u673A</b>\uFF08\u968F\u573A\u666F\u4FDD\u5B58\uFF09\n<b>\u53F3\u952E</b> \u73AF\u987E  + <b>W A S D Q E</b> \u98DE\u884C\n<b>\u4E2D\u952E</b> \u5E73\u79FB   <b>\u6EDA\u8F6E</b> \u524D\u8FDB / \u540E\u9000\n<b>F</b> \u805A\u7126\u6240\u9009\u90E8\u4EF6\n<b>P</b> \u663E\u793A / \u9690\u85CF\u4EBA\u7269   <b>C</b> \u90E8\u4EF6\u76EE\u5F55\n<b>Ctrl+Z / Y</b> \u64A4\u9500 / \u91CD\u505A   <b>Ctrl+S</b> \u4FDD\u5B58"
-    m_Metadata:
-      m_Items: []
   - m_Id: 253314812862471
     m_Localized: "\u5C9B\u5C7F"
     m_Metadata:
@@ -1536,6 +1532,30 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 332672327999732
     m_Localized: "\u5982\u679C\u53EA\u662F\u6700\u5C0F\u5316\uFF0C\u80CC\u666F\u4F1A\u7EE7\u7EED\u7559\u5728\u901A\u8BDD\u4E2D\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170781167616
+    m_Localized: "\u6293\u624B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304960
+    m_Localized: "\u4E2D\u5FC3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304961
+    m_Localized: "\u8F74\u5FC3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304962
+    m_Localized: "\u5C40\u90E8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304963
+    m_Localized: "\u5168\u5C40"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304964
+    m_Localized: "<b>\u90E8\u4EF6</b>\n<b>\u5355\u51FB</b> \u9009\u62E9   <b>Esc</b> \u53D6\u6D88\u9009\u62E9   <b>F</b> \u805A\u7126\n<b>Q W E R</b> \u6293\u624B / \u79FB\u52A8 / \u65CB\u8F6C / \u7F29\u653E\n<b>Z</b> \u4E2D\u5FC3 / \u8F74\u5FC3   <b>X</b> \u5C40\u90E8 / \u5168\u5C40\n\u62D6\u52A8\u65F6\u6309 <b>Ctrl</b>\uFF1A\u6309\u6B65\u957F   <b>Shift</b> + W\uFF1A\u5728\u5C4F\u5E55\u5E73\u9762\u79FB\u52A8\n<b>Del</b> \u5220\u9664   <b>Ctrl+D</b> \u590D\u5236\n<b>\u76F8\u673A</b>\uFF08\u968F\u573A\u666F\u4FDD\u5B58\uFF09\n<b>Alt + \u5DE6\u952E</b> \u73AF\u7ED5   <b>\u4E2D\u952E</b> \u5E73\u79FB\n<b>\u6EDA\u8F6E</b> \u7F29\u653E   <b>Alt + \u53F3\u952E</b> \u62D6\u52A8\u7F29\u653E\n<b>\u53F3\u952E</b> \u73AF\u987E  + <b>W A S D Q E</b> \u98DE\u884C\n    \uFF08\u6EDA\u8F6E\uFF1A\u98DE\u884C\u901F\u5EA6\uFF0C<b>Shift</b> \u52A0\u901F\uFF09\n<b>\u65B9\u5411\u952E</b> \u98DE\u884C\n<b>P</b> \u4EBA\u7269   <b>C</b> \u90E8\u4EF6\u76EE\u5F55\n<b>Ctrl+Z / Y</b> \u64A4\u9500 / \u91CD\u505A   <b>Ctrl+S</b> \u4FDD\u5B58"
     m_Metadata:
       m_Items: []
   references:

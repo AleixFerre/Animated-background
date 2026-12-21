@@ -226,10 +226,6 @@ MonoBehaviour:
     m_Localized: Pessoa
     m_Metadata:
       m_Items: []
-  - m_Id: 253314812862470
-    m_Localized: "<b>PE\xC7AS</b>\n<b>Clique</b> escolher   <b>Arrastar</b> mover   <b>Esc</b> nenhuma\n<b>W E R</b> controles de mover / girar / escala\n<b>Del</b> excluir   <b>Ctrl+D</b> duplicar\n<b>C\xC2MERA</b>  (salva com a cena)\n<b>Bot\xE3o direito</b> olhar  + <b>W A S D Q E</b> voar\n<b>Bot\xE3o do meio</b> deslocar   <b>Roda</b> avan\xE7ar / recuar\n<b>F</b> enquadrar a pe\xE7a escolhida\n<b>P</b> mostrar / ocultar a pessoa   <b>C</b> o cat\xE1logo\n<b>Ctrl+Z / Y</b> desfazer / refazer   <b>Ctrl+S</b> salvar"
-    m_Metadata:
-      m_Items: []
   - m_Id: 253314812862471
     m_Localized: Ilhas
     m_Metadata:
@@ -1411,7 +1407,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999701
-    m_Localized: "Pessoa: sim"
+    m_Localized: 'Pessoa: sim'
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999702
@@ -1423,7 +1419,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999704
-    m_Localized: "{0} (editando)"
+    m_Localized: '{0} (editando)'
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999705
@@ -1531,11 +1527,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999731
-    m_Localized: "Ao fechar a janela (X)"
+    m_Localized: Ao fechar a janela (X)
     m_Metadata:
       m_Items: []
   - m_Id: 332672327999732
     m_Localized: "Se s\xF3 minimizar, o fundo continua na chamada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170781167616
+    m_Localized: "M\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304960
+    m_Localized: Centro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304961
+    m_Localized: "Piv\xF4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304962
+    m_Localized: Local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304963
+    m_Localized: Global
+    m_Metadata:
+      m_Items: []
+  - m_Id: 529170827304964
+    m_Localized: "<b>PE\xC7AS</b>\n<b>Clique</b> escolher   <b>Esc</b> nenhuma   <b>F</b> enquadrar\n<b>Q W E R</b> m\xE3o / mover / girar / escala\n<b>Z</b> centro / piv\xF4   <b>X</b> local / global\n<b>Ctrl</b> ao arrastar: em passos   <b>Shift</b> + W: plano da tela\n<b>Del</b> excluir   <b>Ctrl+D</b> duplicar\n<b>C\xC2MERA</b>  (salva com a cena)\n<b>Alt + esquerdo</b> orbitar   <b>Bot\xE3o do meio</b> deslocar\n<b>Roda</b> zoom   <b>Alt + direito</b> arrastar para zoom\n<b>Bot\xE3o direito</b> olhar  + <b>W A S D Q E</b> voar\n    (roda: velocidade, <b>Shift</b> mais r\xE1pido)\n<b>Setas</b> voar\n<b>P</b> pessoa   <b>C</b> cat\xE1logo\n<b>Ctrl+Z / Y</b> desfazer / refazer   <b>Ctrl+S</b> salvar"
     m_Metadata:
       m_Items: []
   references:
