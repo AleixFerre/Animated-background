@@ -27,7 +27,7 @@ public sealed partial class SceneEditorController
     static readonly Color MutedText = new(TextColor.r, TextColor.g, TextColor.b, 0.6f);
 
     Font _font, _fontStrong;
-    RectTransform _canvas, _selection, _pieceGrid, _help, _catalogPanel, _tip, _sceneMenu, _sceneBlocker, _moreButton;
+    RectTransform _canvas, _selection, _pieceGrid, _help, _catalogPanel, _tip, _sceneMenu, _sceneBlocker, _moreButton, _helpButton;
     RawImage _catalogIcon;
     Text _tipText;
     int _capacityPercent;
@@ -272,10 +272,10 @@ public sealed partial class SceneEditorController
 
         BuildInspector();
 
-        // Ayuda: las teclas, al lado del catálogo, con el botón "?" de la barra.
+        // Ayuda: las teclas, colgando del botón "?" de la barra (borde derecho con borde derecho; ver ToggleHelp).
         _help = NewRect("Teclas", _canvas);
-        _help.anchorMin = _help.anchorMax = _help.pivot = new Vector2(0f, 1f);
-        _help.anchoredPosition = new Vector2(PanelWidth + 8f, -TopBarHeight - 8f);
+        _help.anchorMin = _help.anchorMax = new Vector2(0.5f, 0.5f);
+        _help.pivot = Vector2.one;
         _help.sizeDelta = new Vector2(330f, 262f);
         _help.gameObject.AddComponent<Image>().color = PanelColor;
         var helpText = Localized(Label(_help, "", 11, TextAnchor.UpperLeft, TextColor), () => UiText.Get("editor.shortcuts"));
@@ -358,8 +358,8 @@ public sealed partial class SceneEditorController
         IconButton(view, "Icons/Animate", () => UiText.Get("editor.animate"),
             () => PieceAnimator.Paused = !PieceAnimator.Paused, () => !PieceAnimator.Paused);
         Separator(view);
-        IconButton(view, "Icons/Help", () => UiText.Get("editor.keys"),
-            () => _help.gameObject.SetActive(!_help.gameObject.activeSelf), () => _help != null && _help.gameObject.activeSelf);
+        _helpButton = IconButton(view, "Icons/Help", () => UiText.Get("editor.keys"), ToggleHelp,
+            () => _help != null && _help.gameObject.activeSelf).frame.rectTransform;
         Separator(view);
         IconButton(view, "Icons/Exit", () => UiText.Get("editor.exit"), Exit);
     }
@@ -445,7 +445,21 @@ public sealed partial class SceneEditorController
         bool show = !_catalogPanel.gameObject.activeSelf;
         _catalogPanel.gameObject.SetActive(show);
         _catalogIcon.texture = Resources.Load<Texture2D>(show ? "Icons/PanelClose" : "Icons/PanelOpen");
-        _help.anchoredPosition = new Vector2(show ? PanelWidth + 8f : 8f, _help.anchoredPosition.y);
+    }
+
+    // Las teclas, debajo del botón "?" y alineadas con su borde derecho, como el menú "…" con el suyo.
+    void ToggleHelp()
+    {
+        bool show = !_help.gameObject.activeSelf;
+        _help.gameObject.SetActive(show);
+        if (!show) return;
+        var corners = new Vector3[4];
+        _helpButton.GetWorldCorners(corners); // 3: abajo a la derecha
+        Vector2 local = _canvas.InverseTransformPoint(corners[3]);
+        _help.anchoredPosition = local + new Vector2(0f, -4f);
+        _help.SetAsLastSibling();
+        _tip.gameObject.SetActive(false);
+        _tip.SetAsLastSibling();
     }
 
     // ---------- el menú "…" de la escena ----------
