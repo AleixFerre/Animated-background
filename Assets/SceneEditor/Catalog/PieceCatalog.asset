@@ -21,6 +21,10 @@ MonoBehaviour:
   - city
   - sea
   - home
+  - furniture
+  - lights
+  - build
+  - animals
   pieces:
   - id: islands/large
     name: Island Large
@@ -261,4 +265,676 @@ MonoBehaviour:
     prefab: {fileID: 6335594089872160418, guid: a33fc50e20fd0964b8ed93183d615691, type: 3}
     distance: 13
     scale: 1
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/bed-double
+    name: Double bed
+    prefab: {fileID: 919132149155446097, guid: 93b7604fce4337645a7f39469e6f3159, type: 3}
+    distance: 8.3
+    scale: 0.7062
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/bed-single
+    name: Single bed
+    prefab: {fileID: 919132149155446097, guid: 7190a2f0c60ec1247a7bc0c95062e5a7, type: 3}
+    distance: 8
+    scale: 0.7382
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/bookcase
+    name: Bookcase
+    prefab: {fileID: 919132149155446097, guid: bdae1f59fb7b16e4db899f7cfba3c6b3, type: 3}
+    distance: 11
+    scale: 0.5932
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/wardrobe
+    name: Wardrobe
+    prefab: {fileID: 919132149155446097, guid: 68bde80664878b74dba26e8e3f81116a, type: 3}
+    distance: 11
+    scale: 0.6717
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/tv-stand
+    name: TV stand
+    prefab: {fileID: 919132149155446097, guid: 0045ccd7af1444949b103da4b70ab783, type: 3}
+    distance: 4.7
+    scale: 0.4215
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/dresser
+    name: Dresser
+    prefab: {fileID: 919132149155446097, guid: 8e265d3224e8c554998ccf06427ed45b, type: 3}
+    distance: 4.7
+    scale: 0.4106
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/shelf-large
+    name: Large shelf
+    prefab: {fileID: 919132149155446097, guid: 9b6c2f6b697f416449bc3da89c3d2e1a, type: 3}
+    distance: 10.4
+    scale: 0.4281
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/chair-wood
+    name: Wooden chair
+    prefab: {fileID: 919132149155446097, guid: 0834c52c05809094ba28bed07c02ece9, type: 3}
+    distance: 5.2
+    scale: 0.5374
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/chair-bentwood
+    name: Bentwood chair
+    prefab: {fileID: 919132149155446097, guid: 12040a917005f3e4a9cd6a99639ce9ba, type: 3}
+    distance: 4.9
+    scale: 0.844
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/armchair
+    name: Armchair
+    prefab: {fileID: 919132149155446097, guid: 995339846f1587d47a5fbd243da883f1, type: 3}
+    distance: 4.9
+    scale: 0.6617
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/office-chair
+    name: Office chair
+    prefab: {fileID: 919132149155446097, guid: 127373a4951cf9942b90333667b56dcd, type: 3}
+    distance: 6.3
+    scale: 1.0199
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/nightstand
+    name: Nightstand
+    prefab: {fileID: 919132149155446097, guid: 8c33434bf2bd29a48ba233decba83d4e, type: 3}
+    distance: 3
+    scale: 0.665
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/shelf-small
+    name: Small shelf
+    prefab: {fileID: 919132149155446097, guid: 3533266d05c724245b652b78929227b3, type: 3}
+    distance: 4.2
+    scale: 0.7794
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/couch-large
+    name: Large couch
+    prefab: {fileID: 919132149155446097, guid: 2d0d5f26ea0480047aa7ecb995c4d6c5, type: 3}
+    distance: 6.1
+    scale: 0.4035
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/couch-medium
+    name: Couch
+    prefab: {fileID: 919132149155446097, guid: 267e94f61ef5a8f43a58fe7e5dafab42, type: 3}
+    distance: 5.7
+    scale: 0.445
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/couch-small
+    name: Loveseat
+    prefab: {fileID: 919132149155446097, guid: ec310c8988c3ddf429e57ffa783e0a53, type: 3}
+    distance: 4.7
+    scale: 0.445
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/couch-l
+    name: Corner couch
+    prefab: {fileID: 919132149155446097, guid: cde60b26a12361546bd7164861460def, type: 3}
+    distance: 5.8
+    scale: 0.3759
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/desk
+    name: Desk
+    prefab: {fileID: 919132149155446097, guid: bc4a3d4a6fdb355439a7a16bc55ce78c, type: 3}
+    distance: 4.2
+    scale: 0.8238
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/table
+    name: Table
+    prefab: {fileID: 919132149155446097, guid: a3aacc5a27799424cad64089516fda84, type: 3}
+    distance: 7
+    scale: 0.9218
+    rotation: {x: 0, y: 0, z: 0}
+  - id: furniture/table-round
+    name: Round table
+    prefab: {fileID: 919132149155446097, guid: 8e8174868a152c94ab9239b0bb0d894f, type: 3}
+    distance: 4.1
+    scale: 0.621
+    rotation: {x: 0, y: 0, z: 0}
+  - id: lights/candles
+    name: Candles
+    prefab: {fileID: 919132149155446097, guid: 9420da49c87656348869d505ed6f33b0, type: 3}
+    distance: 2
+    scale: 0.412
+    rotation: {x: 0, y: 0, z: 0}
+  - id: lights/campfire
+    name: Campfire
+    prefab: {fileID: 919132149155446097, guid: 9deb33ad3b13fdd409ead559a967c409, type: 3}
+    distance: 10
+    scale: 8.9149
+    rotation: {x: 0, y: 0, z: 0}
+  - id: lights/torch
+    name: Torch
+    prefab: {fileID: 919132149155446097, guid: 31da108edcffda04b89ee029624daef7, type: 3}
+    distance: 9.9
+    scale: 0.669
+    rotation: {x: 0, y: 0, z: 0}
+  - id: lights/pendant-light
+    name: Pendant light
+    prefab: {fileID: 919132149155446097, guid: 1b254861f04ef924c857be2c620f216b, type: 3}
+    distance: 6.6
+    scale: 1.1856
+    rotation: {x: 0, y: 0, z: 0}
+  - id: lights/light-cube
+    name: Cube light
+    prefab: {fileID: 919132149155446097, guid: 247a3331b1afc3c44b4609c70f8825be, type: 3}
+    distance: 5.5
+    scale: 1.0843
+    rotation: {x: 0, y: 0, z: 0}
+  - id: lights/desk-lamp
+    name: Desk lamp
+    prefab: {fileID: 919132149155446097, guid: 3163024c9b6ff0441bf2e623f75a88ed, type: 3}
+    distance: 2.7
+    scale: 0.8723
+    rotation: {x: 0, y: 0, z: 0}
+  - id: lights/floor-light
+    name: Floor light
+    prefab: {fileID: 919132149155446097, guid: b852ae0d48edba14582bd1f7243999ca, type: 3}
+    distance: 8.8
+    scale: 0.998
+    rotation: {x: 0, y: 0, z: 0}
+  - id: lights/table-lamp
+    name: Shade lamp
+    prefab: {fileID: 919132149155446097, guid: 997ce28ba553b4c4a9fe486787869d7e, type: 3}
+    distance: 8.2
+    scale: 1.9655
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/guitar
+    name: Guitar
+    prefab: {fileID: 919132149155446097, guid: af462e94b7d9ceb43851e235908cf559, type: 3}
+    distance: 38.2
+    scale: 7.7453
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/cactus-pot
+    name: Potted cactus
+    prefab: {fileID: 919132149155446097, guid: 0886b5534b08cc94795a9cdf7b99bee4, type: 3}
+    distance: 4.9
+    scale: 1.0652
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/monstera
+    name: Monstera
+    prefab: {fileID: 919132149155446097, guid: e8692c70534a70649ac63a17b323457b, type: 3}
+    distance: 4.9
+    scale: 1.0206
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/plant-big
+    name: Big houseplant
+    prefab: {fileID: 919132149155446097, guid: 88261627a88542f449bb5b2a0960c177, type: 3}
+    distance: 5.5
+    scale: 2.3606
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/snake-plant
+    name: Snake plant
+    prefab: {fileID: 919132149155446097, guid: cf055c8dd2554a544a88bbbe9a1cc6fe, type: 3}
+    distance: 4.9
+    scale: 0.9694
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/plant-palm
+    name: Potted palm
+    prefab: {fileID: 919132149155446097, guid: 3e69b9a605b71fd42b82dafa7b8af770, type: 3}
+    distance: 7.1
+    scale: 1.3561
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/rug-round
+    name: Round rug
+    prefab: {fileID: 919132149155446097, guid: 84e520e984101e047873dd2381ab21d5, type: 3}
+    distance: 5.5
+    scale: 0.7901
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/rug
+    name: Rug
+    prefab: {fileID: 919132149155446097, guid: dbcabac5e905d2e40bf273d1bf9d9b96, type: 3}
+    distance: 6.6
+    scale: 0.7759
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/radio
+    name: Radio
+    prefab: {fileID: 919132149155446097, guid: b422d4bdb0bb1194383f346fc55479bc, type: 3}
+    distance: 2
+    scale: 0.0951
+    rotation: {x: 0, y: 0, z: 0}
+  - id: home/tv
+    name: TV
+    prefab: {fileID: 919132149155446097, guid: a204fead2c37cc24e87ae325d3401e07, type: 3}
+    distance: 3.3
+    scale: 0.4364
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/arch
+    name: Stone arch
+    prefab: {fileID: 919132149155446097, guid: 720c0c248f7e8c048b3a43b70f65ef6b, type: 3}
+    distance: 22
+    scale: 1.1323
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/column
+    name: Column
+    prefab: {fileID: 919132149155446097, guid: d2811095eb877634fac9822e4f1659ed, type: 3}
+    distance: 16.5
+    scale: 0.7367
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/column-round
+    name: Round column
+    prefab: {fileID: 919132149155446097, guid: 7c8a19e5e425f6845824f7569c709273, type: 3}
+    distance: 16.5
+    scale: 1.6923
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/pedestal
+    name: Pedestal
+    prefab: {fileID: 919132149155446097, guid: ab26625b846678a44ba02946268c0852, type: 3}
+    distance: 6
+    scale: 0.4752
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/arch-door
+    name: Arched door
+    prefab: {fileID: 919132149155446097, guid: 5c6bb0e2ad31c7345b564b08377770df, type: 3}
+    distance: 13.2
+    scale: 0.7523
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/door-wood
+    name: Wooden door
+    prefab: {fileID: 919132149155446097, guid: a2b563fe1df98014a99ba54afafb89c5, type: 3}
+    distance: 11.5
+    scale: 0.6688
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/door-white
+    name: White door
+    prefab: {fileID: 919132149155446097, guid: ed4f32637ebcf5e46a1ae840219d0891, type: 3}
+    distance: 11.5
+    scale: 0.5003
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/door-double
+    name: Double door
+    prefab: {fileID: 919132149155446097, guid: 4fa4806d527f6004996f822f68b91774, type: 3}
+    distance: 12.1
+    scale: 0.5253
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/fence-rail
+    name: Rail fence
+    prefab: {fileID: 919132149155446097, guid: f108590e666df76468d56bf22797b277, type: 3}
+    distance: 16.2
+    scale: 1.0027
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/fence-picket
+    name: Picket fence
+    prefab: {fileID: 919132149155446097, guid: 4240a832477fb6443a9bf75490cbc889, type: 3}
+    distance: 8.2
+    scale: 0.9115
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/floor-stone
+    name: Stone floor
+    prefab: {fileID: 919132149155446097, guid: acca7e6fb9ecdee4fb32e3c67b5bc9f5, type: 3}
+    distance: 5.5
+    scale: 0.9976
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/floor-tile
+    name: Tile floor
+    prefab: {fileID: 919132149155446097, guid: 4e0a0dd23469b6c4eaf9ff3be323f7b8, type: 3}
+    distance: 5.5
+    scale: 0.5
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/floor-wood
+    name: Wood floor
+    prefab: {fileID: 919132149155446097, guid: 9bccf5774b4bc8744ae94a21d47addf9, type: 3}
+    distance: 5.5
+    scale: 0.5
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/stairs
+    name: Stairs
+    prefab: {fileID: 919132149155446097, guid: 75ff03c1ca8f8aa41a76ddccfebe92dd, type: 3}
+    distance: 12.3
+    scale: 1.437
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/hedge
+    name: Hedge wall
+    prefab: {fileID: 919132149155446097, guid: a7fd4c4b692b4f54595bd8923d513a4c, type: 3}
+    distance: 9.9
+    scale: 1.1045
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/wall-stone
+    name: Stone wall
+    prefab: {fileID: 919132149155446097, guid: 24532514d7af98f48bea630ee02328fd, type: 3}
+    distance: 16.5
+    scale: 1.4994
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/wall-wood
+    name: Wooden wall
+    prefab: {fileID: 919132149155446097, guid: 1d657c2f8c65df948a4e5a07157cb1cf, type: 3}
+    distance: 14.1
+    scale: 3.8025
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/window-arched
+    name: Wooden window
+    prefab: {fileID: 919132149155446097, guid: 7b81ef0fb1a6a4a4581de93eb65c6e29, type: 3}
+    distance: 8.8
+    scale: 2.8647
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/window-large
+    name: Large window
+    prefab: {fileID: 919132149155446097, guid: e7c4bb1f13faa754791e9e609911e7dd, type: 3}
+    distance: 8.8
+    scale: 0.942
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/window-round
+    name: Arched window
+    prefab: {fileID: 919132149155446097, guid: 10e729504dac546478d60356a4b47b08, type: 3}
+    distance: 8.8
+    scale: 1.0324
+    rotation: {x: 0, y: 0, z: 0}
+  - id: build/window
+    name: Window
+    prefab: {fileID: 919132149155446097, guid: 4565a54c825d0774d9fca910ab961427, type: 3}
+    distance: 7.7
+    scale: 1.1309
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/autumn
+    name: Autumn tree
+    prefab: {fileID: 919132149155446097, guid: 31eae681259617c45aac83885e147859, type: 3}
+    distance: 33
+    scale: 1.9214
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/birch
+    name: Birch
+    prefab: {fileID: 919132149155446097, guid: d90cba726ee4bde489e9b6463b42274e, type: 3}
+    distance: 44
+    scale: 2.2385
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/birch-snow
+    name: Snowy birch
+    prefab: {fileID: 919132149155446097, guid: 195a825093b658f49a43fd0a24023aaf, type: 3}
+    distance: 44
+    scale: 1.5803
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/pine-autumn
+    name: Autumn pine
+    prefab: {fileID: 919132149155446097, guid: bc16f7bb100a93f4e9a189ae1a494491, type: 3}
+    distance: 38.5
+    scale: 2.1184
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/pine-snow
+    name: Snowy pine
+    prefab: {fileID: 919132149155446097, guid: 5c29b92972fb180469e231df46ed6f44, type: 3}
+    distance: 44
+    scale: 2.3934
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/palm
+    name: Palm tree
+    prefab: {fileID: 919132149155446097, guid: 3597c81bcbaad434d9990ad752628333, type: 3}
+    distance: 38.5
+    scale: 2.6068
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/acacia
+    name: Acacia
+    prefab: {fileID: 919132149155446097, guid: 5b322b6f665726443804c5113dc7ba64, type: 3}
+    distance: 33
+    scale: 2.4188
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/oak
+    name: Oak
+    prefab: {fileID: 919132149155446097, guid: 0a229743950426b4f9af61c5d896be39, type: 3}
+    distance: 44
+    scale: 1.0467
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/round
+    name: Round tree
+    prefab: {fileID: 919132149155446097, guid: f99007480c0953c43b04c1336a89b5b1, type: 3}
+    distance: 27.5
+    scale: 0.8038
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/red-maple
+    name: Red maple
+    prefab: {fileID: 919132149155446097, guid: 5231987f04e4f91429a49cced68a92bc, type: 3}
+    distance: 38.5
+    scale: 0.4355
+    rotation: {x: 0, y: 0, z: 0}
+  - id: trees/bushy
+    name: Bushy tree
+    prefab: {fileID: 919132149155446097, guid: d018e08818a33c647a04b7f7b446e68b, type: 3}
+    distance: 33
+    scale: 1.0735
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/bush-snow
+    name: Snowy bush
+    prefab: {fileID: 919132149155446097, guid: 9422b626cb18d5b4e981979e51a67115, type: 3}
+    distance: 6.6
+    scale: 1.0362
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/bush-berries
+    name: Berry bush
+    prefab: {fileID: 919132149155446097, guid: 1e30f959dc4cc2141924483b3021a6b9, type: 3}
+    distance: 6.6
+    scale: 1.0621
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/cactus
+    name: Cactus
+    prefab: {fileID: 919132149155446097, guid: bb802442d32fa6745822505173873fc6, type: 3}
+    distance: 13.7
+    scale: 1.7723
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/cactus-flowers
+    name: Flowering cactus
+    prefab: {fileID: 919132149155446097, guid: 8743cf6005fe4184c9040cc1e62bf67b, type: 3}
+    distance: 9.9
+    scale: 1.9185
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/flower
+    name: Flower
+    prefab: {fileID: 919132149155446097, guid: bdb57a02465d7954681199b1450c63b2, type: 3}
+    distance: 2.2
+    scale: 0.1934
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/flower-group
+    name: Flowers
+    prefab: {fileID: 919132149155446097, guid: a81bfebc841c7a84b90eaa1375901e34, type: 3}
+    distance: 2.2
+    scale: 0.1947
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/flowers-blue
+    name: Blue flowers
+    prefab: {fileID: 919132149155446097, guid: 8d28010305ca74b41afa1aa52873d76e, type: 3}
+    distance: 2.7
+    scale: 0.6032
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/lilypad
+    name: Water lily
+    prefab: {fileID: 919132149155446097, guid: 4c15edbe9186f3f4b98409c0afe362c9, type: 3}
+    distance: 2.7
+    scale: 0.8353
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/grass
+    name: Grass
+    prefab: {fileID: 919132149155446097, guid: 036363975c35a9d4faf6a0c3ce02167a, type: 3}
+    distance: 2.2
+    scale: 0.2998
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/tall-grass
+    name: Tall grass
+    prefab: {fileID: 919132149155446097, guid: d869cf01b4e66df4b8b4d5666f9e079b, type: 3}
+    distance: 4.4
+    scale: 0.4272
+    rotation: {x: 0, y: 0, z: 0}
+  - id: plants/pumpkin
+    name: Pumpkin
+    prefab: {fileID: 919132149155446097, guid: 3d3a65974a068394c9945f4efb08cefb, type: 3}
+    distance: 2.2
+    scale: 0.4297
+    rotation: {x: 0, y: 0, z: 0}
+  - id: rocks/grey-cluster
+    name: Grey rocks
+    prefab: {fileID: 919132149155446097, guid: 22ffdda4b8a50e248a3e262cbf3da81a, type: 3}
+    distance: 8.2
+    scale: 2.6486
+    rotation: {x: 0, y: 0, z: 0}
+  - id: rocks/red
+    name: Red rock
+    prefab: {fileID: 919132149155446097, guid: 3a44396666830ff47a32d3555068af9c, type: 3}
+    distance: 16.5
+    scale: 0.7828
+    rotation: {x: 0, y: 0, z: 0}
+  - id: rocks/red-large
+    name: Large red rock
+    prefab: {fileID: 919132149155446097, guid: 62b241ad7a40b204990782504c7cd217, type: 3}
+    distance: 25.6
+    scale: 1.2164
+    rotation: {x: 0, y: 0, z: 0}
+  - id: rocks/mossy-medium
+    name: Mossy boulder
+    prefab: {fileID: 919132149155446097, guid: 71e225f867399374982cfff138ed7d69, type: 3}
+    distance: 11
+    scale: 0.885
+    rotation: {x: 0, y: 0, z: 0}
+  - id: rocks/snow
+    name: Snowy rock
+    prefab: {fileID: 919132149155446097, guid: 4389061bb4988a74c9b18976e782d419, type: 3}
+    distance: 11
+    scale: 2.776
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sky/cloud-lowpoly
+    name: Low-poly cloud
+    prefab: {fileID: 919132149155446097, guid: 5684673c55d43fc49ba52e6f784b0ac9, type: 3}
+    distance: 120.7
+    scale: 13.4593
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sky/cloud-flat
+    name: Flat cloud
+    prefab: {fileID: 919132149155446097, guid: 928861bc486ac514e9e557c47d62c342, type: 3}
+    distance: 164.8
+    scale: 7.4099
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sky/cloud-round
+    name: Round cloud
+    prefab: {fileID: 919132149155446097, guid: bcfc3faaf73d9f74c8b868fee2e4e67c, type: 3}
+    distance: 98.8
+    scale: 7.4885
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sky/planet-ringed
+    name: Ringed planet
+    prefab: {fileID: 919132149155446097, guid: 4029e9211975adc40831a5a1a27cf1d4, type: 3}
+    distance: 262.2
+    scale: 16.6409
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sky/planet-gas
+    name: Gas giant
+    prefab: {fileID: 919132149155446097, guid: f92b758944c1b0045b35a37301dfeb89, type: 3}
+    distance: 328.6
+    scale: 15.9642
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sky/planet-earth
+    name: Earth-like planet
+    prefab: {fileID: 919132149155446097, guid: f1d20a68ef77ad54ebe1549c50fff9d6, type: 3}
+    distance: 339.9
+    scale: 15.7231
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/bench
+    name: Park bench
+    prefab: {fileID: 919132149155446097, guid: 974a028f021ddb14c88aeefb7d45269f, type: 3}
+    distance: 8.9
+    scale: 4.8479
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/apartment
+    name: Apartment block
+    prefab: {fileID: 919132149155446097, guid: efd400e91563dba4abb2d57bc82738bb, type: 3}
+    distance: 82.4
+    scale: 2.734
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/car
+    name: Car
+    prefab: {fileID: 919132149155446097, guid: 1ede8cd1ef7428640af7c1058c3dd0dc, type: 3}
+    distance: 11.5
+    scale: 1.2657
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/pickup
+    name: Pickup truck
+    prefab: {fileID: 919132149155446097, guid: 6b75f40b3a2b1744ab1b54046b7a4da6, type: 3}
+    distance: 13.9
+    scale: 0.9738
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/sports-car
+    name: Sports car
+    prefab: {fileID: 919132149155446097, guid: 86daa13e855a5b341907f1dd0e354139, type: 3}
+    distance: 10.8
+    scale: 0.9975
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/big-building
+    name: Big building
+    prefab: {fileID: 919132149155446097, guid: 35113f0a32c82524c93b66b3602f9236, type: 3}
+    distance: 76.9
+    scale: 2.4659
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/house
+    name: House
+    prefab: {fileID: 919132149155446097, guid: ebbe7d101be160343bc17e8825b8fa7a, type: 3}
+    distance: 38.5
+    scale: 2.3923
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/town-house
+    name: Town house
+    prefab: {fileID: 919132149155446097, guid: ba3b62245834b5942a8c01d1cd5c6e1a, type: 3}
+    distance: 54.9
+    scale: 2.1407
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/arrow-sign
+    name: Arrow sign
+    prefab: {fileID: 919132149155446097, guid: d8536969fa83c6245a3075c3578284c9, type: 3}
+    distance: 12.1
+    scale: 1.0719
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/street-light
+    name: Street light
+    prefab: {fileID: 919132149155446097, guid: 7b979ecad9f56d242a3cc4d2107fb10b, type: 3}
+    distance: 27.5
+    scale: 0.8856
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/traffic-light
+    name: Traffic light
+    prefab: {fileID: 919132149155446097, guid: 5c703de30e8fb734dafbe4ab1ca320ad, type: 3}
+    distance: 27.5
+    scale: 1.0721
+    rotation: {x: 0, y: 0, z: 0}
+  - id: city/wheelie-bin
+    name: Wheelie bin
+    prefab: {fileID: 919132149155446097, guid: 438eabaf8a6b0d847a36008726786f8a, type: 3}
+    distance: 6
+    scale: 0.4975
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sea/clownfish
+    name: Clownfish
+    prefab: {fileID: 919132149155446097, guid: 5e9ddb21594de3446a9319a544b8ac85, type: 3}
+    distance: 2
+    scale: 0.0284
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sea/angelfish
+    name: Angelfish
+    prefab: {fileID: 919132149155446097, guid: 5bc60f90d3afcc442b2ae5d4396beb04, type: 3}
+    distance: 2
+    scale: 0.0304
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sea/lionfish
+    name: Lionfish
+    prefab: {fileID: 919132149155446097, guid: fa085625859c2044487da1bd21053f49, type: 3}
+    distance: 2
+    scale: 0.0551
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sea/pufferfish
+    name: Pufferfish
+    prefab: {fileID: 919132149155446097, guid: 43d28ac50de450e418e9ac68644a1807, type: 3}
+    distance: 2
+    scale: 0.0746
+    rotation: {x: 0, y: 0, z: 0}
+  - id: sea/shark
+    name: Shark
+    prefab: {fileID: 919132149155446097, guid: 862a74deb46000444821c131365bcd8c, type: 3}
+    distance: 8.2
+    scale: 0.5325
+    rotation: {x: 0, y: 0, z: 0}
+  - id: animals/deer
+    name: Deer
+    prefab: {fileID: 919132149155446097, guid: 6d5893f703e991244ab44cd5ce89bf14, type: 3}
+    distance: 8.8
+    scale: 0.3743
+    rotation: {x: 0, y: 0, z: 0}
+  - id: animals/stag
+    name: Stag
+    prefab: {fileID: 919132149155446097, guid: 15ae331dbadcf184c8437e0f6e07811f, type: 3}
+    distance: 11
+    scale: 0.3597
+    rotation: {x: 0, y: 0, z: 0}
+  - id: animals/fox
+    name: Fox
+    prefab: {fileID: 919132149155446097, guid: fea9bd8ddc9ab3847a49d7ec56dea399, type: 3}
+    distance: 2.7
+    scale: 0.1681
     rotation: {x: 0, y: 0, z: 0}

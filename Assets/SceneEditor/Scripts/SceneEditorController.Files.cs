@@ -3,6 +3,7 @@ using System.IO;
 using UnityEngine;
 
 // Exportar e importar la escena como archivo .matte (MattePackage), con el diálogo del sistema (FileDialog).
+// Importar no pisa la escena que se edita: el archivo pasa a ser una escena nueva de "Mis escenas".
 public sealed partial class SceneEditorController
 {
     // Donde se abre el diálogo y donde van los archivos si no hay diálogo.
@@ -18,18 +19,20 @@ public sealed partial class SceneEditorController
         try
         {
             // Se empaqueta al pulsar: la miniatura es lo que se ve en ese momento.
-            var package = MattePackage.Pack(_doc, Thumbnail());
+            string title = Title;
+            var package = MattePackage.Pack(_doc, Thumbnail(), title);
             Directory.CreateDirectory(ScenesFolder);
+            string name = FileName(title);
             string path;
             try
             {
                 path = await FileDialog.Save(UiText.Get("editor.export"), ScenesFolder,
-                    UiText.Get("editor.default_name") + MattePackage.Extension, MattePackage.Extension, UiText.Get("matte.file_type"));
+                    name + MattePackage.Extension, MattePackage.Extension, UiText.Get("matte.file_type"));
             }
             catch (NotSupportedException e)
             {
                 Debug.LogWarning($"SceneEditor: sin diálogo de archivos ({e.Message}); se guarda en {ScenesFolder}");
-                path = FreeName(ScenesFolder, UiText.Get("editor.default_name"));
+                path = FreeName(ScenesFolder, name);
             }
             if (path == null) return;
             MattePackage.Save(path, package);
@@ -78,26 +81,34 @@ public sealed partial class SceneEditorController
         }
     }
 
-    // La escena del archivo pasa a ser la del editor (se puede deshacer).
+    // El archivo pasa a ser una escena nueva de "Mis escenas", con su título (o el nombre del archivo) y su
+    // miniatura, y se sigue editando esa.
     void Open(string path)
     {
+        MattePackage.Contents contents;
         try
         {
-            var (doc, _) = MattePackage.Load(path, id => catalog != null && catalog.Find(id) != null);
-            _dragging = false;
-            _gizmo.EndDrag();
-            Remember(_doc.ToJson());
-            _doc = doc;
-            Rebuild();
-            ApplyCamera();
-            Changed();
-            ControlMenu.Toast(UiText.Get("matte.imported"));
+            contents = MattePackage.Load(path, id => catalog != null && catalog.Find(id) != null);
         }
         catch (MattePackage.LoadError e)
         {
             Debug.LogWarning($"SceneEditor: '{Path.GetFileName(path)}' no se acepta: {e.Message}");
             ControlMenu.Toast(UiText.Get(e.UiKey));
+            return;
         }
+        SaveScene(thumbnail: true);
+        string id = MyScenes.Create(contents.title ?? Path.GetFileNameWithoutExtension(path), contents.doc, contents.thumbnailPng);
+        SwitchTo(id);
+        ControlMenu.Toast(UiText.Get("matte.imported_as", Title));
+    }
+
+    // El título como nombre de archivo: sin los caracteres que algún sistema no admite.
+    static string FileName(string title)
+    {
+        var name = new System.Text.StringBuilder(title.Length);
+        foreach (char c in title) name.Append(Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 || c is ':' or '*' or '?' or '"' or '<' or '>' or '|' or '/' or '\\' ? '_' : c);
+        string result = name.ToString().Trim().TrimEnd('.');
+        return result.Length > 0 ? result : UiText.Get("editor.default_name");
     }
 
     static string FreeName(string folder, string name)
