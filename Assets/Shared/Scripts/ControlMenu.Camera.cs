@@ -14,6 +14,7 @@ public sealed partial class ControlMenu
     Text _cameraStatus;
     RawImage _cameraPicture;
     (Image frame, Text label) _showPersonButton;
+    bool _personShown; // lo que enseña el botón: la tecla P también lo cambia
     string[] _cameras = Array.Empty<string>();
     readonly List<(Image frame, Image dot, string name)> _cameraRows = new(); // name null: persona de prueba
     // Lo que dice la línea de estado, para traducirla otra vez si cambia el idioma.
