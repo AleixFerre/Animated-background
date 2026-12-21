@@ -227,7 +227,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 253314812862470
-    m_Localized: "<b>PE\xC7AS</b>\n<b>Clique</b> escolher   <b>Arrastar</b> mover   <b>Esc</b> nenhuma\n<b>W E R</b> controles de mover / girar / escala\n<b>Roda</b> aproximar / afastar   <b>Shift + roda</b> tamanho\n<b>Del</b> excluir   <b>Ctrl+D</b> duplicar\n<b>C\xC2MERA</b>  (salva com a cena)\n<b>Bot\xE3o direito</b> olhar  + <b>W A S D Q E</b> voar\n<b>Bot\xE3o do meio</b> deslocar   <b>Roda</b> (sem pe\xE7a) avan\xE7ar\n<b>P</b> mostrar / ocultar a pessoa\n<b>Ctrl+Z / Y</b> desfazer / refazer   <b>Ctrl+S</b> salvar"
+    m_Localized: "<b>PE\xC7AS</b>\n<b>Clique</b> escolher   <b>Arrastar</b> mover   <b>Esc</b> nenhuma\n<b>W E R</b> controles de mover / girar / escala\n<b>Del</b> excluir   <b>Ctrl+D</b> duplicar\n<b>C\xC2MERA</b>  (salva com a cena)\n<b>Bot\xE3o direito</b> olhar  + <b>W A S D Q E</b> voar\n<b>Bot\xE3o do meio</b> deslocar   <b>Roda</b> avan\xE7ar / recuar\n<b>F</b> enquadrar a pe\xE7a escolhida\n<b>P</b> mostrar / ocultar a pessoa   <b>C</b> o cat\xE1logo\n<b>Ctrl+Z / Y</b> desfazer / refazer   <b>Ctrl+S</b> salvar"
     m_Metadata:
       m_Items: []
   - m_Id: 253314812862471

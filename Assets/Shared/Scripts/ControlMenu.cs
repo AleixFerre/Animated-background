@@ -134,6 +134,7 @@ public sealed partial class ControlMenu : MonoBehaviour
         if (_font == null) _font = builtin;
         if (_fontStrong == null) _fontStrong = _font;
         Build();
+        RefreshOpenButton(); // la primera escena ya se cargó: no llega a OnSceneLoaded
         SceneManager.sceneLoaded += OnSceneLoaded;
         MyScenes.Changed += OnMyScenesChanged;
         CommunityScenes.Changed += OnCommunityChanged;
@@ -197,7 +198,15 @@ public sealed partial class ControlMenu : MonoBehaviour
         _cameraStatus.text = key == null ? "" : arg == null ? UiText.Get(key) : UiText.Get(key, arg);
     }
 
-    void OnSceneLoaded(Scene scene, LoadSceneMode mode) => RefreshScenes();
+    void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        RefreshScenes();
+        RefreshOpenButton();
+    }
+
+    // El botón de la esquina, solo con el menú cerrado (abierto queda tapado y no se puede pulsar) y fuera del
+    // editor de escenas, que lleva su propia barra arriba con "Salir" (el menú sigue abriéndose con Tab).
+    void RefreshOpenButton() => _openButton.SetActive(!_panel.activeSelf && !SceneSwitcher.InEditor);
 
     void Update()
     {
@@ -219,7 +228,7 @@ public sealed partial class ControlMenu : MonoBehaviour
     {
         if (_panel.activeSelf == open) return;
         _panel.SetActive(open);
-        _openButton.SetActive(!open); // con el menú abierto queda tapado y no se puede pulsar
+        RefreshOpenButton();
         if (!open)
         {
             CloseWorkshop();

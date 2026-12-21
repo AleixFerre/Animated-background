@@ -233,17 +233,17 @@ MonoBehaviour:
 
       <b>W E R</b> move / rotate / scale handles
 
-      <b>Wheel</b> nearer / farther   <b>Shift + wheel</b> size
-
       <b>Del</b> delete   <b>Ctrl+D</b> duplicate
 
       <b>CAMERA</b>  (saved with the scene)
 
       <b>Right button</b> look  + <b>W A S D Q E</b> fly
 
-      <b>Middle button</b> pan   <b>Wheel</b> (nothing selected) forward
+      <b>Middle button</b> pan   <b>Wheel</b> forward / back
 
-      <b>P</b> show / hide the person
+      <b>F</b> frame the selected piece
+
+      <b>P</b> show / hide the person   <b>C</b> the catalog
 
       <b>Ctrl+Z / Y</b> undo / redo   <b>Ctrl+S</b> save'
     m_Metadata:

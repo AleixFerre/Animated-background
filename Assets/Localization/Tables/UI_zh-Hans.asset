@@ -227,7 +227,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 253314812862470
-    m_Localized: "<b>\u90E8\u4EF6</b>\n<b>\u5355\u51FB</b> \u9009\u62E9   <b>\u62D6\u52A8</b> \u79FB\u52A8   <b>Esc</b> \u53D6\u6D88\u9009\u62E9\n<b>W E R</b> \u79FB\u52A8 / \u65CB\u8F6C / \u7F29\u653E\u63A7\u4EF6\n<b>\u6EDA\u8F6E</b> \u62C9\u8FD1 / \u63A8\u8FDC   <b>Shift + \u6EDA\u8F6E</b> \u5927\u5C0F\n<b>Del</b> \u5220\u9664   <b>Ctrl+D</b> \u590D\u5236\n<b>\u76F8\u673A</b>\uFF08\u968F\u573A\u666F\u4FDD\u5B58\uFF09\n<b>\u53F3\u952E</b> \u73AF\u987E  + <b>W A S D Q E</b> \u98DE\u884C\n<b>\u4E2D\u952E</b> \u5E73\u79FB   <b>\u6EDA\u8F6E</b>\uFF08\u672A\u9009\u90E8\u4EF6\uFF09\u524D\u8FDB\n<b>P</b> \u663E\u793A / \u9690\u85CF\u4EBA\u7269\n<b>Ctrl+Z / Y</b> \u64A4\u9500 / \u91CD\u505A   <b>Ctrl+S</b> \u4FDD\u5B58"
+    m_Localized: "<b>\u90E8\u4EF6</b>\n<b>\u5355\u51FB</b> \u9009\u62E9   <b>\u62D6\u52A8</b> \u79FB\u52A8   <b>Esc</b> \u53D6\u6D88\u9009\u62E9\n<b>W E R</b> \u79FB\u52A8 / \u65CB\u8F6C / \u7F29\u653E\u63A7\u4EF6\n<b>Del</b> \u5220\u9664   <b>Ctrl+D</b> \u590D\u5236\n<b>\u76F8\u673A</b>\uFF08\u968F\u573A\u666F\u4FDD\u5B58\uFF09\n<b>\u53F3\u952E</b> \u73AF\u987E  + <b>W A S D Q E</b> \u98DE\u884C\n<b>\u4E2D\u952E</b> \u5E73\u79FB   <b>\u6EDA\u8F6E</b> \u524D\u8FDB / \u540E\u9000\n<b>F</b> \u805A\u7126\u6240\u9009\u90E8\u4EF6\n<b>P</b> \u663E\u793A / \u9690\u85CF\u4EBA\u7269   <b>C</b> \u90E8\u4EF6\u76EE\u5F55\n<b>Ctrl+Z / Y</b> \u64A4\u9500 / \u91CD\u505A   <b>Ctrl+S</b> \u4FDD\u5B58"
     m_Metadata:
       m_Items: []
   - m_Id: 253314812862471

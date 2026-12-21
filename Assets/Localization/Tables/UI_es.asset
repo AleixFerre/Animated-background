@@ -227,7 +227,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 253314812862470
-    m_Localized: "<b>PIEZAS</b>\n<b>Clic</b> elegir   <b>Arrastrar</b> mover   <b>Esc</b> ninguna\n<b>W E R</b> controles de mover / girar / escalar\n<b>Rueda</b> acercar / alejar   <b>May\xFAs + rueda</b> tama\xF1o\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>C\xC1MARA</b>  (se guarda con la escena)\n<b>Bot\xF3n derecho</b> mirar  + <b>W A S D Q E</b> volar\n<b>Bot\xF3n central</b> desplazar   <b>Rueda</b> (sin pieza) avanzar\n<b>P</b> mostrar / ocultar la persona\n<b>Ctrl+Z / Y</b> deshacer / rehacer   <b>Ctrl+S</b> guardar"
+    m_Localized: "<b>PIEZAS</b>\n<b>Clic</b> elegir   <b>Arrastrar</b> mover   <b>Esc</b> ninguna\n<b>W E R</b> controles de mover / girar / escalar\n<b>Supr</b> borrar   <b>Ctrl+D</b> duplicar\n<b>C\xC1MARA</b>  (se guarda con la escena)\n<b>Bot\xF3n derecho</b> mirar  + <b>W A S D Q E</b> volar\n<b>Bot\xF3n central</b> desplazar   <b>Rueda</b> avanzar / retroceder\n<b>F</b> encuadrar la pieza elegida\n<b>P</b> mostrar / ocultar la persona   <b>C</b> el cat\xE1logo\n<b>Ctrl+Z / Y</b> deshacer / rehacer   <b>Ctrl+S</b> guardar"
     m_Metadata:
       m_Items: []
   - m_Id: 253314812862471

@@ -6,7 +6,8 @@ cielo, la luz y las piezas. Va siempre **la última** en la lista de build: `Sce
 (ni flechas ni menú).
 
 Se abre en el programa desde el menú (Tab › **Editor de escenas**, o **Editar** en una de **Mis escenas**) y se sale con
-**Salir**, que vuelve al fondo de antes.
+**Salir** (arriba a la derecha de su barra; en el editor no sale el botón del menú, que sigue abriéndose con Tab),
+que vuelve al fondo de antes.
 
 La misma escena de Unity sirve para **enseñar** una de "Mis escenas" como fondo, sin el panel
 (`SceneSwitcher.PlayUserScene`): `SceneSwitcher.Editing` dice a `SceneEditorController` si edita o solo enseña.
@@ -52,15 +53,17 @@ nueva sale al azar y se guarda, así dos piezas iguales no se mueven a la vez.
 ## Cómo funciona
 
 - Se edita exactamente lo que sale por la cámara virtual. El panel, el recuadro de selección, los controles en pantalla
-  y la ayuda (botón **?**) solo se ven en la ventana.
+  y la ayuda (botón **?**) solo se ven en la ventana. La ventana enseña la imagen a su tamaño en píxeles
+  (`Supersampler.DisplayAt`), no la de 1280×720 estirada; a la cámara virtual le llega esa misma imagen reducida.
 - **Piezas**: clic para elegir una (la caja de sus mallas más cercana bajo el ratón), arrastrar para moverla a la misma
-  distancia, rueda para acercarla o alejarla, Mayús + rueda para el tamaño, Supr para borrarla, Ctrl+D duplicar.
+  distancia, Supr para borrarla, Ctrl+D duplicar.
 - **Controles en pantalla** (`Scripts/SceneEditorGizmo.cs`, dibujados con `GizmoLines`): W flechas para mover por un eje,
   E aros para girar, R tirador para escalar. También con los tres iconos del centro de la barra de arriba, que dejan
   marcado el modo elegido.
 - **Cámara**: es parte de la escena (`SceneDoc.camera`: posición, giro y campo de visión). Botón derecho para mirar y,
-  con él pulsado, W A S D / Q E para volar (Mayús más rápido); botón central para desplazarla; rueda sin pieza elegida
-  para avanzar. Campo de visión (15–90°) y **Reencuadrar** a la derecha de la barra de arriba.
+  con él pulsado, W A S D / Q E para volar (Mayús más rápido); botón central para desplazarla; rueda para
+  avanzar o retroceder (haya o no pieza elegida); F la acerca a la pieza elegida. Campo de visión (15–90°) y
+  **Reencuadrar** a la derecha de la barra de arriba.
 - **Persona**: oculta mientras se edita; el botón **Persona** (o P) la muestra. Al salir vuelve como estaba.
 - Ctrl+Z / Ctrl+Y deshacer y rehacer (100 pasos, también los cambios de cámara), Ctrl+S guardar.
 - La escena es un `SceneDoc` (`Scripts/SceneDoc.cs`): solo ids del catálogo con posición, giro, tamaño y animaciones, y la

@@ -289,7 +289,8 @@ public sealed partial class ControlMenu
         Localized(Label(header, "", 15, TextAnchor.MiddleLeft, Accent, strong: true), () => "WORKSHOP");
         _accountRow = Row(header, "Cuenta", TextAnchor.MiddleRight);
 
-        // Pestañas y búsqueda.
+        // Las pestañas a la izquierda; la búsqueda y "Recargar" a la derecha, aparte: entre las pestañas parecía una
+        // más.
         var bar = new GameObject("Barra", typeof(RectTransform)).GetComponent<RectTransform>();
         bar.SetParent(page, false);
         Place(bar, new Vector2(0.5f, 1f), new Vector2(0f, -44f), new Vector2(ContentWidth, 24f));
@@ -305,15 +306,10 @@ public sealed partial class ControlMenu
             _fitted.Add((element, label));
             _workshopTabs.Add((box.GetComponent<Image>(), label, mine));
         }
-        var refresh = Box("Recargar", tabs, Surface);
-        AddButton(refresh.gameObject, RefreshWorkshop);
-        var refreshLabel = Localized(Label(refresh, "", 12, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("workshop.refresh"));
-        var refreshElement = refresh.gameObject.AddComponent<LayoutElement>();
-        refreshElement.preferredWidth = refreshLabel.preferredWidth + 24f;
-        _fitted.Add((refreshElement, refreshLabel));
+        var actions = Row(bar, "Acciones", TextAnchor.MiddleRight, 12f);
         var search = new GameObject("Buscar", typeof(RectTransform)).GetComponent<RectTransform>();
-        search.SetParent(bar, false);
-        Place(search, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(300f, 24f));
+        search.SetParent(actions, false);
+        search.gameObject.AddComponent<LayoutElement>().preferredWidth = 300f;
         _searchBox = search.gameObject;
         var fieldBox = new GameObject("Campo", typeof(RectTransform)).GetComponent<RectTransform>();
         fieldBox.SetParent(search, false);
@@ -331,6 +327,12 @@ public sealed partial class ControlMenu
         go.offsetMax = Vector2.zero;
         AddButton(go.gameObject, Search);
         Localized(Label(go, "", 12, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("workshop.search"));
+        var refresh = Box("Recargar", actions, Surface);
+        AddButton(refresh.gameObject, RefreshWorkshop);
+        var refreshLabel = Localized(Label(refresh, "", 12, TextAnchor.MiddleCenter, TextColor), () => UiText.Get("workshop.refresh"));
+        var refreshElement = refresh.gameObject.AddComponent<LayoutElement>();
+        refreshElement.preferredWidth = refreshLabel.preferredWidth + 24f;
+        _fitted.Add((refreshElement, refreshLabel));
 
         // La galería (rejilla) y "Mis publicaciones" (lista), en el mismo sitio.
         var area = new Vector2(ContentWidth, 2f * CellHeight + 12f);
