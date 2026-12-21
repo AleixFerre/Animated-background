@@ -131,6 +131,8 @@ public sealed partial class ControlMenu
         big.offsetMax = new Vector2(-3f, -3f);
         Label(big, "Workshop", 26, TextAnchor.MiddleCenter, Accent, strong: true);
         Caption(explore, UiText.Get("workshop.explore"));
+        // "Recargar": el índice firmado otra vez (retiradas y versiones nuevas), sin salir y volver a entrar.
+        if (WorkshopKeys.Configured) CornerButton(explore, UiText.Get("workshop.refresh"), right: true, RefreshCommunity);
 
         var used = new HashSet<string>();
         foreach (var entry in CommunityScenes.All)
@@ -218,13 +220,36 @@ public sealed partial class ControlMenu
         }
     }
 
-    // Al abrir "Comunidad": el índice firmado borra las retiradas y marca las que tienen versión nueva.
-    async void SyncCommunity()
+    async void RefreshCommunity()
+    {
+        if (_working) return;
+        _working = true;
+        try
+        {
+            await Workshop.RefreshIndex(true, WorkshopCancel);
+            if (this != null) RebuildCommunity();
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception e)
+        {
+            Fail("recargar Comunidad", e);
+        }
+        finally
+        {
+            _working = false;
+        }
+    }
+
+    // Al abrir "Comunidad": el índice firmado borra las retiradas y marca las que tienen versión nueva. Si se pidió
+    // hace poco no se vuelve a pedir, salvo con force (los botones "Recargar").
+    async void SyncCommunity(bool force = false)
     {
         if (!WorkshopKeys.Configured) return;
         try
         {
-            await Workshop.RefreshIndex(false, WorkshopCancel);
+            await Workshop.RefreshIndex(force, WorkshopCancel);
         }
         catch (OperationCanceledException)
         {
@@ -387,7 +412,7 @@ public sealed partial class ControlMenu
     {
         if (_showPublications) LoadPublications();
         else LoadGallery(_page);
-        SyncCommunity();
+        SyncCommunity(force: true);
     }
 
     void Search()
