@@ -135,7 +135,7 @@ public sealed partial class ControlMenu
 
     void BuildWorkshop(RectTransform root)
     {
-        _accountRow = SectionHeader(root, () => UiText.Get("nav.workshop"), () => UiText.Get("workshop.subtitle"));
+        _accountRow = SectionHeader(root, () => UiText.Get("nav.workshop"));
 
         // Las pestañas a la izquierda; la búsqueda y "Recargar" a la derecha, aparte: entre las pestañas parecía una
         // más.
@@ -160,12 +160,12 @@ public sealed partial class ControlMenu
         LocalizedButton(actions, () => UiText.Get("workshop.refresh"), RefreshWorkshop);
 
         // La galería (rejilla) y "Mis publicaciones" (lista), en el mismo sitio.
-        var area = Fill(root, "Contenido", barTop + 28f + 14f, 76f);
+        var area = Fill(root, "Contenido", barTop + 28f + 14f, 60f);
         (_galleryView, _galleryContent) = ScrollGrid(area, "Galería");
         (_mineView, _mineList) = ScrollList(area, "Mis publicaciones");
 
-        // Abajo: las páginas, los avisos y la nota de la revisión.
-        var paging = BottomStrip(root, "Páginas", 46f, 24f);
+        // Abajo: las páginas y los avisos.
+        var paging = BottomStrip(root, "Páginas", 30f, 24f);
         _pagingRow = paging.gameObject;
         var pagingRow = Row(paging, "Botones", TextAnchor.MiddleCenter, 14f);
         RowButton(pagingRow, "‹", () => GoToPage(_page - 1));
@@ -173,11 +173,9 @@ public sealed partial class ControlMenu
         _pageLabel.gameObject.AddComponent<LayoutElement>().preferredWidth = 260f;
         RowButton(pagingRow, "›", () => GoToPage(_page + 1));
 
-        _workshopStatus = Label(BottomStrip(root, "Estado", 16f, 28f), "", 12, TextAnchor.MiddleCenter, TextColor);
+        _workshopStatus = Label(BottomStrip(root, "Estado", 0f, 28f), "", 12, TextAnchor.MiddleCenter, TextColor);
         _workshopStatus.horizontalOverflow = HorizontalWrapMode.Wrap;
         _workshopStatus.supportRichText = false; // puede llevar texto de la API
-
-        Localized(Label(BottomStrip(root, "Pie", 0f, 14f), "", 10, TextAnchor.MiddleCenter, Muted), () => UiText.Get("workshop.footer"));
     }
 
     // Una franja de todo el ancho del padre, a esa distancia de abajo y con ese alto.
@@ -396,7 +394,7 @@ public sealed partial class ControlMenu
             if (this == null || !_showPublications) return;
             _lastMe = me;
             RenderPublications();
-            _workshopStatus.text = me.scenes.Count == 0 ? UiText.Get("workshop.no_publications") : UiText.Get("workshop.publications_hint");
+            _workshopStatus.text = me.scenes.Count == 0 ? UiText.Get("workshop.no_publications") : "";
         }
         catch (OperationCanceledException)
         {

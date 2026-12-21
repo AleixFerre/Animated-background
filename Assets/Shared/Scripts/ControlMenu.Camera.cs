@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // La sección Cámara del estudio (ver ControlMenu.cs): a la izquierda las webcams del ordenador (las da Unity al
-// momento) y la persona de prueba, con una línea que dice si la elegida da imagen; a la derecha la imagen que sale por
+// momento) y la persona de prueba, con una línea que avisa si no hay cámara o la elegida no da imagen; a la derecha la imagen que sale por
 // la cámara virtual y "Mostrar a la persona" (tecla P).
 public sealed partial class ControlMenu
 {
@@ -22,7 +22,7 @@ public sealed partial class ControlMenu
 
     void BuildCamera(RectTransform root)
     {
-        SectionHeader(root, () => UiText.Get("nav.camera"), () => UiText.Get("camera.subtitle"));
+        SectionHeader(root, () => UiText.Get("nav.camera"));
         float top = HeaderHeight + 10f;
 
         // Izquierda: de dónde sale la persona.
@@ -66,8 +66,8 @@ public sealed partial class ControlMenu
         person.anchorMax = new Vector2(1f, 0f);
         person.pivot = new Vector2(0.5f, 0f);
         person.offsetMin = Vector2.zero;
-        person.offsetMax = new Vector2(0f, 58f);
-        var controls = SettingRow(person, () => UiText.Get("camera.show_person"), () => UiText.Get("camera.show_person_hint"));
+        person.offsetMax = new Vector2(0f, 48f);
+        var controls = SettingRow(person, () => UiText.Get("camera.show_person"));
         _showPersonButton = RowButton(controls, "", TogglePersonSetting, color: ButtonColor);
     }
 
@@ -123,7 +123,7 @@ public sealed partial class ControlMenu
     {
         if (_cameras.Length == 0 && !PersonCompositor.UsingTestPerson) SetStatus("camera.none");
         else if (PersonCompositor.CameraFailed && !PersonCompositor.UsingTestPerson) SetStatus("camera.open_failed", PersonCompositor.CameraName);
-        else SetStatus("camera.ready");
+        else SetStatus(null); // todo bien: nada que decir
     }
 
     void RebuildCameraRows()
@@ -133,14 +133,14 @@ public sealed partial class ControlMenu
         foreach (var name in _cameras)
         {
             var captured = name;
-            CameraRow(name, null, () => PickCamera(captured), name);
+            CameraRow(name, () => PickCamera(captured), name);
         }
-        CameraRow(UiText.Get("camera.test_person"), UiText.Get("camera.test_person_hint"), PickTestPerson, null);
+        CameraRow(UiText.Get("camera.test_person"), PickTestPerson, null);
         RefreshCameraSelection();
     }
 
-    // Una fila de la lista: un punto (lleno si es la elegida), el nombre y, si hay, una explicación a la derecha.
-    void CameraRow(string text, string hint, UnityEngine.Events.UnityAction onClick, string name)
+    // Una fila de la lista: un punto (lleno si es la elegida) y el nombre.
+    void CameraRow(string text, UnityEngine.Events.UnityAction onClick, string name)
     {
         var row = Box(text, _cameraList, Surface);
         row.gameObject.AddComponent<LayoutElement>().preferredHeight = 36f;
@@ -152,11 +152,6 @@ public sealed partial class ControlMenu
         var label = Label(row, text, 13, TextAnchor.MiddleLeft, TextColor, strong: true);
         label.supportRichText = false; // nombres de dispositivos
         label.rectTransform.offsetMin = new Vector2(34f, 0f);
-        if (hint != null)
-        {
-            var note = Label(row, hint, 11, TextAnchor.MiddleRight, Muted);
-            note.rectTransform.offsetMax = new Vector2(-12f, 0f);
-        }
         _cameraRows.Add((row.GetComponent<Image>(), dotImage, name));
     }
 

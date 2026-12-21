@@ -5,6 +5,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 // La Biblioteca, la primera sección del estudio (ver ControlMenu.cs):
+//   - en la cabecera, "Editor" (abre el editor de escenas: no es una sección, ocupa toda la ventana), buscar en el
+//     Workshop y "Nueva escena";
 //   - arriba, lo que sale ahora en la llamada: su imagen en directo, el nombre, anterior / siguiente, mostrar a la
 //     persona y la cámara (que lleva a la sección Cámara);
 //   - debajo, todos los fondos en una sola rejilla, con filtros: los de Matte Studio, "Mis escenas" (Usar, Editar,
@@ -39,7 +41,8 @@ public sealed partial class ControlMenu
 
     void BuildLibrary(RectTransform root)
     {
-        var actions = SectionHeader(root, () => UiText.Get("nav.library"), () => UiText.Get("library.subtitle"));
+        var actions = SectionHeader(root, () => UiText.Get("nav.library"));
+        LocalizedButton(actions, () => UiText.Get("nav.editor"), EditorNav);
         LocalizedButton(actions, () => UiText.Get("library.search_workshop"), () => ShowSection(Section.Workshop));
         LocalizedButton(actions, () => "+  " + UiText.Get("menu.new_scene"), NewScene, accent: true);
 
@@ -116,11 +119,6 @@ public sealed partial class ControlMenu
         _stepButtons = step.gameObject;
         _personButton = RowButton(buttons, "", TogglePerson, color: ButtonColor);
         _cameraButton = RowButton(buttons, "", () => ShowSection(Section.Camera), color: ButtonColor);
-
-        var keys = Localized(Label(Strip(info, "Teclas", 90f, 14f), "", 10, TextAnchor.MiddleLeft, Muted), () =>
-            $"{KeyHint("← →")}  {UiText.Get("keys.change_scene")}      {KeyHint("P")}  {UiText.Get("keys.toggle_person")}      " +
-            $"{KeyHint("Tab")}  {UiText.Get("keys.hide_studio")}");
-        keys.rectTransform.offsetMin = keys.rectTransform.offsetMax = Vector2.zero;
     }
 
     void OpenLibrary()
